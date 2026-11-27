@@ -37,6 +37,7 @@ S8. Restricción de proyecto (`AGENTS.md`): código y documentación en español
 | T6 | Pruebas de la CLI sobre PDF generados: nativo, escaneado, estructura y errores | S2, S5, S6, S7 | sin commit (ver L3) |
 | T7 | Reconstruir celdas partidas y tablas de cronograma: una etapa y un requisito por unidad lógica, no por línea física | S7 | sin commit (ver L3) |
 | T8 | Tope propio para requisitos (300) y aviso cuando se alcanza, en lugar de truncar en silencio a 40 | S7 | sin commit (ver L3) |
+| T9 | Leer el cronograma completo cuando la tabla trae rótulos de grupo en mayúsculas, reconocer encabezados de requisitos con numeral romano y no tomar la entidad de una norma citada | S7 | sin commit (ver L3) |
 
 ## Log
 
@@ -65,3 +66,21 @@ L8. Resultado de T7 y T8 (2026-11-26), verificado por el padre y no solo reporta
 - Tope: el límite compartido de 40 truncaba bases reales en silencio (61 requisitos en Corongo, 57 en Colasay). Se separó en `MAXIMO_ETAPAS_CRONOGRAMA = 40` y `MAXIMO_REQUISITOS = 300`, y al alcanzar cualquiera de los dos se agrega un aviso explícito. Con el arreglo, Corongo devuelve 61 y Colasay 57.
 - Pruebas: 79 comprobaciones en `tests/prueba_leer_pdf.py` (48 originales + 28 de T7 + 3 del tope). RED demostrado: con `MAXIMO_REQUISITOS = 40` fallan 2 de 79, entre ellas la que exige los 45 requisitos del fixture.
 - Contrato intacto: mismas banderas de CLI y mismas claves de JSON.
+
+L9. Defectos nuevos hallados con bases reales de SUTRAN (CAS 181-2026, 18 págs, todo texto) el 2026-11-26:
+- `cronograma = 1`: solo se capturó la primera fila ("Registro del proceso…", 2026-07-10). La tabla real trae el rótulo de grupo "CONVOCATORIA" en mayúsculas dentro del cuerpo, y esa línea se interpretó como fin de sección, cortando la tabla. Faltan las etapas siguientes.
+- `requisitos = 0`: el documento titula la sección "II. PERFIL DEL PUESTO" con numeral romano. Las expresiones de encabezado exigen que el texto empiece en "perfil", así que el numeral impide el reconocimiento. La tabla es "REQUISITOS MINIMOS / PERFIL — DETALLE", la misma forma que ya se sabe leer cuando el título no lleva numeral.
+- `entidad` falsa: se tomó "• Resolución de Presidencia Ejecutiva N.º 107-2011-SERVIR/PE y sus mod…" porque contiene "servir" y pasó el respaldo posicional. Una norma citada no es la entidad; el nombre real (SUTRAN) está en la línea "PROCESO CAS N° 181-2026-SUTRAN".
+- Además: el enlace de bases de las fichas de INDECOPI apunta al compendio general de bases 2025, no al anexo del proceso. Leer ese PDF no da los requisitos del cargo. Hay que decirlo cuando se registre, y no dar el proceso por verificado con el compendio.
+
+L10. Estado de la búsqueda de sector público del 2026-11-26 (usuario pidió SBS, junior, u otra entidad):
+- `perutrabajos.com`: no está mapeado y no conviene mapearlo. Su página por institución no contiene vacantes reales (solo encabezados y publicidad). Es una cáscara SEO; no sirve como fuente ni como pista verificable.
+- SBS: el listado oficial en gob.pe (`tipos/80-convocatoria-de-trabajo`) está vacío; el buscador por institución devuelve 44 resultados institucionales y ninguno laboral; su portal propio responde con un desafío de Imperva/Incapsula (212 bytes sin contenido). Sede central en Los Laureles 214, San Isidro, que está en la lista de distritos rechazados del usuario. El usuario autorizó una excepción y pidió leer el portal con su ayuda.
+- INDECOPI: 180 convocatorias en la colección "Convocatorias vigentes", casi todas legales. Con "Fecha de postulación" ya pasada: CAS 156-2026 (11/11) y CAS 149-2026 (11/11). Abiertas: CAS 180-2026 y CAS 175-2026 (ambas 04/12/2026) y CAS 167-2026 (hoy, 26/11/2026). Se registraron las tres como `lead`, con `mandatory_gap: null` porque el anexo específico no se leyó.
+- El intento de `handoff` por el MCP `browse` no prospera: el relay corta la llamada a los 60 s y la espera del handoff pedía 180 s. La pestaña no llega a abrirse. Para SBS hay que pedirle al usuario que abra la URL en su navegador y dejarla abierta, y después leer esa pestaña.
+
+L11. T9 ejecutado por worker y verificado por el padre (2026-11-26). El worker trabajó (105 comprobaciones en `tests/prueba_leer_pdf.py`, antes 79) y luego se colgó 30 minutos esperando una confirmación de escalada de privilegios que nadie podía responder; se lo dio por terminado y se verificó su trabajo en vez de reintentar.
+- SUTRAN CAS 181-2026: `entidad` pasó de una resolución citada a **SUTRAN**; `convocatoria` = PROCESO CAS N° 181-2026; `cronograma` de 1 a **13 etapas** (2026-07-10 a 2026-08-26); `requisitos` de 0 a **8** (bachiller en Administración/Ingeniería, experiencia general 2 años, específica 1 año, capacitación no aplica), todos con página.
+- El cronograma leído prueba que ese proceso cerró en agosto de 2026: no es postulable hoy. No se registró.
+- Regresión: bases-1 sigue 0/10/2; bases-2 sigue 10/61/0; bases-3 pasó de 57 a **56 requisitos** (un ítem menos, diferencia real y no explicada todavía).
+- Reserva abierta: en SUTRAN las etapas 7, 8 y 10 arrastran texto de continuación dentro del nombre de la etapa ("Página Web de la Sutran: http://…", "El nombre del archivo deberá estar nombrado…", "Web de la Sutran: …"). Las fechas y el número de etapas son correctos; el rótulo no. Es el mismo defecto cosmético señalado en bases-3 y sigue sin resolver.

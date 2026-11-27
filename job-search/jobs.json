@@ -3565,5 +3565,161 @@
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo."
     ]
+  },
+  {
+    "id": "indecopi-cas-180-2026",
+    "title": "Auxiliar Legal - SPC (CAS 180-2026)",
+    "company": "INDECOPI",
+    "url": "https://www.gob.pe/institucion/indecopi/informes-publicaciones/8848102-convocatoria-cas-n-180-2026-auxiliar-legal-spc",
+    "source": "INDECOPI - Convocatorias vigentes (gob.pe)",
+    "status": "lead",
+    "employer_sector": "public",
+    "call": "CAS N° 180-2026",
+    "bases_url": "https://cdn.www.gob.pe/uploads/document/file/8486576/7038123-bases-de-convocatorias-2025%282%29.pdf",
+    "cronograma": [
+      {
+        "etapa": "Postulación",
+        "inicio": "2026-12-04",
+        "fin": "2026-12-04",
+        "pagina": null,
+        "fuente": "ficha gob.pe (Fecha de postulación)"
+      }
+    ],
+    "checked_on": "2026-11-26",
+    "modality": "unknown",
+    "location": "unknown",
+    "salary_text": "not published",
+    "level": "B",
+    "scores": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": null
+    },
+    "score_confidence": "provisional",
+    "mandatory_gap": null,
+    "barrier": "unknown",
+    "requirements": {
+      "mandatory": [],
+      "desirable": [],
+      "unclear": [
+        "No leídos: el enlace de bases apunta al compendio general, no al anexo del proceso."
+      ]
+    },
+    "evidence": [
+      "Ficha de convocatorias vigentes de INDECOPI abierta el 2026-11-26; declara Fecha de postulación 2026-12-04.",
+      "El enlace de bases de la ficha apunta al compendio general de bases 2025, no a las bases específicas del proceso."
+    ],
+    "gaps": [
+      "Requisitos del cargo sin leer: viven en el anexo específico del proceso.",
+      "Sede y remuneración no aparecen en la ficha revisada."
+    ],
+    "warnings": [
+      "Puesto legal: el perfil documentado no acredita estudios de Derecho concluidos."
+    ]
+  },
+  {
+    "id": "indecopi-cas-175-2026",
+    "title": "Asistente Legal - CC2 (CAS 175-2026)",
+    "company": "INDECOPI",
+    "url": "https://www.gob.pe/institucion/indecopi/informes-publicaciones/8847429-convocatoria-cas-n-175-2026-asistente-legal-cc2",
+    "source": "INDECOPI - Convocatorias vigentes (gob.pe)",
+    "status": "lead",
+    "employer_sector": "public",
+    "call": "CAS N° 175-2026",
+    "bases_url": "https://cdn.www.gob.pe/uploads/document/file/8486576/7038123-bases-de-convocatorias-2025%282%29.pdf",
+    "cronograma": [
+      {
+        "etapa": "Postulación",
+        "inicio": "2026-12-04",
+        "fin": "2026-12-04",
+        "pagina": null,
+        "fuente": "ficha gob.pe (Fecha de postulación)"
+      }
+    ],
+    "checked_on": "2026-11-26",
+    "modality": "unknown",
+    "location": "unknown",
+    "salary_text": "not published",
+    "level": "B",
+    "scores": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": null
+    },
+    "score_confidence": "provisional",
+    "mandatory_gap": null,
+    "barrier": "unknown",
+    "requirements": {
+      "mandatory": [],
+      "desirable": [],
+      "unclear": [
+        "No leídos: el enlace de bases apunta al compendio general, no al anexo del proceso."
+      ]
+    },
+    "evidence": [
+      "Ficha de convocatorias vigentes de INDECOPI abierta el 2026-11-26; declara Fecha de postulación 2026-12-04.",
+      "El enlace de bases de la ficha apunta al compendio general de bases 2025, no a las bases específicas del proceso."
+    ],
+    "gaps": [
+      "Requisitos del cargo sin leer: viven en el anexo específico del proceso.",
+      "Sede y remuneración no aparecen en la ficha revisada."
+    ],
+    "warnings": [
+      "Puesto legal: el perfil documentado no acredita estudios de Derecho concluidos."
+    ]
+  },
+  {
+    "id": "indecopi-cas-167-2026",
+    "title": "Asistente de Trámite Documentario - DSD (CAS 167-2026)",
+    "company": "INDECOPI",
+    "url": "https://www.gob.pe/institucion/indecopi/informes-publicaciones/8815737-convocatoria-cas-n-167-2026-asistente-de-tramite-documentario-dsd",
+    "source": "INDECOPI - Convocatorias vigentes (gob.pe)",
+    "status": "lead",
+    "employer_sector": "public",
+    "call": "CAS N° 167-2026",
+    "bases_url": "https://cdn.www.gob.pe/uploads/document/file/8486576/7038123-bases-de-convocatorias-2025%282%29.pdf",
+    "cronograma": [
+      {
+        "etapa": "Postulación",
+        "inicio": "2026-11-26",
+        "fin": "2026-11-26",
+        "pagina": null,
+        "fuente": "ficha gob.pe (Fecha de postulación)"
+      }
+    ],
+    "checked_on": "2026-11-26",
+    "modality": "unknown",
+    "location": "unknown",
+    "salary_text": "not published",
+    "level": "B",
+    "scores": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": null
+    },
+    "score_confidence": "provisional",
+    "mandatory_gap": null,
+    "barrier": "unknown",
+    "requirements": {
+      "mandatory": [],
+      "desirable": [],
+      "unclear": [
+        "No leídos: el enlace de bases apunta al compendio general, no al anexo del proceso."
+      ]
+    },
+    "evidence": [
+      "Ficha de convocatorias vigentes de INDECOPI abierta el 2026-11-26; declara Fecha de postulación 2026-11-26.",
+      "El enlace de bases de la ficha apunta al compendio general de bases 2025, no a las bases específicas del proceso."
+    ],
+    "gaps": [
+      "Requisitos del cargo sin leer: viven en el anexo específico del proceso.",
+      "Sede y remuneración no aparecen en la ficha revisada."
+    ],
+    "warnings": [
+      "La fecha de postulación es la de hoy: si no se postuló durante el día, la etapa ya cerró."
+    ]
   }
 ]

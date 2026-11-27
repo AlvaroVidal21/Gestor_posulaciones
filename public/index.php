@@ -21,6 +21,7 @@
  */
 
 require_once __DIR__ . '/../app/postulacion.php';
+require_once __DIR__ . '/../app/seguimiento.php';
 
 $criterios = [
     'busqueda' => $_GET['busqueda'] ?? '',
@@ -58,6 +59,21 @@ if (!empty($_GET['ajax'])) {
 }
 
 // ─── Modo normal: página completa ──────────────────────────────────────
+require_once __DIR__ . '/../app/recordatorio.php';
+
+// Aviso de recordatorios: vencidos sin marcar y los que caen dentro del horizonte.
+// Se calcula al leer; no hay columna de estado (DEC-008).
+$recordatorios_atencion = obtener_recordatorios_proximos();
+
+// ─── Panel de foco: prioridades y actividad reciente ───────────────────
+// Se arma solo en la página completa, nunca en modo AJAX (ese bloque sale
+// antes). "Prioritarias" son las de prioridad alta, ordenadas por la última
+// actualización (obtener_todas() ya ordena así) y recortadas a cinco para que
+// el panel no crezca sin control. "Con actividad" muestra el último
+// movimiento de cada empresa + puesto con historial (DEC-009).
+$prioritarias_foco = array_slice(buscar_postulaciones(['prioridad' => 'Alta', 'estado' => '']), 0, 5);
+$actividad_foco = ultimos_seguimientos_por_origen(5);
+
 $mensaje = $_GET['mensaje'] ?? null;
 $tipo_mensaje = $_GET['tipo'] ?? 'success';
 
@@ -103,6 +119,87 @@ require_once __DIR__ . '/_header.php';
         <span class="metrica-card__etiqueta">Prioritarias</span>
     </a>
 </div>
+
+<?php
+// Panel de foco de ancho completo: lo primero que se ve son los procesos
+// marcados como prioritarios y en qué quedó la última conversación.
+// Si las dos columnas están vacías no se dibuja nada (nada de cajas vacías).
+?>
+<?php if (!empty($prioritarias_foco) || !empty($actividad_foco)): ?>
+<section class="panel panel-foco" aria-labelledby="foco-titulo">
+    <div class="panel__encabezado">
+        <p class="panel__titulo" id="foco-titulo">Prioridades y actividad</p>
+    </div>
+    <div class="panel__cuerpo">
+        <div class="foco-grid">
+            <div class="foco-columna">
+                <p class="foco-columna__titulo">Prioritarias</p>
+                <?php if (empty($prioritarias_foco)): ?>
+                    <p class="foco-vacio">Sin prioridades marcadas</p>
+                <?php else: ?>
+                    <ul class="foco-lista">
+                        <?php foreach ($prioritarias_foco as $p): ?>
+                            <li class="foco-item foco-item--prioritaria">
+                                <div class="foco-item__datos">
+                                    <?= badge_empresa_html($p['empresa']) ?>
+                                    <span class="foco-item__puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= htmlspecialchars($p['puesto']) ?></span>
+                                </div>
+                                <div class="foco-item__meta">
+                                    <?= estado_badge_html($p['estado_real']) ?>
+                                    <a class="foco-item__enlace" href="editar.php?id=<?= (int) $p['id'] ?>">Editar</a>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </div>
+
+            <div class="foco-columna">
+                <p class="foco-columna__titulo">Con actividad</p>
+                <?php if (empty($actividad_foco)): ?>
+                    <p class="foco-vacio">Sin actividad registrada</p>
+                <?php else: ?>
+                    <ul class="foco-lista">
+                        <?php foreach ($actividad_foco as $negociacion):
+                            $ultimo = $negociacion['ultimo'];
+                            $puesto_actividad = trim((string) $negociacion['puesto']);
+                        ?>
+                            <li class="foco-item">
+                                <div class="foco-item__datos">
+                                    <?= badge_empresa_html($negociacion['empresa']) ?>
+                                    <?php if ($puesto_actividad !== ''): ?>
+                                        <span class="foco-item__puesto" title="<?= htmlspecialchars($puesto_actividad) ?>"><?= htmlspecialchars($puesto_actividad) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="foco-item__meta">
+                                    <?= badge_foco_html((string) $ultimo['tipo']) ?>
+                                    <?= badge_foco_html((string) $ultimo['resultado']) ?>
+                                    <span class="foco-item__fecha"><?= htmlspecialchars(fecha_seguimiento((string) $ultimo['fecha'])) ?></span>
+                                    <a class="foco-item__enlace" href="negociaciones.php">Ver negociaciones</a>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($recordatorios_atencion)): ?>
+    <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <span>
+            <strong><?= count($recordatorios_atencion) ?></strong>
+            recordatorio(s) vencido(s) o dentro de los próximos <?= (int) RECORDATORIO_HORIZONTE_DIAS ?> días:
+            <?= htmlspecialchars(implode(' · ', array_map(
+                fn($r) => $r['titulo'] . ' (' . $r['fecha'] . ')',
+                array_slice($recordatorios_atencion, 0, 3)
+            ))) ?>
+        </span>
+        <a class="btn btn-sm btn-app-primary" href="/recordatorios.php">Ver recordatorios</a>
+    </div>
+<?php endif; ?>
 
 <div class="dashboard-layout">
     <div class="dashboard-layout__principal">
@@ -322,6 +419,9 @@ document.addEventListener('DOMContentLoaded', function () {
  * @param array $criterios     Filtros aplicados (para mostrar mensaje adecuado)
  */
 function resultados_html(array $postulaciones, array $criterios): void {
+    // Situación de respuesta calculada desde `seguimientos` (DEC-009).
+    $situaciones = situaciones_postulaciones($postulaciones);
+
     if (empty($postulaciones)): ?>
         <div class="estado-vacio">
             <div class="estado-vacio__icono">◎</div>
@@ -374,7 +474,14 @@ function resultados_html(array $postulaciones, array $criterios): void {
                             <td><?= badge_plataforma_html($p['plataforma']) ?></td>
                             <td><?= url_oferta_html($p['url_oferta'] ?? '') ?></td>
                             <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></td>
-                            <td><?= estado_badge_html($p['estado_real']) ?></td>
+                            <td>
+                                <div class="estado-celda">
+                                    <?= estado_badge_html($p['estado_real']) ?>
+                                    <?php if (isset($situaciones[$p['id']])): ?>
+                                        <?= situacion_badge_html($situaciones[$p['id']]) ?>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
                             <td>
                                 <div class="acciones-inline">
                                     <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit" aria-label="Editar" title="Editar">
@@ -418,6 +525,12 @@ function resultados_html(array $postulaciones, array $criterios): void {
                             <span class="postulacion-card__etiqueta">Estado</span>
                             <span class="postulacion-card__valor"><?= estado_badge_html($p['estado_real']) ?></span>
                         </div>
+                        <?php if (isset($situaciones[$p['id']])): ?>
+                            <div class="postulacion-card__fila">
+                                <span class="postulacion-card__etiqueta">Respuesta</span>
+                                <span class="postulacion-card__valor"><?= situacion_badge_html($situaciones[$p['id']]) ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="postulacion-card__acciones">
@@ -494,6 +607,25 @@ function estado_badge_html(string $estado): string {
     };
 
     return '<span class="estado-badge ' . $clase . '">' . htmlspecialchars($estado) . '</span>';
+}
+
+/**
+ * Renderiza un badge suave para el tipo de gestión o el resultado de un
+ * seguimiento.
+ *
+ * El dashboard no usa los badges `text-bg-*` de Bootstrap: el color fuerte
+ * está reservado a la prioridad (DEC-007), así que acá se usan solo los tonos
+ * suaves del tema.
+ *
+ * @param string $valor tipo de gestión o resultado tal como está guardado
+ * @return string HTML seguro del badge
+ */
+function badge_foco_html(string $valor): string {
+    $etiqueta = ucfirst(str_replace('_', ' ', $valor));
+
+    return '<span class="foco-badge foco-badge--' . htmlspecialchars($valor) . '">'
+        . htmlspecialchars($etiqueta)
+        . '</span>';
 }
 
 /**

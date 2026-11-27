@@ -1,11 +1,26 @@
 <?php
     $pagina_actual = basename($_SERVER['SCRIPT_NAME']);
-    $asset_version = '20260702e';
+    $asset_version = '20261127c';
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Tema claro/oscuro (DEC-010). Se aplica antes de pintar para que no
+        // haya un destello blanco al cargar en modo oscuro.
+        (function () {
+            try {
+                var guardado = localStorage.getItem('tema');
+                var oscuro = guardado
+                    ? guardado === 'oscuro'
+                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.bsTheme = oscuro ? 'dark' : 'light';
+            } catch (e) {
+                document.documentElement.dataset.bsTheme = 'light';
+            }
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f2e32">
     <title><?= htmlspecialchars(($titulo ?? 'Dashboard') . ' · Gestor de Postulaciones') ?></title>
@@ -25,6 +40,12 @@
         .metrica-card__valor { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1; }
         .metrica-card__etiqueta { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #5a6b75; font-weight: 600; }
         .panel { background: #fff; border: 1px solid #d5dee3; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 1.25rem; overflow: hidden; }
+        /* Variante oscura de los estilos críticos, por si el CSS externo tarda */
+        [data-bs-theme="dark"] body.app-body { background: #0c1418; color: #e7eef0; }
+        [data-bs-theme="dark"] .app-nav { background: #0a1a1e !important; box-shadow: 0 2px 16px rgba(0,0,0,.55); }
+        [data-bs-theme="dark"] .metrica-card,
+        [data-bs-theme="dark"] .panel { background: #131f24; border-color: #26363c; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+        [data-bs-theme="dark"] .metrica-card__etiqueta { color: #a3b6bc; }
     </style>
 </head>
 <body class="app-body">
@@ -48,7 +69,16 @@
                         <a class="nav-link <?= $pagina_actual === 'negociaciones.php' ? 'active' : '' ?>" href="/negociaciones.php">Negociaciones</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link <?= $pagina_actual === 'recordatorios.php' ? 'active' : '' ?>" href="/recordatorios.php">Recordatorios</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link <?= $pagina_actual === 'vencidas.php' ? 'active' : '' ?>" href="/vencidas.php">Vencidas</a>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" id="boton-tema" class="nav-link btn-tema"
+                                aria-pressed="false" aria-label="Cambiar a tema oscuro" title="Tema claro u oscuro">
+                            <span class="btn-tema__icono" aria-hidden="true">&#127769;</span>
+                        </button>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link btn-nav-cta <?= $pagina_actual === 'registrar.php' ? 'active' : '' ?>" href="/registrar.php">+ Nueva</a>

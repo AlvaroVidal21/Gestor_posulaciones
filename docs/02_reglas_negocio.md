@@ -1,5 +1,5 @@
 ## Regla 1
-Una postulación se considera vencida cuando han transcurrido más de 15 días desde la fecha de postulación y no ha sido actualizada.
+Una postulación se considera vencida cuando han transcurrido más de 15 días desde su última actualización.
 
 ## Regla 2
 Toda postulación debe registrar la fecha y la hora en que se realizó la postulación.

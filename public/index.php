@@ -24,14 +24,17 @@ require_once __DIR__ . '/../app/postulacion.php';
 
 $criterios = [
     'busqueda' => $_GET['busqueda'] ?? '',
-    'estado' => $_GET['estado'] ?? '',
+    // Sin parámetro "estado" en la URL → filtro por defecto "Postulado"
+    'estado' => array_key_exists('estado', $_GET) ? ($_GET['estado'] ?? '') : 'Postulado',
     'empresa' => $_GET['empresa'] ?? '',
     'plataforma' => $_GET['plataforma'] ?? '',
+    'prioridad' => $_GET['prioridad'] ?? '',
 ];
 
 $metricas = obtener_metricas();
 $postulaciones = buscar_postulaciones($criterios);
-$plataformas = array_keys($metricas['por_plataforma']);
+$por_plataforma_filtrado = contar_por_plataforma($postulaciones);
+$plataformas = obtener_plataformas();
 
 // ─── Modo AJAX ─────────────────────────────────────────────────────────
 // Si la petición incluye ?ajax=1, significa que vino de JavaScript (fetch).
@@ -40,7 +43,17 @@ $plataformas = array_keys($metricas['por_plataforma']);
 // Esto permite que el JS reemplace solo el contenido del <div id="resultados">
 // sin perder el foco del input.
 if (!empty($_GET['ajax'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    ob_start();
     resultados_html($postulaciones, $criterios);
+    $html_resultados = ob_get_clean();
+    ob_start();
+    plataforma_html($por_plataforma_filtrado);
+    $html_plataforma = ob_get_clean();
+    echo json_encode([
+        'resultados' => $html_resultados,
+        'plataforma' => $html_plataforma,
+    ]);
     return; // ← importante: detener la ejecución aquí, no renderizar el resto
 }
 
@@ -59,109 +72,110 @@ require_once __DIR__ . '/_header.php';
     </div>
 <?php endif; ?>
 
-<h1 class="mb-4">Dashboard</h1>
+<header class="page-header">
+    <div>
+        <h1 class="page-header__titulo">Dashboard</h1>
+        <p class="page-header__subtitulo">Seguimiento de tus postulaciones laborales en un solo lugar.</p>
+    </div>
+    <a href="/registrar.php" class="btn btn-app-primary d-none d-md-inline-flex">+ Nueva postulación</a>
+</header>
 
-<!-- Tarjetas de métricas -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-bg-primary">
-            <div class="card-body">
-                <h5 class="card-title"><?= $metricas['total'] ?></h5>
-                <p class="card-text">Total de postulaciones</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-bg-success">
-            <div class="card-body">
-                <h5 class="card-title"><?= $metricas['activas'] ?></h5>
-                <p class="card-text">Activas</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-bg-warning">
-            <div class="card-body">
-                <h5 class="card-title"><?= $metricas['vencidas'] ?></h5>
-                <p class="card-text">Vencidas</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-bg-danger">
-            <div class="card-body">
-                <h5 class="card-title"><?= $metricas['rechazadas'] ?></h5>
-                <p class="card-text">Rechazadas</p>
-            </div>
-        </div>
-    </div>
+<!-- Tarjetas de métricas (clicables como atajos de filtro) -->
+<div class="metricas-grid">
+    <a href="/index.php?estado=" class="metrica-card metrica-card--total <?= $criterios['estado'] === '' ? 'metrica-card--activa' : '' ?>">
+        <span class="metrica-card__valor"><?= $metricas['total'] ?></span>
+        <span class="metrica-card__etiqueta">Total</span>
+    </a>
+    <a href="/index.php" class="metrica-card metrica-card--activas <?= $criterios['estado'] === 'Postulado' ? 'metrica-card--activa' : '' ?>">
+        <span class="metrica-card__valor"><?= $metricas['activas'] ?></span>
+        <span class="metrica-card__etiqueta">Activas</span>
+    </a>
+    <a href="/index.php?estado=Vencido" class="metrica-card metrica-card--vencidas <?= $criterios['estado'] === 'Vencido' ? 'metrica-card--activa' : '' ?>">
+        <span class="metrica-card__valor"><?= $metricas['vencidas'] ?></span>
+        <span class="metrica-card__etiqueta">Vencidas</span>
+    </a>
+    <a href="/index.php?estado=Rechazado" class="metrica-card metrica-card--rechazadas <?= $criterios['estado'] === 'Rechazado' ? 'metrica-card--activa' : '' ?>">
+        <span class="metrica-card__valor"><?= $metricas['rechazadas'] ?></span>
+        <span class="metrica-card__etiqueta">Rechazadas</span>
+    </a>
+    <a href="/index.php?estado=&prioridad=Alta" class="metrica-card metrica-card--prioritarias <?= $criterios['prioridad'] === 'Alta' ? 'metrica-card--activa' : '' ?>">
+        <span class="metrica-card__valor"><?= $metricas['prioritarias'] ?></span>
+        <span class="metrica-card__etiqueta">Prioritarias</span>
+    </a>
 </div>
 
-<!-- Formulario de búsqueda y filtros -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="GET" class="row g-2 align-items-end" id="filtros">
-            <div class="col-md-4">
-                <label for="busqueda" class="form-label">Buscar</label>
-                <input type="text" class="form-control" id="busqueda" name="busqueda"
-                       value="<?= htmlspecialchars($criterios['busqueda']) ?>"
-                       placeholder="Empresa, puesto o plataforma...">
+<div class="dashboard-layout">
+    <div class="dashboard-layout__principal">
+        <!-- Formulario de búsqueda y filtros -->
+        <div class="panel panel-filtros">
+            <div class="panel__encabezado">
+                <p class="panel__titulo">Buscar y filtrar</p>
             </div>
-            <div class="col-md-2">
-                <label for="estado" class="form-label">Estado</label>
-                <select class="form-select" id="estado" name="estado">
-                    <option value="">Todos</option>
-                    <option value="Postulado" <?= $criterios['estado'] === 'Postulado' ? 'selected' : '' ?>>Postulado</option>
-                    <option value="Vencido" <?= $criterios['estado'] === 'Vencido' ? 'selected' : '' ?>>Vencido</option>
-                    <option value="Rechazado" <?= $criterios['estado'] === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label for="plataforma" class="form-label">Plataforma</label>
-                <select class="form-select" id="plataforma" name="plataforma">
-                    <option value="">Todas</option>
-                    <?php foreach ($plataformas as $p): ?>
-                        <option value="<?= htmlspecialchars($p) ?>" <?= $criterios['plataforma'] === $p ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($p) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <a href="index.php" class="btn btn-outline-secondary w-100">Limpiar filtros</a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Postulaciones por plataforma -->
-<?php if (!empty($metricas['por_plataforma'])): ?>
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header">Postulaciones por plataforma</div>
-                <ul class="list-group list-group-flush">
-                    <?php foreach ($metricas['por_plataforma'] as $plataforma => $cantidad): ?>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <?= badge_plataforma_html($plataforma) ?>
-                            <span class="badge bg-primary rounded-pill"><?= $cantidad ?></span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
+            <div class="panel__cuerpo">
+                <form method="GET" class="row g-3 align-items-end" id="filtros">
+                    <div class="col-md-3">
+                        <label for="busqueda" class="form-label">Buscar</label>
+                        <div class="busqueda-wrap">
+                            <input type="text" class="form-control" id="busqueda" name="busqueda"
+                                   value="<?= htmlspecialchars($criterios['busqueda']) ?>"
+                                   placeholder="Empresa, puesto o plataforma..."
+                                   autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="estado" class="form-label">Estado</label>
+                        <select class="form-select" id="estado" name="estado">
+                            <option value="" <?= $criterios['estado'] === '' ? 'selected' : '' ?>>Todos</option>
+                            <option value="Postulado" <?= $criterios['estado'] === 'Postulado' ? 'selected' : '' ?>>Postulado</option>
+                            <option value="Vencido" <?= $criterios['estado'] === 'Vencido' ? 'selected' : '' ?>>Vencido</option>
+                            <option value="Rechazado" <?= $criterios['estado'] === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="plataforma" class="form-label">Plataforma</label>
+                        <select class="form-select" id="plataforma" name="plataforma">
+                            <option value="">Todas</option>
+                            <?php foreach ($plataformas as $p): ?>
+                                <option value="<?= htmlspecialchars($p) ?>" <?= $criterios['plataforma'] === $p ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($p) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="prioridad" class="form-label">Prioridad</label>
+                        <select class="form-select" id="prioridad" name="prioridad">
+                            <option value="">Todas</option>
+                            <?php foreach (obtener_prioridades() as $prioridad): ?>
+                                <option value="<?= htmlspecialchars($prioridad) ?>" <?= $criterios['prioridad'] === $prioridad ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($prioridad) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="/index.php" class="btn btn-app-ghost w-100">Limpiar</a>
+                    </div>
+                </form>
+                <div class="filtros-activos" id="filtros-activos" aria-live="polite"></div>
             </div>
         </div>
-    </div>
-<?php endif; ?>
 
-<!--
-  Contenedor de resultados.
-  En la carga inicial se rellena con PHP (resultados_html).
-  Cuando el usuario escribe o cambia un filtro, JavaScript (abajo)
-  usa fetch() para obtener nuevo HTML de este mismo archivo (?ajax=1)
-  y reemplaza el contenido de este <div> sin recargar la página.
--->
-<div id="resultados">
-    <?php resultados_html($postulaciones, $criterios); ?>
+        <div id="resultados" class="resultados-panel" aria-live="polite">
+            <?php resultados_html($postulaciones, $criterios); ?>
+        </div>
+    </div>
+
+    <aside class="dashboard-layout__sidebar" id="contenedor-por-plataforma" <?= empty($por_plataforma_filtrado) ? 'style="display:none"' : '' ?>>
+        <div class="panel">
+            <div class="panel__encabezado">
+                <p class="panel__titulo">Por plataforma</p>
+            </div>
+            <div id="por-plataforma">
+                <?php plataforma_html($por_plataforma_filtrado); ?>
+            </div>
+        </div>
+    </aside>
 </div>
 
 <script>
@@ -182,35 +196,87 @@ document.addEventListener('DOMContentLoaded', function () {
     const busqueda = document.getElementById('busqueda');
     const estado   = document.getElementById('estado');
     const plataforma = document.getElementById('plataforma');
+    const prioridad = document.getElementById('prioridad');
+    const filtrosActivos = document.getElementById('filtros-activos');
 
-    /**
-     * Construye la URL con los filtros actuales, hace una petición
-     * fetch() y reemplaza el contenido de #resultados.
-     *
-     * URLSearchParams: construye la query string de forma limpia,
-     * evitando concatenar strings manualmente (que puede generar
-     * errores de encoding).
-     *
-     * fetch(): API nativa de JavaScript para hacer peticiones HTTP.
-     * Es más moderna y sencilla que XMLHttpRequest (XHR).
-     * Devuelve una Promise, por eso usamos .then().
-     */
+    function actualizarChips() {
+        if (!filtrosActivos) return;
+        filtrosActivos.innerHTML = '';
+
+        if (busqueda.value.trim()) {
+            filtrosActivos.appendChild(crearChip('Búsqueda: ' + busqueda.value.trim(), function () {
+                busqueda.value = '';
+                filtrar();
+            }));
+        }
+        if (estado.value) {
+            filtrosActivos.appendChild(crearChip('Estado: ' + estado.value, function () {
+                estado.value = '';
+                filtrar();
+            }));
+        }
+        if (plataforma.value) {
+            filtrosActivos.appendChild(crearChip('Plataforma: ' + plataforma.value, function () {
+                plataforma.value = '';
+                filtrar();
+            }));
+        }
+        if (prioridad.value) {
+            filtrosActivos.appendChild(crearChip('Prioridad: ' + prioridad.value, function () {
+                prioridad.value = '';
+                filtrar();
+            }));
+        }
+    }
+
+    function crearChip(texto, alQuitar) {
+        const chip = document.createElement('span');
+        chip.className = 'filtro-chip';
+        chip.textContent = texto + ' ';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', 'Quitar filtro');
+        btn.textContent = '×';
+        btn.addEventListener('click', alQuitar);
+        chip.appendChild(btn);
+
+        return chip;
+    }
+
     function filtrar() {
         const params = new URLSearchParams();
-        params.set('ajax', '1'); // ← así PHP sabe que debe devolver solo la tabla
-        if (busqueda.value)  params.set('busqueda', busqueda.value);
-        if (estado.value)    params.set('estado', estado.value);
+        params.set('ajax', '1');
+        if (busqueda.value) params.set('busqueda', busqueda.value);
+        params.set('estado', estado.value);
         if (plataforma.value) params.set('plataforma', plataforma.value);
+        if (prioridad.value) params.set('prioridad', prioridad.value);
 
         const url = 'index.php?' + params.toString();
         const resultados = document.getElementById('resultados');
+        const porPlataforma = document.getElementById('por-plataforma');
+        const contenedorPorPlataforma = document.getElementById('contenedor-por-plataforma');
+
+        resultados.classList.add('resultados-panel--cargando');
+        actualizarChips();
 
         fetch(url)
-            .then(r => r.text())       // convertir respuesta a texto HTML
-            .then(html => {
-                resultados.innerHTML = html;  // reemplazar contenido
+            .then(r => r.json())
+            .then(data => {
+                resultados.innerHTML = data.resultados;
+                if (porPlataforma) {
+                    porPlataforma.innerHTML = data.plataforma;
+                }
+                if (contenedorPorPlataforma) {
+                    contenedorPorPlataforma.style.display = data.plataforma.trim() ? '' : 'none';
+                }
+            })
+            .finally(function () {
+                resultados.classList.remove('resultados-panel--cargando');
             });
     }
+
+    actualizarChips();
 
     // ─── Buscador: debounce de 400ms ──────────────────────────────────
     // ¿Por qué debounce?
@@ -233,6 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // usuario elige una opción, así que no necesitan debounce.
     estado.addEventListener('change', filtrar);
     plataforma.addEventListener('change', filtrar);
+    prioridad.addEventListener('change', filtrar);
 });
 </script>
 
@@ -256,47 +323,45 @@ document.addEventListener('DOMContentLoaded', function () {
  */
 function resultados_html(array $postulaciones, array $criterios): void {
     if (empty($postulaciones)): ?>
-        <!--
-          Si no hay resultados, mostramos un mensaje distinto según
-          si el usuario aplicó filtros o el dashboard está vacío.
-        -->
-        <div class="alert alert-info">
+        <div class="estado-vacio">
+            <div class="estado-vacio__icono">◎</div>
             <?php if (!empty(array_filter($criterios))): ?>
-                No se encontraron postulaciones con los filtros seleccionados.
+                <p class="estado-vacio__titulo">Sin coincidencias</p>
+                <p class="estado-vacio__texto">No se encontraron postulaciones con los filtros seleccionados.</p>
+                <a href="index.php" class="btn btn-app-ghost">Limpiar filtros</a>
             <?php else: ?>
-                No hay postulaciones registradas.
-                <a href="registrar.php" class="alert-link">Registrar la primera</a>.
+                <p class="estado-vacio__titulo">Aún no hay postulaciones</p>
+                <p class="estado-vacio__texto">Registra tu primera postulación para empezar el seguimiento.</p>
+                <a href="registrar.php" class="btn btn-app-primary">Registrar la primera</a>
             <?php endif; ?>
         </div>
     <?php else: ?>
-        <div class="d-none d-md-block">
-            <table class="table table-striped table-hover">
+        <div class="resultados-encabezado">
+            <p class="resultados-encabezado__titulo">Resultados</p>
+            <span class="resultados-encabezado__conteo"><?= count($postulaciones) ?> <?= count($postulaciones) === 1 ? 'postulación' : 'postulaciones' ?></span>
+        </div>
+        <div class="d-none d-md-block tabla-envoltorio">
+            <table class="table table-hover">
                 <thead class="table-dark">
                     <tr>
                         <th>Empresa</th>
                         <th>Puesto</th>
                         <th>Plataforma</th>
-                        <th>Fecha</th>
+                        <th>URL</th>
+                        <th>Fecha y hora</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($postulaciones as $p):
-                        // match() de PHP 8 asigna un color Bootstrap según el estado real
-                        $badge_color = match ($p['estado_real']) {
-                            'Postulado' => 'success',
-                            'Vencido' => 'warning',
-                            'Rechazado' => 'danger',
-                            default => 'secondary',
-                        };
-                    ?>
-                        <tr>
-                            <td><?= htmlspecialchars($p['empresa']) ?></td>
+                    <?php foreach ($postulaciones as $p): ?>
+                        <tr class="<?= ($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '' ?>">
+                            <td><?= badge_empresa_html($p['empresa']) ?><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></td>
                             <td><?= htmlspecialchars($p['puesto']) ?></td>
                             <td><?= badge_plataforma_html($p['plataforma']) ?></td>
-                            <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_corta($p['fecha_postulacion'])) ?></span></td>
-                            <td><span class="badge bg-<?= $badge_color ?>"><?= $p['estado_real'] ?></span></td>
+                            <td><?= url_oferta_html($p['url_oferta'] ?? '') ?></td>
+                            <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></td>
+                            <td><?= estado_badge_html($p['estado_real']) ?></td>
                             <td>
                                 <div class="acciones-inline">
                                     <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit" aria-label="Editar" title="Editar">
@@ -316,17 +381,10 @@ function resultados_html(array $postulaciones, array $criterios): void {
         </div>
 
         <div class="resultados-tarjetas d-md-none">
-            <?php foreach ($postulaciones as $p):
-                $badge_color = match ($p['estado_real']) {
-                    'Postulado' => 'success',
-                    'Vencido' => 'warning',
-                    'Rechazado' => 'danger',
-                    default => 'secondary',
-                };
-            ?>
-                <article class="postulacion-card">
+            <?php foreach ($postulaciones as $p): ?>
+                <article class="postulacion-card <?= ($p['prioridad'] ?? 'Normal') === 'Alta' ? 'postulacion-card--prioritaria' : '' ?>">
                     <div class="postulacion-card__encabezado">
-                        <h2 class="postulacion-card__titulo"><?= htmlspecialchars($p['empresa']) ?></h2>
+                        <div class="postulacion-card__empresa"><?= badge_empresa_html($p['empresa']) ?><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></div>
                         <p class="postulacion-card__puesto"><?= htmlspecialchars($p['puesto']) ?></p>
                     </div>
 
@@ -336,14 +394,16 @@ function resultados_html(array $postulaciones, array $criterios): void {
                             <span class="postulacion-card__valor"><?= badge_plataforma_html($p['plataforma']) ?></span>
                         </div>
                         <div class="postulacion-card__fila">
-                            <span class="postulacion-card__etiqueta">Fecha</span>
-                            <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_corta($p['fecha_postulacion'])) ?></span></span>
+                            <span class="postulacion-card__etiqueta">URL</span>
+                            <span class="postulacion-card__valor"><?= url_oferta_html($p['url_oferta'] ?? '') ?></span>
+                        </div>
+                        <div class="postulacion-card__fila">
+                            <span class="postulacion-card__etiqueta">Fecha y hora</span>
+                            <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></span>
                         </div>
                         <div class="postulacion-card__fila">
                             <span class="postulacion-card__etiqueta">Estado</span>
-                            <span class="postulacion-card__valor">
-                                <span class="badge bg-<?= $badge_color ?>"><?= $p['estado_real'] ?></span>
-                            </span>
+                            <span class="postulacion-card__valor"><?= estado_badge_html($p['estado_real']) ?></span>
                         </div>
                     </div>
 
@@ -361,6 +421,66 @@ function resultados_html(array $postulaciones, array $criterios): void {
             <?php endforeach; ?>
         </div>
     <?php endif;
+}
+
+/**
+ * Renderiza el listado de postulaciones agrupadas por plataforma.
+ *
+ * @param array $por_plataforma Mapa plataforma => cantidad
+ */
+function plataforma_html(array $por_plataforma): void {
+    if (empty($por_plataforma)) {
+        return;
+    }
+
+    $maximo = max($por_plataforma);
+    ?>
+    <ul class="list-group list-group-flush plataforma-lista">
+        <?php foreach ($por_plataforma as $plataforma => $cantidad):
+            $ancho = $maximo > 0 ? (int) round(($cantidad / $maximo) * 100) : 0;
+        ?>
+            <li class="list-group-item plataforma-item">
+                <div class="plataforma-item__fila">
+                    <?= badge_plataforma_html($plataforma) ?>
+                    <span class="plataforma-item__cantidad"><?= $cantidad ?></span>
+                </div>
+                <div class="plataforma-item__barra"><span style="width: <?= $ancho ?>%"></span></div>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+    <?php
+}
+
+/**
+ * Renderiza un enlace a la oferta o un guion si no hay URL.
+ *
+ * @param string|null $url URL de la oferta
+ * @return string HTML seguro
+ */
+function url_oferta_html(?string $url): string {
+    $url = trim((string) $url);
+    if ($url === '') {
+        return '<span class="text-muted">—</span>';
+    }
+
+    return '<a class="enlace-oferta" href="' . htmlspecialchars($url) . '" target="_blank" rel="noopener noreferrer">Ver oferta ↗</a>';
+}
+
+/**
+ * Renderiza un badge visual para el estado real de la postulación.
+ *
+ * @param string $estado Estado real calculado
+ * @return string HTML seguro del badge
+ */
+function estado_badge_html(string $estado): string {
+    $clase = match ($estado) {
+        'Postulado' => 'estado-badge--postulado',
+        'Vencido' => 'estado-badge--vencido',
+        'Rechazado' => 'estado-badge--rechazado',
+        default => '',
+    };
+
+    return '<span class="estado-badge ' . $clase . '">' . htmlspecialchars($estado) . '</span>';
 }
 
 /**

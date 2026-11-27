@@ -10,9 +10,14 @@
  * Sobre el estado "Vencido" (ver DEC-003 en docs/05_decisiones.md):
  * No se almacena en BD. Se calcula en cada consulta según la regla:
  *   - Si estado almacenado es "Rechazado" → se muestra "Rechazado"
- *   - Si estado almacenado es "Postulado" y pasaron >7 días desde
+ *   - Si estado almacenado es "Postulado" y pasaron >15 días desde
  *     fecha_ultima_actualizacion → se muestra "Vencido"
  *   - En cualquier otro caso → se muestra "Postulado"
+ *
+ * Sobre las fechas (ver DEC-005 en docs/05_decisiones.md):
+ * Se guardan con hora en formato "YYYY-MM-DD HH:MM" dentro de columnas TEXT.
+ * Las funciones de este archivo aceptan también "YYYY-MM-DD" para no romper
+ * registros antiguos ni el formato que envían los formularios HTML.
  */
 
 require_once __DIR__ . '/config.php';
@@ -58,7 +63,7 @@ function obtener_por_id(int $id): ?array {
  * Calcula el estado real de una postulación aplicando la regla de vencimiento.
  *
  * Regla de negocio (docs/02_reglas_negocio.md):
- * - Si han pasado más de 7 días desde fecha_ultima_actualizacion
+ * - Si han pasado más de 15 días desde fecha_ultima_actualizacion
  *   y el estado almacenado es "Postulado", el estado real es "Vencido".
  * - Si el estado almacenado es "Rechazado", se respeta.
  * - Si se actualiza una postulación vencida, vuelve a "Postulado"
@@ -73,16 +78,73 @@ function calcular_estado(array $postulacion): string {
     }
 
     if ($postulacion['estado'] === 'Postulado') {
-        $fecha_actualizacion = new DateTime($postulacion['fecha_ultima_actualizacion']);
-        $hoy = new DateTime();
-        $diferencia = $fecha_actualizacion->diff($hoy)->days;
+        $fecha_actualizacion = parsear_fecha_hora((string) ($postulacion['fecha_ultima_actualizacion'] ?? ''));
 
-        if ($diferencia > 7) {
-            return 'Vencido';
+        // Sin fecha legible no se puede afirmar que venció: se deja como activa.
+        if ($fecha_actualizacion !== null) {
+            $hoy = new DateTime();
+            $diferencia = $fecha_actualizacion->diff($hoy)->days;
+
+            if ($diferencia > 15) {
+                return 'Vencido';
+            }
         }
     }
 
     return 'Postulado';
+}
+
+/**
+ * Interpreta una fecha guardada en la base de datos.
+ *
+ * Acepta los formatos que existen en el sistema:
+ * - "YYYY-MM-DD HH:MM" (formato actual, con hora)
+ * - "YYYY-MM-DD" (registros antiguos, sin hora)
+ * - "YYYY-MM-DD HH:MM:SS" (por si un valor llegó con segundos)
+ *
+ * @param string $valor Fecha almacenada
+ * @return DateTime|null Objeto fecha, o null si el valor no es una fecha válida
+ */
+function parsear_fecha_hora(string $valor): ?DateTime {
+    $valor = trim($valor);
+
+    if ($valor === '') {
+        return null;
+    }
+
+    foreach (['Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d'] as $formato) {
+        $fecha = DateTime::createFromFormat('!' . $formato, $valor);
+
+        if ($fecha === false) {
+            continue;
+        }
+
+        // createFromFormat acepta fechas imposibles (31 de febrero): se descartan.
+        $errores = DateTime::getLastErrors();
+        if ($errores !== false && ($errores['warning_count'] > 0 || $errores['error_count'] > 0)) {
+            continue;
+        }
+
+        return $fecha;
+    }
+
+    return null;
+}
+
+/**
+ * Normaliza una fecha recibida de un formulario al formato "YYYY-MM-DD HH:MM".
+ *
+ * Los campos <input type="datetime-local"> envían "YYYY-MM-DDTHH:MM",
+ * por eso se reemplaza la "T" antes de interpretar el valor.
+ *
+ * @param string $valor Valor recibido por POST
+ * @return string Fecha normalizada, o cadena vacía si no es válida
+ */
+function normalizar_fecha_hora(string $valor): string {
+    $valor = str_replace('T', ' ', trim($valor));
+    $fecha = parsear_fecha_hora($valor);
+
+    return $fecha === null ? '' : $fecha->format('Y-m-d H:i');
 }
 
 /**
@@ -97,6 +159,7 @@ function obtener_metricas(): array {
     $activas = 0;
     $rechazadas = 0;
     $vencidas = 0;
+    $prioritarias = 0;
     $por_plataforma = [];
 
     foreach ($postulaciones as $p) {
@@ -117,6 +180,12 @@ function obtener_metricas(): array {
             $por_plataforma[$plataforma] = 0;
         }
         $por_plataforma[$plataforma]++;
+
+        // Las prioritarias se cuentan aparte porque la prioridad es
+        // independiente del estado (DEC-007).
+        if (($p['prioridad'] ?? 'Normal') === 'Alta') {
+            $prioritarias++;
+        }
     }
 
     // Ordenar plataformas de mayor a menor cantidad
@@ -127,8 +196,31 @@ function obtener_metricas(): array {
         'activas' => $activas,
         'rechazadas' => $rechazadas,
         'vencidas' => $vencidas,
+        'prioritarias' => $prioritarias,
         'por_plataforma' => $por_plataforma,
     ];
+}
+
+/**
+ * Cuenta postulaciones agrupadas por plataforma.
+ *
+ * @param array $postulaciones Lista de postulaciones (típicamente ya filtradas)
+ * @return array Mapa plataforma => cantidad, ordenado de mayor a menor
+ */
+function contar_por_plataforma(array $postulaciones): array {
+    $por_plataforma = [];
+
+    foreach ($postulaciones as $p) {
+        $plataforma = $p['plataforma'];
+        if (!isset($por_plataforma[$plataforma])) {
+            $por_plataforma[$plataforma] = 0;
+        }
+        $por_plataforma[$plataforma]++;
+    }
+
+    arsort($por_plataforma);
+
+    return $por_plataforma;
 }
 
 /**
@@ -140,7 +232,7 @@ function obtener_metricas(): array {
  * El filtrado se hace en PHP porque "Vencido" es un estado calculado,
  * no almacenado en BD, por lo que no se puede filtrar directamente en SQL.
  *
- * @param array $criterios Arreglo con claves opcionales: busqueda, estado, empresa, plataforma
+ * @param array $criterios Arreglo con claves opcionales: busqueda, estado, empresa, plataforma, prioridad
  * @return array Lista de postulaciones filtradas
  */
 function buscar_postulaciones(array $criterios = []): array {
@@ -178,6 +270,13 @@ function buscar_postulaciones(array $criterios = []): array {
         });
     }
 
+    // Filtrar por prioridad (coincidencia exacta, DEC-007)
+    if (!empty($criterios['prioridad'])) {
+        $postulaciones = array_filter($postulaciones, function ($p) use ($criterios) {
+            return ($p['prioridad'] ?? 'Normal') === $criterios['prioridad'];
+        });
+    }
+
     // Re-indexar array después de los filtros
     return array_values($postulaciones);
 }
@@ -187,7 +286,7 @@ function buscar_postulaciones(array $criterios = []): array {
  *
  * Regla 6 (docs/02_reglas_negocio.md):
  * Si la postulación estaba "Vencido" y se actualiza con estado "Postulado",
- * vuelve a estado activo porque se reinicia el contador de 7 días
+ * vuelve a estado activo porque se reinicia el contador de 15 días
  * al modificar fecha_ultima_actualizacion.
  *
  * @param int   $id    ID de la postulación
@@ -206,6 +305,7 @@ function actualizar_postulacion(int $id, array $datos): bool {
             fecha_postulacion = :fecha_postulacion,
             fecha_ultima_actualizacion = :fecha_ultima_actualizacion,
             estado = :estado,
+            prioridad = :prioridad,
             notas = :notas
         WHERE id = :id
     ');
@@ -217,8 +317,9 @@ function actualizar_postulacion(int $id, array $datos): bool {
         ':plataforma' => normalizar_plataforma($datos['plataforma']),
         ':url_oferta' => $datos['url_oferta'] ?: null,
         ':fecha_postulacion' => $datos['fecha_postulacion'],
-        ':fecha_ultima_actualizacion' => date('Y-m-d'), // Siempre se actualiza a hoy
+        ':fecha_ultima_actualizacion' => date('Y-m-d H:i'), // Siempre se actualiza al momento actual
         ':estado' => $datos['estado'],
+        ':prioridad' => normalizar_prioridad($datos['prioridad'] ?? 'Normal'),
         ':notas' => $datos['notas'] ?: null,
     ]);
 }
@@ -296,15 +397,118 @@ function obtener_color_plataforma(string $plataforma): string {
 }
 
 /**
- * Convierte una fecha ISO a un formato breve y legible para interfaz.
+ * Asigna un par fondo/texto estable a una empresa.
  *
- * @param string $fecha Fecha en formato YYYY-MM-DD
+ * Usa una paleta propia (distinta a plataformas) para que el nombre
+ * de la empresa sea el elemento visual principal de cada fila.
+ *
+ * @param string $empresa Nombre de la empresa
+ * @return array{fondo: string, texto: string}
+ */
+function obtener_color_empresa(string $empresa): array {
+    $paleta = [
+        ['fondo' => '#e8f2f3', 'texto' => '#2a4f54', 'borde' => '#c9dfe2'],
+        ['fondo' => '#ebeff5', 'texto' => '#3a4f68', 'borde' => '#cdd6e4'],
+        ['fondo' => '#f0ecf4', 'texto' => '#4f4260', 'borde' => '#d8d0e3'],
+        ['fondo' => '#e9f2ec', 'texto' => '#355a47', 'borde' => '#c9dfd2'],
+        ['fondo' => '#f5eaed', 'texto' => '#6a4450', 'borde' => '#e2ccd2'],
+        ['fondo' => '#f3efe8', 'texto' => '#5c4e38', 'borde' => '#dbd3c4'],
+        ['fondo' => '#e8eef5', 'texto' => '#3a5068', 'borde' => '#cad4e2'],
+        ['fondo' => '#eeeaf5', 'texto' => '#4c4560', 'borde' => '#d5cfe3'],
+        ['fondo' => '#eaf2ee', 'texto' => '#3f5c4f', 'borde' => '#c9ddd3'],
+        ['fondo' => '#f2eaef', 'texto' => '#5c4552', 'borde' => '#d9ccd6'],
+    ];
+
+    $empresa_normalizada = strtolower(trim($empresa));
+
+    if ($empresa_normalizada === '') {
+        return ['fondo' => '#f0f2f3', 'texto' => '#5a6b75', 'borde' => '#d5dee3'];
+    }
+
+    $indice = (int) (sprintf('%u', crc32('empresa:' . $empresa_normalizada)) % count($paleta));
+    return $paleta[$indice];
+}
+
+/**
+ * Renderiza un badge visual para empresa con color estable.
+ *
+ * @param string $empresa Nombre de la empresa
+ * @return string HTML seguro del badge
+ */
+function badge_empresa_html(string $empresa): string {
+    $color = obtener_color_empresa($empresa);
+
+    return '<span class="empresa-badge" style="--empresa-fondo:'
+        . htmlspecialchars($color['fondo'])
+        . ';--empresa-texto:'
+        . htmlspecialchars($color['texto'])
+        . ';--empresa-borde:'
+        . htmlspecialchars($color['borde'])
+        . '">'
+        . htmlspecialchars($empresa)
+        . '</span>';
+}
+
+/**
+ * Prioridades válidas, en el orden en que se muestran en los formularios.
+ *
+ * Es una lista fija y no una tabla aparte porque el usuario no crea
+ * prioridades nuevas: solo elige entre tres niveles (DEC-007).
+ *
+ * @return array Lista de prioridades válidas
+ */
+function obtener_prioridades(): array {
+    return ['Alta', 'Media', 'Normal'];
+}
+
+/**
+ * Normaliza el texto de prioridad recibido desde un formulario.
+ *
+ * Si llega un valor vacío o desconocido se usa 'Normal', porque el
+ * usuario nunca quiso marcar esa postulación como importante.
+ *
+ * @param string $prioridad Valor ingresado
+ * @return string Prioridad válida
+ */
+function normalizar_prioridad(string $prioridad): string {
+    $prioridad = ucfirst(strtolower(trim($prioridad)));
+    return in_array($prioridad, obtener_prioridades(), true) ? $prioridad : 'Normal';
+}
+
+/**
+ * Renderiza la etiqueta visual de prioridad.
+ *
+ * En 'Normal' devuelve una cadena vacía a propósito: si todas las filas
+ * tuvieran etiqueta, la etiqueta dejaría de distinguir algo.
+ *
+ * @param string $prioridad Prioridad de la postulación
+ * @return string HTML seguro de la etiqueta, o cadena vacía en 'Normal'
+ */
+function prioridad_badge_html(string $prioridad): string {
+    $prioridad = normalizar_prioridad($prioridad);
+
+    if ($prioridad === 'Normal') {
+        return '';
+    }
+
+    $simbolo = $prioridad === 'Alta' ? '★' : '·';
+
+    return '<span class="prioridad-badge prioridad-badge--' . strtolower($prioridad) . '"'
+        . ' title="Prioridad ' . htmlspecialchars($prioridad) . '">'
+        . $simbolo . ' ' . htmlspecialchars($prioridad)
+        . '</span>';
+}
+
+/**
+ * Convierte una fecha guardada a un formato breve y legible para interfaz.
+ *
+ * @param string $fecha Fecha en formato "YYYY-MM-DD HH:MM" o "YYYY-MM-DD"
  * @return string Fecha formateada como "16 jun 2026"
  */
 function formatear_fecha_corta(string $fecha): string {
-    $fecha_objeto = DateTime::createFromFormat('Y-m-d', $fecha);
+    $fecha_objeto = parsear_fecha_hora($fecha);
 
-    if (!$fecha_objeto) {
+    if ($fecha_objeto === null) {
         return $fecha;
     }
 
@@ -326,4 +530,35 @@ function formatear_fecha_corta(string $fecha): string {
     $mes = $meses[(int) $fecha_objeto->format('n')] ?? $fecha_objeto->format('m');
 
     return $fecha_objeto->format('d') . ' ' . $mes . ' ' . $fecha_objeto->format('Y');
+}
+
+/**
+ * Convierte una fecha guardada en fecha y hora legibles para la interfaz.
+ *
+ * @param string $fecha Fecha en formato "YYYY-MM-DD HH:MM" o "YYYY-MM-DD"
+ * @return string Fecha y hora formateadas como "16 jun 2026 · 14:30"
+ */
+function formatear_fecha_hora(string $fecha): string {
+    $fecha_objeto = parsear_fecha_hora($fecha);
+
+    if ($fecha_objeto === null) {
+        return $fecha;
+    }
+
+    return formatear_fecha_corta($fecha) . ' · ' . $fecha_objeto->format('H:i');
+}
+
+/**
+ * Convierte una fecha guardada al valor que espera un <input type="datetime-local">.
+ *
+ * El navegador necesita "YYYY-MM-DDTHH:MM": con un espacio en lugar de la "T"
+ * el campo se muestra vacío.
+ *
+ * @param string $fecha Fecha en formato "YYYY-MM-DD HH:MM" o "YYYY-MM-DD"
+ * @return string Valor para el formulario, o cadena vacía si no es válida
+ */
+function valor_para_input_fecha_hora(string $fecha): string {
+    $fecha_objeto = parsear_fecha_hora($fecha);
+
+    return $fecha_objeto === null ? '' : $fecha_objeto->format('Y-m-d\TH:i');
 }

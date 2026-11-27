@@ -6,8 +6,8 @@
  * CU-005: Actualizar Postulación (docs/04_casos_uso.md)
  *
  * Si se envía por POST, valida y actualiza los datos en la BD.
- * Cada actualización modifica fecha_ultima_actualizacion, lo que
- * reinicia el contador de vencimiento de 7 días (Regla 5 y 6).
+ * Cada actualización modifica fecha y hora de última actualización, lo que
+ * reinicia el contador de vencimiento de 15 días (Regla 5 y 6).
  */
 
 require_once __DIR__ . '/../app/postulacion.php';
@@ -31,8 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'puesto' => trim($_POST['puesto'] ?? ''),
         'plataforma' => normalizar_plataforma($_POST['plataforma'] ?? ''),
         'url_oferta' => trim($_POST['url_oferta'] ?? ''),
-        'fecha_postulacion' => $_POST['fecha_postulacion'] ?? '',
+        'fecha_postulacion' => normalizar_fecha_hora($_POST['fecha_postulacion'] ?? ''),
         'estado' => $_POST['estado'] ?? '',
+        'prioridad' => normalizar_prioridad($_POST['prioridad'] ?? 'Normal'),
         'notas' => trim($_POST['notas'] ?? ''),
     ];
 
@@ -47,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errores[] = 'El campo "Plataforma" es obligatorio.';
     }
     if ($datos['fecha_postulacion'] === '') {
-        $errores[] = 'La fecha de postulación es obligatoria.';
+        $errores[] = 'La fecha y hora de postulación es obligatoria y debe ser válida.';
     }
     if (!in_array($datos['estado'], ['Postulado', 'Rechazado'], true)) {
         $errores[] = 'El estado seleccionado no es válido.';
@@ -72,16 +73,18 @@ $titulo = 'Editar Postulación';
 require_once __DIR__ . '/_header.php';
 ?>
 
-<h1 class="mb-4"><?= $titulo ?></h1>
-
-<!-- Mostrar estado actual como alerta informativa -->
-<div class="alert alert-info">
-    Estado actual: <strong><?= $postulacion['estado_real'] ?></strong>.
-    Al guardar los cambios, la fecha de última actualización se renovará automáticamente.
-</div>
+<header class="page-header">
+    <div>
+        <h1 class="page-header__titulo"><?= $titulo ?></h1>
+        <p class="page-header__subtitulo">
+            Estado actual: <strong><?= htmlspecialchars($postulacion['estado_real']) ?></strong>.
+            Al guardar, se renueva la fecha y hora de última actualización.
+        </p>
+    </div>
+</header>
 
 <?php if (!empty($errores)): ?>
-    <div class="alert alert-danger">
+    <div class="alert alert-danger mb-4">
         <ul class="mb-0">
             <?php foreach ($errores as $error): ?>
                 <li><?= htmlspecialchars($error) ?></li>
@@ -90,6 +93,8 @@ require_once __DIR__ . '/_header.php';
     </div>
 <?php endif; ?>
 
+<div class="panel panel-formulario">
+    <div class="panel__cuerpo">
 <form method="POST" class="row g-3">
     <div class="col-md-6">
         <label for="empresa" class="form-label">Empresa <span class="text-danger">*</span></label>
@@ -115,17 +120,17 @@ require_once __DIR__ . '/_header.php';
         </datalist>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
         <label for="url_oferta" class="form-label">URL de la oferta</label>
         <input type="url" class="form-control" id="url_oferta" name="url_oferta"
                value="<?= htmlspecialchars($datos['url_oferta'] ?? '') ?>"
                placeholder="https://ejemplo.com/oferta">
     </div>
 
-    <div class="col-md-2">
-        <label for="fecha_postulacion" class="form-label">Fecha de postulación <span class="text-danger">*</span></label>
-        <input type="date" class="form-control" id="fecha_postulacion" name="fecha_postulacion"
-               value="<?= htmlspecialchars($datos['fecha_postulacion']) ?>" required>
+    <div class="col-md-3">
+        <label for="fecha_postulacion" class="form-label">Fecha y hora de postulación <span class="text-danger">*</span></label>
+        <input type="datetime-local" class="form-control" id="fecha_postulacion" name="fecha_postulacion"
+               value="<?= htmlspecialchars(valor_para_input_fecha_hora($datos['fecha_postulacion'] ?? '')) ?>" required>
     </div>
 
     <div class="col-md-2">
@@ -136,15 +141,26 @@ require_once __DIR__ . '/_header.php';
         </select>
     </div>
 
+    <div class="col-md-2">
+        <label for="prioridad" class="form-label">Prioridad</label>
+        <select class="form-select" id="prioridad" name="prioridad">
+            <?php foreach (obtener_prioridades() as $prioridad): ?>
+                <option value="<?= htmlspecialchars($prioridad) ?>" <?= normalizar_prioridad($datos['prioridad'] ?? 'Normal') === $prioridad ? 'selected' : '' ?>><?= htmlspecialchars($prioridad) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
     <div class="col-12">
         <label for="notas" class="form-label">Notas</label>
         <textarea class="form-control" id="notas" name="notas" rows="3"><?= htmlspecialchars($datos['notas'] ?? '') ?></textarea>
     </div>
 
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-        <a href="index.php" class="btn btn-secondary">Cancelar</a>
+    <div class="col-12 form-actions">
+        <button type="submit" class="btn btn-app-primary">Guardar cambios</button>
+        <a href="index.php" class="btn btn-app-ghost">Cancelar</a>
     </div>
 </form>
+    </div>
+</div>
 
 <?php require_once __DIR__ . '/_footer.php'; ?>

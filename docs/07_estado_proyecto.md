@@ -167,12 +167,11 @@ prioridad manual (`c265507`) y negociaciones con buscador de vacantes (`11e9b33`
 - Datos actuales de la base: 48 postulaciones, 20 seguimientos, 5 recordatorios,
   2 acciones estratégicas y 3 búsquedas.
 
-**En el árbol de trabajo, sin commitear** (`git status --short`): recordatorios,
-acciones estratégicas, marcas TI, tema claro/oscuro, situación de respuesta y
-orden por importancia viven como archivos modificados o sin seguimiento
-(`public/acciones.php`, `public/recordatorios.php`, `app/accion_estrategica.php`,
-`app/recordatorio.php`, sus migraciones y sus pruebas), junto con cambios en
-`job-search/` y `docs/`. Lo que está en disco no equivale a lo commiteado.
+**Todo lo anterior está commiteado en `master`** (verificado el 2026-11-27):
+`1c81e8a` fichas del lector de PDF y roadmap, `f0e3b78` marcas TI/prácticas,
+tema y situación, `cd22ab7` acciones estratégicas, `d224072` recordatorios
+con hora. El árbol de trabajo está limpio: lo que está en disco equivale a lo
+commiteado.
 
 **Pendiente o desalineado:**
 

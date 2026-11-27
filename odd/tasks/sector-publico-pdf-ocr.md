@@ -36,6 +36,7 @@ S8. Restricción de proyecto (`AGENTS.md`): código y documentación en español
 | T5 | Protocolo de navegador MCP y registro de portales del sector público | S1, S3, S4 | sin commit (ver L3) |
 | T6 | Pruebas de la CLI sobre PDF generados: nativo, escaneado, estructura y errores | S2, S5, S6, S7 | sin commit (ver L3) |
 | T7 | Reconstruir celdas partidas y tablas de cronograma: una etapa y un requisito por unidad lógica, no por línea física | S7 | sin commit (ver L3) |
+| T8 | Tope propio para requisitos (300) y aviso cuando se alcanza, en lugar de truncar en silencio a 40 | S7 | sin commit (ver L3) |
 
 ## Log
 
@@ -56,3 +57,11 @@ L7. Evidencia contra PDF reales (2026-11-26). Se descargaron tres bases oficiale
 - `requisitos`: en SERVIR se alcanzó el tope de 40 ítems con texto fragmentado ("Las prácticas preprofesionales no menor de tres" / "meses o hasta cuando se adquiera la condición de" / "Egresado." como tres requisitos distintos); en Corongo y Colasay, 0.
 - Causa común: se trata cada línea física como una unidad semántica, pero las bases reales usan celdas de tabla y párrafos envolventes. Se abre T7.
 - Los fixtures sintéticos de T6 no reprodujeron esta patología: por eso pasaban 48 comprobaciones sobre documentos que no se parecen a los reales.
+
+L8. Resultado de T7 y T8 (2026-11-26), verificado por el padre y no solo reportado por el worker:
+- Lectura de tablas y celdas partidas: `cronograma` pasó de 0 a 10 etapas en bases-2 (Corongo CAS 001-2025) y de 0 a 13 en bases-3 (Colasay CAS 001-2025), con fechas cotejadas contra `pdftotext -layout`: Corongo 2025-03-14, 2025-03-18→2025-03-31 y 2025-03-27→2025-03-31 (lista de días "27,28 y 31 de marzo"); Colasay 2025-12-16 a 2025-12-19→2025-12-22 y 2026-01-02.
+- Requisitos: dejaron de fragmentarse. En bases-1 (SERVIR CAS 001-2026) el párrafo "Las prácticas preprofesionales no menor de tres meses…" vuelve a ser un requisito único; se pasó de 40 ítems fragmentados (tope) a 10 requisitos reales.
+- bases-1 sigue con `cronograma = 0` y aviso: verificado que ese documento no trae tabla de fechas (SERVIR publica el cronograma aparte). Es ausencia real, no fallo del lector.
+- Tope: el límite compartido de 40 truncaba bases reales en silencio (61 requisitos en Corongo, 57 en Colasay). Se separó en `MAXIMO_ETAPAS_CRONOGRAMA = 40` y `MAXIMO_REQUISITOS = 300`, y al alcanzar cualquiera de los dos se agrega un aviso explícito. Con el arreglo, Corongo devuelve 61 y Colasay 57.
+- Pruebas: 79 comprobaciones en `tests/prueba_leer_pdf.py` (48 originales + 28 de T7 + 3 del tope). RED demostrado: con `MAXIMO_REQUISITOS = 40` fallan 2 de 79, entre ellas la que exige los 45 requisitos del fixture.
+- Contrato intacto: mismas banderas de CLI y mismas claves de JSON.

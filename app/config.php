@@ -14,6 +14,13 @@
 // Ruta absoluta al archivo de base de datos SQLite
 define('DB_PATH', __DIR__ . '/../database/gestor_postulaciones.sqlite');
 
+// Zona horaria de la aplicación (ver DEC-005 en docs/05_decisiones.md).
+// PHP suele venir configurado en UTC, y entonces la hora que se guarda y se
+// muestra queda corrida respecto del reloj del usuario. Se fija acá para que
+// las postulaciones se registren y se lean siempre en la hora local.
+define('ZONA_HORARIA', 'America/Lima');
+date_default_timezone_set(ZONA_HORARIA);
+
 /**
  * Obtiene una conexión PDO a la base de datos SQLite.
  *

@@ -20,20 +20,30 @@ $titulo = 'Postulaciones Vencidas';
 require_once __DIR__ . '/_header.php';
 ?>
 
-<h1 class="mb-4">Postulaciones Vencidas</h1>
-
-<p class="text-muted">
-    Postulaciones que superaron los 7 días sin actualización desde
-    su última modificación y necesitan seguimiento.
-</p>
+<header class="page-header">
+    <div>
+        <h1 class="page-header__titulo">Postulaciones vencidas</h1>
+        <p class="page-header__subtitulo">
+            Más de 15 días sin actualización — requieren seguimiento o actualización.
+        </p>
+    </div>
+    <a href="index.php?estado=Vencido" class="btn btn-app-ghost d-none d-md-inline-flex">Ver en dashboard</a>
+</header>
 
 <?php if (empty($postulaciones)): ?>
-    <div class="alert alert-success">
-        No hay postulaciones vencidas. ¡Buen trabajo!
+    <div class="estado-vacio">
+        <div class="estado-vacio__icono">✓</div>
+        <p class="estado-vacio__titulo">Todo al día</p>
+        <p class="estado-vacio__texto">No hay postulaciones vencidas. ¡Buen trabajo!</p>
+        <a href="index.php" class="btn btn-app-primary">Ir al dashboard</a>
     </div>
 <?php else: ?>
-    <div class="d-none d-md-block">
-        <table class="table table-striped table-hover">
+    <div class="resultados-encabezado">
+        <p class="resultados-encabezado__titulo">Requieren atención</p>
+        <span class="resultados-encabezado__conteo"><?= count($postulaciones) ?> vencidas</span>
+    </div>
+    <div class="d-none d-md-block tabla-envoltorio mb-4">
+        <table class="table table-hover">
             <thead class="table-dark">
                 <tr>
                     <th>Empresa</th>
@@ -47,15 +57,15 @@ require_once __DIR__ . '/_header.php';
             <tbody>
                 <?php foreach ($postulaciones as $p): ?>
                     <?php
-                        $fecha_act = new DateTime($p['fecha_ultima_actualizacion']);
-                        $dias = $fecha_act->diff(new DateTime())->days;
+                        $fecha_act = parsear_fecha_hora((string) $p['fecha_ultima_actualizacion']);
+                        $dias = $fecha_act === null ? 0 : $fecha_act->diff(new DateTime())->days;
                     ?>
                     <tr>
                         <td><?= htmlspecialchars($p['empresa']) ?></td>
                         <td><?= htmlspecialchars($p['puesto']) ?></td>
                         <td><?= badge_plataforma_html($p['plataforma']) ?></td>
-                        <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_corta($p['fecha_ultima_actualizacion'])) ?></span></td>
-                        <td><span class="badge bg-warning"><?= $dias ?> días</span></td>
+                        <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_ultima_actualizacion'])) ?></span></td>
+                        <td><span class="estado-badge estado-badge--vencido"><?= $dias ?> días</span></td>
                         <td>
                             <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text">
                                 <span aria-hidden="true">✎</span>
@@ -71,8 +81,8 @@ require_once __DIR__ . '/_header.php';
     <div class="resultados-tarjetas d-md-none">
         <?php foreach ($postulaciones as $p): ?>
             <?php
-                $fecha_act = new DateTime($p['fecha_ultima_actualizacion']);
-                $dias = $fecha_act->diff(new DateTime())->days;
+                $fecha_act = parsear_fecha_hora((string) $p['fecha_ultima_actualizacion']);
+                $dias = $fecha_act === null ? 0 : $fecha_act->diff(new DateTime())->days;
             ?>
             <article class="postulacion-card">
                 <div class="postulacion-card__encabezado">
@@ -87,12 +97,12 @@ require_once __DIR__ . '/_header.php';
                     </div>
                     <div class="postulacion-card__fila">
                         <span class="postulacion-card__etiqueta">Última actualización</span>
-                        <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_corta($p['fecha_ultima_actualizacion'])) ?></span></span>
+                        <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_ultima_actualizacion'])) ?></span></span>
                     </div>
                     <div class="postulacion-card__fila">
                         <span class="postulacion-card__etiqueta">Sin actualizar</span>
                         <span class="postulacion-card__valor">
-                            <span class="badge bg-warning"><?= $dias ?> días</span>
+                            <span class="estado-badge estado-badge--vencido"><?= $dias ?> días</span>
                         </span>
                     </div>
                 </div>
@@ -109,7 +119,7 @@ require_once __DIR__ . '/_header.php';
 <?php endif; ?>
 
 <div class="mt-3">
-    <a href="index.php" class="btn btn-secondary">Volver al Dashboard</a>
+    <a href="index.php" class="btn btn-app-ghost">Volver al dashboard</a>
 </div>
 
 <?php require_once __DIR__ . '/_footer.php'; ?>

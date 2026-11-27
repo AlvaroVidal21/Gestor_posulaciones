@@ -53,3 +53,18 @@ desktop.ini
 *.swo
 *.sublime-project
 *.sublime-workspace
+
+# CV y registro interno de versiones (datos personales; no versionar)
+job-search/cv/
+job-search/ledger.md
+job-search/profile.md
+
+# Copias de la base previas a una migración
+database/*.sqlite.bak-*
+
+# Credenciales de correo (nunca versionar)
+job-search/.mail.env
+
+# Reportes generados desde jobs.json (se regeneran; no versionar)
+job-search/resultados_*.xlsx
+job-search/__pycache__/

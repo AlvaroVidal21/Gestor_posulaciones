@@ -1,0 +1,16 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Gestor de Postulaciones
+Comment=Registrar y dar seguimiento a postulaciones laborales
+Exec=@PROJECT_ROOT@/scripts/iniciar-app.sh
+Icon=@PROJECT_ROOT@/public/favicon.svg
+Terminal=false
+StartupNotify=false
+Categories=Office;
+Keywords=postulaciones;empleo;trabajo;
+Actions=Stop;
+
+[Desktop Action Stop]
+Name=Cerrar Gestor de Postulaciones
+Exec=@PROJECT_ROOT@/scripts/detener-app.sh

@@ -21,7 +21,7 @@ Mantener trazabilidad de las postulaciones laborales para evitar que la informac
 - Búsqueda textual sobre empresa, puesto y plataforma
 - Filtros combinables por estado y plataforma
 - Editar y eliminar postulaciones
-- Cálculo automático de postulaciones vencidas (+7 días sin actualización)
+- Cálculo automático de postulaciones vencidas (+15 días sin actualización)
 - Vista dedicada a postulaciones vencidas
 
 ## Requisitos
@@ -42,6 +42,18 @@ php -S localhost:8000 -t public/
 # 3. Abrir en el navegador
 # http://localhost:8000
 ```
+
+## Abrir con doble clic
+
+Instala el acceso directo una vez:
+
+```bash
+bash scripts/instalar-lanzador.sh
+```
+
+Después abre **Gestor de Postulaciones** desde el escritorio o el menú de aplicaciones. El lanzador arranca el servidor y abre http://127.0.0.1:8000. Si ya estaba abierto, solo muestra la ventana del navegador.
+
+Para cerrarla, clic derecho en el icono y **Cerrar Gestor de Postulaciones**.
 
 ## Estructura del proyecto
 
@@ -64,7 +76,10 @@ database/       Base de datos
 └── init.php            Script de inicialización
 
 scripts/        Herramientas complementarias
-└── analytics.py        Dashboard de análisis en terminal (pandas + plotext)
+├── analytics.py                 Dashboard de análisis en terminal (pandas + plotext)
+├── iniciar-app.sh               Arranca el servidor y abre el navegador
+├── detener-app.sh               Cierra el servidor
+└── instalar-lanzador.sh         Crea el acceso directo del escritorio
 
 docs/           Documentación del proyecto
 ```
@@ -74,7 +89,7 @@ docs/           Documentación del proyecto
 | Estado | Descripción |
 |--------|-------------|
 | Postulado | Postulación activa, dentro del plazo de seguimiento |
-| Vencido | Más de 7 días sin actualización — requiere atención |
+| Vencido | Más de 15 días sin actualización — requiere atención |
 | Rechazado | La empresa rechazó la postulación |
 
 El estado Vencido se calcula automáticamente en cada consulta; no se almacena en la base de datos.

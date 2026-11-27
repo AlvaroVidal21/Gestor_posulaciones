@@ -43,11 +43,16 @@ $titulo = 'Eliminar Postulación';
 require_once __DIR__ . '/_header.php';
 ?>
 
-<h1 class="mb-4"><?= $titulo ?></h1>
+<header class="page-header">
+    <div>
+        <h1 class="page-header__titulo"><?= $titulo ?></h1>
+        <p class="page-header__subtitulo">Esta acción no se puede deshacer.</p>
+    </div>
+</header>
 
-<div class="card border-danger">
-    <div class="card-header bg-danger text-white">
-        ¿Estás seguro de eliminar esta postulación?
+<div class="card panel-peligro">
+    <div class="card-header text-white">
+        ¿Eliminar esta postulación?
     </div>
     <div class="card-body">
         <p class="card-text">Esta acción no se puede deshacer.</p>
@@ -69,10 +74,10 @@ require_once __DIR__ . '/_header.php';
             <dd class="col-sm-10"><?= htmlspecialchars($postulacion['fecha_postulacion']) ?></dd>
         </dl>
 
-        <form method="POST">
+        <form method="POST" class="form-actions">
             <input type="hidden" name="confirmar" value="1">
             <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-            <a href="index.php" class="btn btn-secondary">Cancelar</a>
+            <a href="index.php" class="btn btn-app-ghost">Cancelar</a>
         </form>
     </div>
 </div>

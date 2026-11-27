@@ -1,0 +1,33 @@
+{
+  "language": "es",
+  "home_location": "Lima, Peru",
+  "remote_residency": "Peru",
+  "default_effort_split": {
+    "level_a_fast_entry": 0.6,
+    "level_b_target": 0.4
+  },
+  "priority_weights": {
+    "hiring_competitiveness_a": 0.4,
+    "professional_value_b": 0.35,
+    "conditions_c": 0.15,
+    "application_ease_d": 0.1
+  },
+  "public_sector_priority_weights": {
+    "hiring_competitiveness_a": 0.35,
+    "professional_value_b": 0.3,
+    "conditions_c": 0.2,
+    "application_ease_d": 0.15
+  },
+  "result_limit": 10,
+  "golden_match_thresholds": {
+    "a_min": 80,
+    "b_min": 75,
+    "c_min": 60,
+    "barriers_allowed": ["low", "moderate"]
+  },
+  "public_sector_search_by_default": false,
+  "remote_latam_requires_peru_confirmation": true,
+  "salary_floor_pen": null,
+  "schedule_preferences": null,
+  "language_proficiency": null
+}

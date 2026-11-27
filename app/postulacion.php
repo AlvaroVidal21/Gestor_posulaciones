@@ -277,6 +277,22 @@ function buscar_postulaciones(array $criterios = []): array {
         });
     }
 
+    // Filtrar por marca de lectura rápida (DEC-014)
+    if (!empty($criterios['marca'])) {
+        $marca = $criterios['marca'];
+        $postulaciones = array_filter($postulaciones, function ($p) use ($marca) {
+            if ($marca === 'ti') {
+                return normalizar_bandera($p['es_ti'] ?? 0) === 1;
+            }
+
+            if ($marca === 'practica') {
+                return normalizar_bandera($p['es_practica'] ?? 0) === 1;
+            }
+
+            return true;
+        });
+    }
+
     // Re-indexar array después de los filtros
     return array_values($postulaciones);
 }
@@ -306,6 +322,8 @@ function actualizar_postulacion(int $id, array $datos): bool {
             fecha_ultima_actualizacion = :fecha_ultima_actualizacion,
             estado = :estado,
             prioridad = :prioridad,
+            es_practica = :es_practica,
+            es_ti = :es_ti,
             notas = :notas
         WHERE id = :id
     ');
@@ -320,6 +338,8 @@ function actualizar_postulacion(int $id, array $datos): bool {
         ':fecha_ultima_actualizacion' => date('Y-m-d H:i'), // Siempre se actualiza al momento actual
         ':estado' => $datos['estado'],
         ':prioridad' => normalizar_prioridad($datos['prioridad'] ?? 'Normal'),
+        ':es_practica' => normalizar_bandera($datos['es_practica'] ?? 0),
+        ':es_ti' => normalizar_bandera($datos['es_ti'] ?? 0),
         ':notas' => $datos['notas'] ?: null,
     ]);
 }
@@ -500,6 +520,73 @@ function prioridad_badge_html(string $prioridad): string {
 }
 
 /**
+ * Normaliza una marca de sí/no que llega de un formulario.
+ *
+ * Los checkboxes HTML no envían nada cuando están desmarcados, así que la
+ * ausencia de la clave es un 0 legítimo, no un error. Cualquier valor que no
+ * sea afirmativo se guarda como 0 para que la base nunca vea un texto suelto
+ * en una columna que solo acepta 0 y 1.
+ *
+ * @param mixed $valor Valor recibido del formulario
+ * @return int 1 si la marca está activa, 0 en cualquier otro caso
+ */
+function normalizar_bandera($valor): int {
+    if (is_bool($valor)) {
+        return $valor ? 1 : 0;
+    }
+
+    $texto = strtolower(trim((string) $valor));
+
+    return in_array($texto, ['1', 'on', 'true', 'si', 'sí'], true) ? 1 : 0;
+}
+
+/**
+ * Renderiza las marcas de lectura rápida: práctica y/o TI (DEC-014).
+ *
+ * Estética de terminal: mayúsculas, monoespaciada y con corchetes, para que
+ * la marca se reconozca de un vistazo y no compita con la etiqueta de
+ * prioridad ni con el badge de estado. Sin marcas devuelve cadena vacía: si
+ * todas las filas tuvieran marca, la marca dejaría de distinguir algo.
+ *
+ * @param array $postulacion Fila con las claves es_practica y es_ti
+ * @return string HTML seguro de las marcas, o cadena vacía si no hay ninguna
+ */
+function marcas_ti_badge_html(array $postulacion): string {
+    $marcas = [];
+
+    if (normalizar_bandera($postulacion['es_practica'] ?? 0) === 1) {
+        $marcas[] = ['practica', 'PRÁCTICA', 'Práctica preprofesional o profesional', '>'];
+    }
+
+    if (normalizar_bandera($postulacion['es_ti'] ?? 0) === 1) {
+        $marcas[] = ['ti', 'TI', 'Puesto relacionado con tecnología', '>'];
+    }
+
+    $html = '';
+
+    foreach ($marcas as [$clase, $texto, $titulo]) {
+        $html .= '<span class="marca-fallout marca-fallout--' . $clase . '"'
+            . ' title="' . htmlspecialchars($titulo) . '">'
+            . '[' . htmlspecialchars($texto) . ']'
+            . '</span>';
+    }
+
+    return $html;
+}
+
+/**
+ * Devuelve las marcas disponibles para el filtro del dashboard.
+ *
+ * @return array Clave interna => etiqueta visible
+ */
+function obtener_marcas_ti(): array {
+    return [
+        'ti'       => 'Solo TI',
+        'practica' => 'Solo prácticas',
+    ];
+}
+
+/**
  * Convierte una fecha guardada a un formato breve y legible para interfaz.
  *
  * @param string $fecha Fecha en formato "YYYY-MM-DD HH:MM" o "YYYY-MM-DD"
@@ -561,4 +648,83 @@ function valor_para_input_fecha_hora(string $fecha): string {
     $fecha_objeto = parsear_fecha_hora($fecha);
 
     return $fecha_objeto === null ? '' : $fecha_objeto->format('Y-m-d\TH:i');
+}
+
+/**
+ * Ordena las postulaciones por importancia para el dashboard.
+ *
+ * Criterio (de mayor a menor peso):
+ * 1. Primero las abiertas; al final las cerradas (negociación cerrada o rechazadas),
+ *    porque ya no requieren acción.
+ * 2. Dentro de cada grupo, prioridad manual: Alta, Media, Normal (DEC-007).
+ * 3. Después, las que tienen movimiento real en la conversación: en negociación,
+ *    entrevista, respondió, sin respuesta, sin historial.
+ * 4. Por último, la actualización más reciente primero.
+ *
+ * El orden se calcula al leer y no se guarda (DEC-009): si cambia el historial o
+ * la prioridad, el orden cambia solo.
+ *
+ * @param array $postulaciones Lista ya filtrada
+ * @param array $situaciones    Mapa id => situación calculada (puede ir vacío)
+ * @return array Lista ordenada
+ */
+function ordenar_por_importancia(array $postulaciones, array $situaciones = []): array {
+    $peso_prioridad = ['Alta' => 0, 'Media' => 1, 'Normal' => 2];
+    $peso_situacion = [
+        'en_negociacion' => 0,
+        'entrevista' => 1,
+        'respondio' => 2,
+        'sin_respuesta' => 3,
+        'cerrado' => 4,
+    ];
+
+    $postulaciones = array_values($postulaciones);
+
+    usort($postulaciones, function (array $a, array $b) use ($peso_prioridad, $peso_situacion, $situaciones): int {
+        $situacion_a = $situaciones[$a['id']]['situacion'] ?? '';
+        $situacion_b = $situaciones[$b['id']]['situacion'] ?? '';
+
+        // 1. Cerradas al final (por historial o porque fueron rechazadas).
+        $cerrada_a = $situacion_a === 'cerrado' || ($a['estado_real'] ?? '') === 'Rechazado';
+        $cerrada_b = $situacion_b === 'cerrado' || ($b['estado_real'] ?? '') === 'Rechazado';
+
+        if ($cerrada_a !== $cerrada_b) {
+            return $cerrada_a <=> $cerrada_b;
+        }
+
+        // 2. Prioridad manual.
+        $prioridad_a = $peso_prioridad[$a['prioridad'] ?? 'Normal'] ?? 2;
+        $prioridad_b = $peso_prioridad[$b['prioridad'] ?? 'Normal'] ?? 2;
+
+        if ($prioridad_a !== $prioridad_b) {
+            return $prioridad_a <=> $prioridad_b;
+        }
+
+        // 3. Con movimiento real en la conversación primero.
+        $orden_situacion_a = $peso_situacion[$situacion_a] ?? 5;
+        $orden_situacion_b = $peso_situacion[$situacion_b] ?? 5;
+
+        if ($orden_situacion_a !== $orden_situacion_b) {
+            return $orden_situacion_a <=> $orden_situacion_b;
+        }
+
+        // 4. Actualización más reciente primero.
+        return strcmp((string) ($b['fecha_ultima_actualizacion'] ?? ''), (string) ($a['fecha_ultima_actualizacion'] ?? ''));
+    });
+
+    return $postulaciones;
+}
+
+/**
+ * Indica si una postulación ya está cerrada y no requiere acción.
+ *
+ * Cuenta como cerrada cuando la negociación terminó (cierre/aceptado/descartado,
+ * DEC-009) o cuando la postulación fue rechazada.
+ *
+ * @param array  $postulacion Fila de la base de datos
+ * @param string $situacion   Situación calculada, si se conoce
+ * @return bool
+ */
+function postulacion_cerrada(array $postulacion, string $situacion = ''): bool {
+    return $situacion === 'cerrado' || ($postulacion['estado_real'] ?? '') === 'Rechazado';
 }

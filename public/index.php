@@ -30,6 +30,7 @@ $criterios = [
     'empresa' => $_GET['empresa'] ?? '',
     'plataforma' => $_GET['plataforma'] ?? '',
     'prioridad' => $_GET['prioridad'] ?? '',
+    'marca' => $_GET['marca'] ?? '',
 ];
 
 $metricas = obtener_metricas();
@@ -71,7 +72,14 @@ $recordatorios_atencion = obtener_recordatorios_proximos();
 // actualización (obtener_todas() ya ordena así) y recortadas a cinco para que
 // el panel no crezca sin control. "Con actividad" muestra el último
 // movimiento de cada empresa + puesto con historial (DEC-009).
-$prioritarias_foco = array_slice(buscar_postulaciones(['prioridad' => 'Alta', 'estado' => '']), 0, 5);
+$prioritarias_foco = buscar_postulaciones(['prioridad' => 'Alta', 'estado' => '']);
+// Las cerradas no son prioridad: ya no requieren acción (DEC-011).
+$situaciones_foco = situaciones_postulaciones($prioritarias_foco);
+$prioritarias_foco = array_values(array_filter(
+    $prioritarias_foco,
+    fn($p) => !postulacion_cerrada($p, $situaciones_foco[$p['id']]['situacion'] ?? '')
+));
+$prioritarias_foco = array_slice(ordenar_por_importancia($prioritarias_foco, $situaciones_foco), 0, 5);
 $actividad_foco = ultimos_seguimientos_por_origen(5);
 
 $mensaje = $_GET['mensaje'] ?? null;
@@ -188,17 +196,47 @@ require_once __DIR__ . '/_header.php';
 <?php endif; ?>
 
 <?php if (!empty($recordatorios_atencion)): ?>
-    <div class="alert alert-warning d-flex justify-content-between align-items-center gap-2 flex-wrap">
-        <span>
-            <strong><?= count($recordatorios_atencion) ?></strong>
-            recordatorio(s) vencido(s) o dentro de los próximos <?= (int) RECORDATORIO_HORIZONTE_DIAS ?> días:
-            <?= htmlspecialchars(implode(' · ', array_map(
-                fn($r) => $r['titulo'] . ' (' . $r['fecha'] . ')',
-                array_slice($recordatorios_atencion, 0, 3)
-            ))) ?>
-        </span>
-        <a class="btn btn-sm btn-app-primary" href="/recordatorios.php">Ver recordatorios</a>
-    </div>
+    <?php $cantidad_atencion = count($recordatorios_atencion); ?>
+    <section class="panel panel-atencion" aria-labelledby="atencion-titulo">
+        <div class="panel__cuerpo panel-atencion__cuerpo">
+            <div class="panel-atencion__encabezado">
+                <p class="panel-atencion__titulo" id="atencion-titulo">
+                    <?= $cantidad_atencion === 1 ? '1 recordatorio para atender' : $cantidad_atencion . ' recordatorios para atender' ?>
+                </p>
+                <p class="panel-atencion__detalle">
+                    Vencidos o dentro de los próximos <?= (int) RECORDATORIO_HORIZONTE_DIAS ?> días.
+                </p>
+            </div>
+
+            <ul class="panel-atencion__lista">
+                <?php foreach (array_slice($recordatorios_atencion, 0, 3) as $recordatorio): ?>
+                    <li class="panel-atencion__item">
+                        <?php
+                            // Sin el año cuando es el actual: "27 nov · 11:00" entra mejor.
+                            $fecha_chip = formatear_fecha_corta((string) $recordatorio['fecha']);
+                            $sufijo_anio = ' ' . date('Y');
+                            if (str_ends_with($fecha_chip, $sufijo_anio)) {
+                                $fecha_chip = rtrim(substr($fecha_chip, 0, -strlen($sufijo_anio)));
+                            }
+                        ?>
+                        <span class="panel-atencion__fecha">
+                            <?= htmlspecialchars($fecha_chip) ?><?php if (!empty($recordatorio['hora'])): ?> · <?= htmlspecialchars(substr((string) $recordatorio['hora'], 0, 5)) ?><?php endif; ?>
+                        </span>
+                        <span class="panel-atencion__texto"><?= htmlspecialchars($recordatorio['titulo']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+                <?php if ($cantidad_atencion > 3): ?>
+                    <li class="panel-atencion__item panel-atencion__item--mas">
+                        +<?= $cantidad_atencion - 3 ?> más
+                    </li>
+                <?php endif; ?>
+            </ul>
+
+            <a class="panel-atencion__accion" href="/recordatorios.php">
+                Ver recordatorios<span aria-hidden="true"> &rarr;</span>
+            </a>
+        </div>
+    </section>
 <?php endif; ?>
 
 <div class="dashboard-layout">
@@ -251,6 +289,17 @@ require_once __DIR__ . '/_header.php';
                         </select>
                     </div>
                     <div class="col-md-2">
+                        <label for="marca" class="form-label">Marca</label>
+                        <select class="form-select" id="marca" name="marca">
+                            <option value="">Todas</option>
+                            <?php foreach (obtener_marcas_ti() as $clave => $etiqueta): ?>
+                                <option value="<?= htmlspecialchars($clave) ?>" <?= $criterios['marca'] === $clave ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($etiqueta) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
                         <a href="/index.php" class="btn btn-app-ghost w-100">Limpiar</a>
                     </div>
                 </form>
@@ -294,6 +343,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const estado   = document.getElementById('estado');
     const plataforma = document.getElementById('plataforma');
     const prioridad = document.getElementById('prioridad');
+    const marca = document.getElementById('marca');
     const filtrosActivos = document.getElementById('filtros-activos');
 
     function actualizarChips() {
@@ -324,6 +374,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 filtrar();
             }));
         }
+        if (marca.value) {
+            const etiquetaMarca = marca.options[marca.selectedIndex].text.trim();
+            filtrosActivos.appendChild(crearChip(etiquetaMarca, function () {
+                marca.value = '';
+                filtrar();
+            }));
+        }
     }
 
     function crearChip(texto, alQuitar) {
@@ -348,6 +405,7 @@ document.addEventListener('DOMContentLoaded', function () {
         params.set('estado', estado.value);
         if (plataforma.value) params.set('plataforma', plataforma.value);
         if (prioridad.value) params.set('prioridad', prioridad.value);
+        if (marca.value) params.set('marca', marca.value);
 
         const url = 'index.php?' + params.toString();
         const resultados = document.getElementById('resultados');
@@ -395,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // A diferencia del input, los <select> solo cambian cuando el
     // usuario elige una opción, así que no necesitan debounce.
     estado.addEventListener('change', filtrar);
+    if (marca) marca.addEventListener('change', filtrar);
     plataforma.addEventListener('change', filtrar);
     prioridad.addEventListener('change', filtrar);
 });
@@ -419,8 +478,10 @@ document.addEventListener('DOMContentLoaded', function () {
  * @param array $criterios     Filtros aplicados (para mostrar mensaje adecuado)
  */
 function resultados_html(array $postulaciones, array $criterios): void {
-    // Situación de respuesta calculada desde `seguimientos` (DEC-009).
+    // Situación de respuesta calculada desde `seguimientos` (DEC-009) y orden por
+    // importancia: abiertas primero por prioridad, cerradas al final (DEC-011).
     $situaciones = situaciones_postulaciones($postulaciones);
+    $postulaciones = ordenar_por_importancia($postulaciones, $situaciones);
 
     if (empty($postulaciones)): ?>
         <div class="estado-vacio">
@@ -468,9 +529,13 @@ function resultados_html(array $postulaciones, array $criterios): void {
                 </thead>
                 <tbody>
                     <?php foreach ($postulaciones as $p): ?>
-                        <tr class="<?= ($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '' ?>">
+                        <?php
+                            $situacion_fila = $situaciones[$p['id']]['situacion'] ?? '';
+                            $fila_cerrada = postulacion_cerrada($p, $situacion_fila);
+                        ?>
+                        <tr class="<?= $fila_cerrada ? 'fila-cerrada' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '') ?>">
                             <td class="celda-prioridad"><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?><?= badge_empresa_html($p['empresa']) ?></td>
-                            <td><span class="celda-puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= htmlspecialchars($p['puesto']) ?></span></td>
+                            <td><span class="celda-puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= marcas_ti_badge_html($p) ?><?= htmlspecialchars($p['puesto']) ?></span></td>
                             <td><?= badge_plataforma_html($p['plataforma']) ?></td>
                             <td><?= url_oferta_html($p['url_oferta'] ?? '') ?></td>
                             <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></td>
@@ -502,10 +567,14 @@ function resultados_html(array $postulaciones, array $criterios): void {
 
         <div class="resultados-tarjetas d-md-none">
             <?php foreach ($postulaciones as $p): ?>
-                <article class="postulacion-card <?= ($p['prioridad'] ?? 'Normal') === 'Alta' ? 'postulacion-card--prioritaria' : '' ?>">
+                <?php
+                    $situacion_tarjeta = $situaciones[$p['id']]['situacion'] ?? '';
+                    $tarjeta_cerrada = postulacion_cerrada($p, $situacion_tarjeta);
+                ?>
+                <article class="postulacion-card <?= $tarjeta_cerrada ? 'postulacion-card--cerrada' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'postulacion-card--prioritaria' : '') ?>">
                     <div class="postulacion-card__encabezado">
                         <div class="postulacion-card__empresa"><?= badge_empresa_html($p['empresa']) ?><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></div>
-                        <p class="postulacion-card__puesto"><?= htmlspecialchars($p['puesto']) ?></p>
+                        <p class="postulacion-card__puesto"><?= marcas_ti_badge_html($p) ?><?= htmlspecialchars($p['puesto']) ?></p>
                     </div>
 
                     <div class="postulacion-card__datos">

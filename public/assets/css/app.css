@@ -1059,6 +1059,14 @@ h1, .page-header__titulo {
     text-decoration: underline;
 }
 
+/* Hora del recordatorio (DEC-009): dato secundario junto a la fecha. */
+.recordatorio-hora {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--texto-suave, #5a6b75);
+    white-space: nowrap;
+}
+
 @media (max-width: 575.98px) {
     .burbuja-recordatorio { left: 1rem; right: 1rem; bottom: 1rem; max-width: none; }
     .toma-pantalla__caja { padding: 1.4rem; }
@@ -1421,4 +1429,199 @@ h1, .page-header__titulo {
 .btn-tema__icono {
     display: block;
     line-height: 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Aviso de recordatorios del dashboard
+   Reemplaza la barra amarilla de ancho completo: misma información, lectura
+   más tranquila y un listado que se escanea de un vistazo.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.panel-atencion {
+    border-left: 4px solid var(--advertencia);
+}
+
+.panel-atencion__cuerpo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    padding: 0.85rem 1rem;
+}
+
+.panel-atencion__encabezado {
+    flex: 1 1 13rem;
+    min-width: 0;
+}
+
+.panel-atencion__titulo {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.panel-atencion__detalle {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.panel-atencion__lista {
+    flex: 2 1 22rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.panel-atencion__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--advertencia-claro) 55%, var(--superficie));
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+
+.panel-atencion__fecha {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--advertencia);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.panel-atencion__texto {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 22ch;
+    color: var(--texto);
+}
+
+.panel-atencion__item--mas {
+    border-style: dashed;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+.panel-atencion__accion {
+    flex: 0 0 auto;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primario);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.panel-atencion__accion:hover,
+.panel-atencion__accion:focus-visible {
+    color: var(--primario-hover);
+    text-decoration: underline;
+}
+
+@media (max-width: 575.98px) {
+    .panel-atencion__texto { max-width: 16ch; }
+    .panel-atencion__accion { align-self: flex-start; }
+}
+
+[data-bs-theme="dark"] .panel-atencion__item {
+    background: color-mix(in srgb, var(--advertencia) 12%, var(--superficie));
+    border-color: var(--borde);
+}
+
+/* Filas y tarjetas cerradas: tinte rojizo tenue para leerlas como "ya no requiere acción" */
+.tabla-envoltorio tr.fila-cerrada > td {
+    background: var(--peligro-claro);
+}
+
+.tabla-envoltorio tr.fila-cerrada td,
+.tabla-envoltorio tr.fila-cerrada td a {
+    color: var(--texto-suave);
+}
+
+.postulacion-card--cerrada {
+    background: var(--peligro-claro);
+    border-color: color-mix(in srgb, var(--peligro) 22%, var(--borde));
+}
+
+[data-bs-theme="dark"] .tabla-envoltorio tr.fila-cerrada > td {
+    background: color-mix(in srgb, var(--peligro) 10%, var(--superficie));
+}
+
+[data-bs-theme="dark"] .postulacion-card--cerrada {
+    background: color-mix(in srgb, var(--peligro) 12%, var(--superficie));
+}
+
+/* ─── Estados de una acción estratégica (DEC-013) ──────────────────────
+   Se suman a `.estado-badge` para que una acción se lea con el mismo
+   lenguaje de color que una postulación. Los fondos se mezclan con
+   `--superficie`, así el mismo par funciona en tema claro y oscuro sin
+   duplicar reglas en el bloque de DEC-010. */
+.estado-badge--pendiente {
+    background: color-mix(in srgb, var(--primario) 12%, var(--superficie));
+    color: var(--primario);
+}
+
+.estado-badge--en-curso {
+    background: var(--advertencia-claro);
+    color: var(--advertencia);
+}
+
+.estado-badge--hecha {
+    background: var(--exito-claro);
+    color: var(--exito);
+}
+
+.estado-badge--descartada {
+    background: var(--peligro-claro);
+    color: var(--peligro);
+}
+
+/* ─── Marcas Fallout: práctica y TI (DEC-014) ─────────────────────────────
+   Dos marcas independientes que no cambian estado, vencimiento ni prioridad:
+   solo responden de un vistazo "esto es una práctica" y "esto es de TI".
+   La estética imita una terminal: monoespaciada, mayúsculas, corchetes y un
+   halo tenue. Verde para TI y ámbar para práctica, para que se distingan sin
+   leer. Sin marca no se dibuja nada, igual que la prioridad 'Normal'. */
+.marca-fallout {
+    display: inline-block;
+    margin-right: 0.35rem;
+    padding: 0 0.3em;
+    font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+    border: 1px solid currentColor;
+    background-color: rgba(4, 16, 8, 0.9);
+    text-shadow: 0 0 3px currentColor;
+}
+
+.marca-fallout--ti {
+    color: #35e06b;
+    box-shadow: 0 0 5px rgba(53, 224, 107, 0.45), inset 0 0 4px rgba(53, 224, 107, 0.18);
+}
+
+.marca-fallout--practica {
+    color: #e8a13a;
+    box-shadow: 0 0 5px rgba(232, 161, 58, 0.45), inset 0 0 4px rgba(232, 161, 58, 0.18);
+}
+
+/* En la tabla el puesto comparte celda con las marcas: se mantiene en línea
+   para no romper la altura de la fila. */
+.celda-puesto .marca-fallout {
+    margin-right: 0.3rem;
 }

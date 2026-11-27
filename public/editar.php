@@ -34,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'fecha_postulacion' => normalizar_fecha_hora($_POST['fecha_postulacion'] ?? ''),
         'estado' => $_POST['estado'] ?? '',
         'prioridad' => normalizar_prioridad($_POST['prioridad'] ?? 'Normal'),
+        'es_practica' => normalizar_bandera($_POST['es_practica'] ?? 0),
+        'es_ti' => normalizar_bandera($_POST['es_ti'] ?? 0),
         'notas' => trim($_POST['notas'] ?? ''),
     ];
 
@@ -148,6 +150,18 @@ require_once __DIR__ . '/_header.php';
                 <option value="<?= htmlspecialchars($prioridad) ?>" <?= normalizar_prioridad($datos['prioridad'] ?? 'Normal') === $prioridad ? 'selected' : '' ?>><?= htmlspecialchars($prioridad) ?></option>
             <?php endforeach; ?>
         </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label d-block">Marcas</label>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="es_practica" name="es_practica" value="1" <?= (int) ($datos['es_practica'] ?? 0) === 1 ? 'checked' : '' ?>>
+            <label class="form-check-label" for="es_practica">Es práctica</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="es_ti" name="es_ti" value="1" <?= (int) ($datos['es_ti'] ?? 0) === 1 ? 'checked' : '' ?>>
+            <label class="form-check-label" for="es_ti">Es de TI</label>
+        </div>
     </div>
 
     <div class="col-12">

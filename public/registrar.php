@@ -30,6 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $datos['url_oferta'] = trim($_POST['url_oferta'] ?? '');
     $datos['fecha_postulacion'] = normalizar_fecha_hora($_POST['fecha_postulacion'] ?? '');
     $datos['prioridad'] = normalizar_prioridad($_POST['prioridad'] ?? 'Normal');
+    // Marcas de lectura rápida (DEC-014): checkbox desmarcado no envía nada.
+    $datos['es_practica'] = normalizar_bandera($_POST['es_practica'] ?? 0);
+    $datos['es_ti'] = normalizar_bandera($_POST['es_ti'] ?? 0);
     $datos['notas'] = trim($_POST['notas'] ?? '');
 
     // Validar campos obligatorios
@@ -51,8 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $pdo = obtener_conexion();
             $stmt = $pdo->prepare('
-                INSERT INTO postulaciones (empresa, puesto, plataforma, url_oferta, fecha_postulacion, fecha_ultima_actualizacion, estado, prioridad, notas)
-                VALUES (:empresa, :puesto, :plataforma, :url_oferta, :fecha_postulacion, :fecha_ultima_actualizacion, :estado, :prioridad, :notas)
+                INSERT INTO postulaciones (empresa, puesto, plataforma, url_oferta, fecha_postulacion, fecha_ultima_actualizacion, estado, prioridad, es_practica, es_ti, notas)
+                VALUES (:empresa, :puesto, :plataforma, :url_oferta, :fecha_postulacion, :fecha_ultima_actualizacion, :estado, :prioridad, :es_practica, :es_ti, :notas)
             ');
             $stmt->execute([
                 ':empresa' => $datos['empresa'],
@@ -63,6 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':fecha_ultima_actualizacion' => $datos['fecha_postulacion'], // inicialmente igual que fecha de postulación
                 ':estado' => 'Postulado', // siempre se registra como Postulado
                 ':prioridad' => $datos['prioridad'],
+                ':es_practica' => $datos['es_practica'],
+                ':es_ti' => $datos['es_ti'],
                 ':notas' => $datos['notas'] ?: null,
             ]);
 
@@ -147,6 +152,19 @@ require_once __DIR__ . '/_header.php';
             <?php endforeach; ?>
         </select>
         <div class="form-text">Marca las postulaciones que más te interesan. Solo cambia cómo se ven en el dashboard.</div>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label d-block">Marcas</label>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="es_practica" name="es_practica" value="1" <?= (int) ($datos['es_practica'] ?? 0) === 1 ? 'checked' : '' ?>>
+            <label class="form-check-label" for="es_practica">Es práctica</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="es_ti" name="es_ti" value="1" <?= (int) ($datos['es_ti'] ?? 0) === 1 ? 'checked' : '' ?>>
+            <label class="form-check-label" for="es_ti">Es de TI</label>
+        </div>
+        <div class="form-text">Se pueden marcar las dos: una práctica de desarrollo es ambas cosas.</div>
     </div>
 
     <div class="col-12">

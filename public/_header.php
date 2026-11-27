@@ -1,6 +1,9 @@
 <?php
     $pagina_actual = basename($_SERVER['SCRIPT_NAME']);
-    $asset_version = '20261127c';
+    // Permite previsualizar un tema con ?tema=claro|oscuro sin tocar la
+    // preferencia guardada (útil para capturas y para compartir un enlace).
+    $tema_url = in_array($_GET['tema'] ?? '', ['claro', 'oscuro'], true) ? $_GET['tema'] : '';
+    $asset_version = '20261127d';
 ?>
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light">
@@ -10,11 +13,14 @@
         // Tema claro/oscuro (DEC-010). Se aplica antes de pintar para que no
         // haya un destello blanco al cargar en modo oscuro.
         (function () {
+            var forzado = <?= json_encode($tema_url, JSON_UNESCAPED_UNICODE) ?>;
             try {
                 var guardado = localStorage.getItem('tema');
-                var oscuro = guardado
-                    ? guardado === 'oscuro'
-                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var oscuro = forzado
+                    ? forzado === 'oscuro'
+                    : (guardado
+                        ? guardado === 'oscuro'
+                        : window.matchMedia('(prefers-color-scheme: dark)').matches);
                 document.documentElement.dataset.bsTheme = oscuro ? 'dark' : 'light';
             } catch (e) {
                 document.documentElement.dataset.bsTheme = 'light';
@@ -70,6 +76,9 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $pagina_actual === 'recordatorios.php' ? 'active' : '' ?>" href="/recordatorios.php">Recordatorios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $pagina_actual === 'acciones.php' ? 'active' : '' ?>" href="/acciones.php">Acciones</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $pagina_actual === 'vencidas.php' ? 'active' : '' ?>" href="/vencidas.php">Vencidas</a>

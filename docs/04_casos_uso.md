@@ -144,3 +144,43 @@ Ninguna.
 
 ## Resultado esperado
 El usuario identifica las postulaciones que no han tenido actividad reciente.
+
+# CU-008 Registrar Acción Estratégica
+
+## Objetivo
+Registrar una movida que suma al perfil y no es una postulación, para no
+olvidarla.
+
+## Actor
+Usuario.
+
+## Entradas
+- Título
+- Detalle (opcional)
+- Categoría (certificación, formación, experiencia, red, documento, otro)
+- Frente de búsqueda (banca y finanzas, datos y desarrollo, sector público,
+  transversal)
+- Prioridad (Alta, Media, Normal)
+- Fecha objetivo (opcional)
+- Enlace (opcional)
+- Notas (opcional)
+
+## Flujo principal
+- El usuario entra a "Acciones".
+- El sistema muestra las acciones abiertas primero, ordenadas por prioridad y
+  fecha objetivo.
+- El usuario completa el formulario de alta y guarda.
+- El sistema valida los datos y registra la acción en estado pendiente.
+- La acción aparece en el listado con su estado, su frente y su fecha objetivo
+  (marcada como vencida si ya pasó).
+
+## Resultado esperado
+La acción estratégica queda registrada y visible entre lo que todavía pide
+atención.
+
+## Flujo alternativo: marcarla hecha
+- El usuario marca la acción como hecha desde el listado.
+- El sistema guarda la fecha de completada y mueve la acción al final del
+  listado.
+- Si el usuario la reabre, el sistema borra la fecha de completada y la acción
+  vuelve a estar pendiente.

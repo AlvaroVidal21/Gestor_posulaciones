@@ -36,3 +36,43 @@ estar `Postulado` y a la vez tener una negociación `descartado` o `interesado`:
 lo primero dice si el proceso sigue vigente por la regla de los 15 días, lo
 segundo dice en qué quedó la conversación. Registrar una gestión no renueva por
 sí solo `fecha_ultima_actualizacion`.
+
+## Regla 8
+Un recordatorio tiene una fecha (`YYYY-MM-DD`) y un estado calculado que nunca
+se almacena: `vencido` si la fecha ya pasó y sigue pendiente, `hoy` si es hoy,
+`proximo` si cae dentro de los próximos 7 días, `pendiente` si falta más, y
+`hecho` cuando el usuario lo marca como cumplido.
+
+Un recordatorio no cambia el estado de ninguna postulación, no la crea y no
+renueva `fecha_ultima_actualizacion`. Que exista un recordatorio pendiente para
+una convocatoria no significa que la postulación esté hecha: significa que
+todavía hay que hacerla.
+
+## Regla 9
+La situación de respuesta de una postulación se calcula desde su historial de
+negociación y nunca se almacena (DEC-009). Manda el último seguimiento
+registrado y el orden de precedencia es: `Cerrado` (tipo `cierre`, o resultado
+`aceptado`/`descartado`), `En negociación` (tipo `condiciones` u `oferta`),
+`Entrevista` (tipo `entrevista`), `Respondió` (resultado `interesado`) y
+`Sin respuesta` (resultado `pendiente` o `sin_respuesta`).
+
+Un seguimiento sin `postulacion_id` se vincula a la postulación por nombre de
+empresa, para que un contacto entrante se vea sobre la postulación que le
+corresponde. La etiqueta muestra el motivo registrado en ese último seguimiento
+(por qué se cerró o qué se acordó), no solo la categoría. Esta situación es solo
+una ayuda visual: no reemplaza el estado de la postulación, no lo modifica y no
+renueva `fecha_ultima_actualizacion`.
+
+## Regla 10
+El dashboard ordena las postulaciones por importancia y ese orden se calcula al
+leer, no se guarda (DEC-012):
+1. Primero las abiertas; al final las cerradas (negociación cerrada o
+   postulación rechazada), porque ya no requieren acción.
+2. Dentro de cada grupo manda la prioridad manual: `Alta`, `Media`, `Normal`.
+3. A igual prioridad, primero las que tienen movimiento real en la
+   conversación: en negociación, entrevista, respondió, sin respuesta.
+4. Por último, la actualización más reciente primero.
+
+Las cerradas se muestran con un tinte rojizo tenue en la fila o tarjeta, y no
+aparecen en el panel "Prioritarias" aunque tengan prioridad `Alta`.
+

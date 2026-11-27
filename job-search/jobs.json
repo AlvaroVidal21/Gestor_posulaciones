@@ -3721,5 +3721,222 @@
     "warnings": [
       "La fecha de postulación es la de hoy: si no se postuló durante el día, la etapa ya cerró."
     ]
+  },
+  {
+    "id": "migraciones-cas-173-2026",
+    "title": "Evaluador(a) - CAS 173-2026",
+    "company": "Superintendencia Nacional de Migraciones",
+    "url": "https://www.migraciones.gob.pe/oportunidades_laborales_2026/",
+    "source": "MIGRACIONES - Convocatorias CAS 2026 (portal oficial)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "call": "PROCESO CAS N° 173-2026",
+    "bases_url": "https://www.migraciones.gob.pe/Convocatorias%20Cas/Convocatorias%20Cas%202026/Codigos/CAS%20173-2026.pdf",
+    "cronograma": [
+      {
+        "etapa": "Publicación del proceso en Talento Perú - SERVIR y Portal Institucional MIGRACIONES de",
+        "inicio": "2026-11-26",
+        "fin": "2026-12-11",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Registro de postulación Virtual: A través Módulo de Postulaciones CAS Virtual: https://cas",
+        "inicio": "2026-12-14",
+        "fin": "2026-12-14",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Evaluación Curricular de",
+        "inicio": "2026-12-18",
+        "fin": "2026-12-18",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Publicación de Resultado de Evaluación Curricular: Se publicará los resultados en la págin",
+        "inicio": "2026-12-18",
+        "fin": "2026-12-18",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Entrevista Personal Hasta será notificada la fecha y hora prevista mediante correo de elec",
+        "inicio": "2026-12-23",
+        "fin": "2026-12-23",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Publicación de Resultado Final Se publicará en la página de la Web Institucional Hasta htt",
+        "inicio": "2026-12-23",
+        "fin": "2026-12-23",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Suscripción del Contrato",
+        "inicio": "2026-12-28",
+        "fin": "2026-12-28",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Inicio de labores",
+        "inicio": "2026-12-29",
+        "fin": "2026-12-29",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      }
+    ],
+    "checked_on": "2026-11-27",
+    "modality": "Presencial (Lima, Breña)",
+    "location": "Lima - Breña",
+    "salary_text": "S/ 3,000",
+    "level": "B",
+    "scores": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": null
+    },
+    "score_confidence": "provisional",
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": {
+      "mandatory": [
+        "Bachiller universitario en Derecho o Ciencias Políticas: cumplido",
+        "Programa de especialización o diplomado en Derecho Administrativo y/o LPAG y/o Derecho Civil o Procedimiento Administrativo Sancionador: NO acreditado",
+        "Experiencia general de tres (03) años en sector público y/o privado: cumplida",
+        "Experiencia específica de dos (02) años en el puesto y/o función y/o materia: NO acreditada"
+      ],
+      "desirable": [],
+      "unclear": [
+        "Conocimientos de D. Leg. 1350 y LPAG: sin evidencia documentada"
+      ]
+    },
+    "evidence": [
+      "Bases oficiales leídas el 2026-11-27 con el lector propio: 25 páginas, todas con capa de texto.",
+      "Perfil del puesto en la página 4: bachiller en Derecho o Ciencias Políticas, más diplomado y dos años de experiencia específica.",
+      "Cronograma de la página 6: postulación el 2026-12-14 en un único día, por el módulo virtual de MIGRACIONES."
+    ],
+    "gaps": [
+      "La experiencia específica de dos años en la materia es el requisito que hoy no se acredita.",
+      "El diplomado en Derecho Administrativo o LPAG es obligatorio y no consta en el CV."
+    ],
+    "warnings": [
+      "El contrato termina el 31/12/2026 según el anuncio: es un ingreso de semanas, renovable sin garantía.",
+      "La postulación es un solo día, el 2026-12-14, por módulo virtual."
+    ]
+  },
+  {
+    "id": "migraciones-cas-167-2026",
+    "title": "Inspector(a) de Migraciones - CAS 167-2026",
+    "company": "Superintendencia Nacional de Migraciones",
+    "url": "https://www.migraciones.gob.pe/oportunidades_laborales_2026/",
+    "source": "MIGRACIONES - Convocatorias CAS 2026 (portal oficial)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "call": "PROCESO CAS N° 167-2026",
+    "bases_url": "https://www.migraciones.gob.pe/Convocatorias%20Cas/Convocatorias%20Cas%202026/Codigos/CAS%20167-2026.pdf",
+    "cronograma": [
+      {
+        "etapa": "Publicación del proceso en Talento Perú - SERVIR y Portal Institucional MIGRACIONES de",
+        "inicio": "2026-11-26",
+        "fin": "2026-12-11",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Registro de postulación Virtual: A través Módulo de Postulaciones CAS Virtual: https://cas",
+        "inicio": "2026-12-14",
+        "fin": "2026-12-14",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Evaluación Curricular de",
+        "inicio": "2026-12-18",
+        "fin": "2026-12-18",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Publicación de Resultado de Evaluación Curricular: Se publicará los resultados en la págin",
+        "inicio": "2026-12-18",
+        "fin": "2026-12-18",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Entrevista Personal Hasta será notificada la fecha y hora prevista mediante correo de elec",
+        "inicio": "2026-12-23",
+        "fin": "2026-12-23",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Publicación de Resultado Final Se publicará en la página de la Web Institucional Hasta htt",
+        "inicio": "2026-12-23",
+        "fin": "2026-12-23",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Suscripción del Contrato",
+        "inicio": "2026-12-28",
+        "fin": "2026-12-28",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      },
+      {
+        "etapa": "Hasta Inicio de labores",
+        "inicio": "2026-12-29",
+        "fin": "2026-12-29",
+        "pagina": 6,
+        "fuente": "bases oficiales PDF"
+      }
+    ],
+    "checked_on": "2026-11-27",
+    "modality": "Presencial (Callao)",
+    "location": "Callao",
+    "salary_text": "S/ 3,000",
+    "level": "B",
+    "scores": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": null
+    },
+    "score_confidence": "provisional",
+    "mandatory_gap": true,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "Bachiller en Administración, Contabilidad, Derecho, Ciencias Políticas, RRII, Ingeniería Industrial o afines: cumplido por Ciencias Políticas",
+        "Curso o diplomado en atención al cliente/ciudadano/usuario o normativa migratoria: NO acreditado",
+        "Experiencia general de tres (03) años: cumplida",
+        "Experiencia específica de un (01) año en atención al cliente en entidades o empresas de servicios: cubierta por cobranzas en Grupo V&V (2019-2021)"
+      ],
+      "desirable": [],
+      "unclear": [
+        "Inglés básico declarado B1",
+        "Normativa migratoria: sin evidencia documentada"
+      ]
+    },
+    "evidence": [
+      "Bases oficiales leídas el 2026-11-27: 25 páginas con capa de texto.",
+      "Perfil del puesto en la página 4: Ciencias Políticas entra explícitamente; la experiencia específica es de un año en atención al cliente.",
+      "Cronograma idéntico al 173: postulación el 2026-12-14, un solo día."
+    ],
+    "gaps": [
+      "Falta el curso o diplomado en atención al cliente o normativa migratoria, que es obligatorio.",
+      "El puesto es de inspector: control y atención en sede, con posible turno rotativo, que él rechaza."
+    ],
+    "warnings": [
+      "Es el que mejor cubre la experiencia específica, pero el rol es de atención al cliente, que él no quiere como identidad.",
+      "Sede en Callao: válida solo porque en el sector público la cercanía no aplica."
+    ]
   }
 ]

@@ -63,6 +63,10 @@ DPI_MINIMO = 72
 DPI_MAXIMO = 600
 IDIOMA_POR_DEFECTO = "spa+eng"
 PSM_POR_DEFECTO = 6
+# Reintento cuando el primer OCR sale flojo: más resolución y modo página.
+REINTENTO_DPI = 400
+REINTENTO_PSM = 3
+REINTENTO_CONFIANZA = 70
 SATURACION_SELLO = 90
 BRILLO_SELLO = 60
 SESGO_MAXIMO_DECIMAS = 30
@@ -72,6 +76,7 @@ MAXIMO_ETAPAS_CRONOGRAMA = 40
 MAXIMO_REQUISITOS = 300
 LINEAS_DE_TABLA_MAXIMO = 220
 LINEAS_SIN_FECHA_AL_CAMBIAR_PAGINA = 6
+LINEAS_DE_BUSQUEDA_DE_FECHAS = 20
 DISTANCIA_MAXIMA_ETAPA = 12
 PAGINAS_MINIMAS_REPETIDAS = 3
 
@@ -300,6 +305,9 @@ class Preprocesado:
     umbral: int = 128
     sellos_removidos: bool = False
     filtro_aplicado: bool = False
+    dpi: int = 0
+    psm: int = 0
+    intento: int = 1
 
     def como_diccionario(self) -> dict[str, Any]:
         return {
@@ -307,6 +315,9 @@ class Preprocesado:
             "umbral": self.umbral,
             "sellos_removidos": self.sellos_removidos,
             "filtro_aplicado": self.filtro_aplicado,
+            "dpi": self.dpi,
+            "psm": self.psm,
+            "intento": self.intento,
         }
 
 
@@ -466,6 +477,12 @@ def ocr_pagina(imagen: Path, idioma: str, psm: int) -> tuple[str, float | None]:
     return texto, confianza_desde_tsv(base.with_suffix(".tsv"))
 
 
+
+def _puntaje_ocr(candidato: dict[str, Any]) -> tuple[int, float, int]:
+    """Ordena dos intentos de OCR: primero útil, después confianza, después volumen."""
+    return (1 if candidato["util"] else 0, candidato["confianza"] or 0.0, candidato["letras"])
+
+
 def leer_pagina(
     archivo: Path,
     pagina: int,
@@ -504,28 +521,57 @@ def leer_pagina(
             "aviso": "La página no trae texto útil y el OCR está desactivado (--ocr nunca).",
         }
     exigir_pillow()
+    # Un escáner real (Canon iR-ADV, Defensoría del Pueblo 2026) puede salir ilegible
+    # a 300 ppp con el modo de bloque uniforme. Si el primer intento sale flojo, se
+    # repite con más resolución y modo página antes de darse por vencido.
+    intentos: list[tuple[int, int]] = [(dpi, psm)]
+    if not (dpi >= REINTENTO_DPI and psm == REINTENTO_PSM):
+        intentos.append((max(dpi, REINTENTO_DPI), REINTENTO_PSM))
     with tempfile.TemporaryDirectory(prefix="leer-pdf-") as temporal:
         carpeta = Path(temporal)
-        avisar(f"página {pagina}: sin capa de texto útil, aplicando OCR a {dpi} ppp")
-        imagen_original = renderizar(archivo, pagina, dpi, carpeta)
-        imagen = Image.open(imagen_original)
-        preparada, registro = preprocesar(
-            imagen,
-            conservar_sellos=conservar_sellos,
-            enderezar=enderezar,
-            filtrar=filtrar,
-        )
-        ruta_preparada = carpeta / f"pagina-{pagina:04d}-preparada.png"
-        preparada.save(ruta_preparada, format="PNG", optimize=True)
-        texto, confianza = ocr_pagina(ruta_preparada, idioma, psm)
-    letras, _ = calidad_texto(texto)
+        mejor: dict[str, Any] | None = None
+        for numero_intento, (dpi_intento, psm_intento) in enumerate(intentos, start=1):
+            if numero_intento == 1:
+                avisar(f"página {pagina}: sin capa de texto útil, aplicando OCR a {dpi_intento} ppp")
+            else:
+                avisar(
+                    f"página {pagina}: el OCR anterior salió con poca confianza, "
+                    f"reintento a {dpi_intento} ppp con psm {psm_intento}"
+                )
+            imagen_original = renderizar(archivo, pagina, dpi_intento, carpeta)
+            imagen = Image.open(imagen_original)
+            preparada, registro = preprocesar(
+                imagen,
+                conservar_sellos=conservar_sellos,
+                enderezar=enderezar,
+                filtrar=filtrar,
+            )
+            registro.dpi = dpi_intento
+            registro.psm = psm_intento
+            registro.intento = numero_intento
+            ruta_preparada = carpeta / f"pagina-{pagina:04d}-intento{numero_intento}.png"
+            preparada.save(ruta_preparada, format="PNG", optimize=True)
+            texto, confianza = ocr_pagina(ruta_preparada, idioma, psm_intento)
+            letras, _ = calidad_texto(texto)
+            candidato = {
+                "texto": texto,
+                "confianza": confianza,
+                "letras": letras,
+                "registro": registro,
+                "util": texto_es_util(texto),
+            }
+            if mejor is None or _puntaje_ocr(candidato) > _puntaje_ocr(mejor):
+                mejor = candidato
+            if candidato["util"] and (confianza or 0) >= REINTENTO_CONFIANZA:
+                break
+    assert mejor is not None
     return {
         "numero": pagina,
         "metodo": "ocr",
-        "caracteres_utiles": letras,
-        "confianza_ocr": confianza,
-        "preprocesado": registro.como_diccionario(),
-        "texto": texto,
+        "caracteres_utiles": mejor["letras"],
+        "confianza_ocr": mejor["confianza"],
+        "preprocesado": mejor["registro"].como_diccionario(),
+        "texto": mejor["texto"],
     }
 
 
@@ -555,13 +601,18 @@ PATRON_LARGA = re.compile(
 )
 PATRON_NUMERICA = re.compile(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})\b")
 
+SECCIONES_QUE_CIERRAN = re.compile(
+    r"(anexo|requisitos|perfil del puesto|documentos a presentar|bases del proceso)"
+)
+PATRON_SECCION_NUMERADA = re.compile(r"^\s*(?:[IVXLC]{1,4}|\d{1,2})\.\s")
+
 ENCABEZADO_CRONOGRAMA = re.compile(
     r"\b(cronograma|calendario( del proceso)?|etapas del proceso|fechas del proceso)\b"
 )
 # Solo encabezados de sección: frases cortas y específicas. Los términos sueltos
 # como "capacitacion" aparecen en nombres de instituciones y confundirían la lectura.
 ENCABEZADOS_REQUISITOS = (
-    re.compile(r"^(i+v?|v)?\.?\s*requisitos?( minimos?)?( del (cargo|puesto|perfil))?\s*:?$"),
+    re.compile(r"^requisitos?( minimos?)?( del (cargo|puesto|perfil))?\s*:?$"),
     re.compile(r"^perfil( del| de el)? (cargo|puesto|postulante)\s*:?$"),
     re.compile(r"^formacion( academica| profesional)?\s*:?$"),
     re.compile(r"^grado academico\s*:?$"),
@@ -570,6 +621,8 @@ ENCABEZADOS_REQUISITOS = (
     re.compile(r"^competencias?( laborales| personales)?\s*:?$"),
     re.compile(r"^capacitacion complementaria\s*:?$"),
 )
+# Numeral de sección que antecede al título: "II. PERFIL DEL PUESTO".
+NUMERAL_DE_SECCION = re.compile(r"^(?:i{1,3}|iv|v)\.?\s+")
 PALABRAS_ETAPA = re.compile(
     r"(inscripcion|postulacion|presentacion de (documentos|expedientes)|evaluacion|"
     r"verificacion|entrevista|publicacion de (resultados|finales)|resultado|"
@@ -678,13 +731,20 @@ def es_encabezado(linea: str) -> bool:
 
 
 def es_encabezado_de_requisitos(linea: str) -> bool:
-    """Reconoce un encabezado de la sección de requisitos, sin falsos positivos."""
+    """Reconoce un encabezado de la sección de requisitos, sin falsos positivos.
+
+    El título puede venir precedido de un numeral corto de sección ("II. PERFIL
+    DEL PUESTO"); el numeral no cambia el encabezado.
+    """
     normalizada = sin_acentos(linea.strip())
     if not normalizada or len(normalizada) > 70:
         return False
     if PATRONES_ENTIDAD.search(normalizada):
         return False
-    return any(patron.match(normalizada) for patron in ENCABEZADOS_REQUISITOS)
+    sin_numeral = NUMERAL_DE_SECCION.sub("", normalizada, count=1)
+    return any(
+        patron.match(texto) for texto in (normalizada, sin_numeral) for patron in ENCABEZADOS_REQUISITOS
+    )
 
 
 def categoria_requisito(encabezado: str) -> str:
@@ -737,7 +797,9 @@ PALABRAS_DE_CATEGORIA = re.compile(
 COLUMNA_DE_ETAPAS = re.compile(r"^(etapas?|actividades?|etapas? y actividades?|etapas? del proceso)$")
 COLUMNA_DE_FECHAS = re.compile(r"^(cronograma|calendario|fechas?|fecha|periodo)$")
 COLUMNA_DE_AREA = re.compile(r"^(area responsable|areas?|responsable|dependencia|unidad organica|area encargada)$")
-ENCABEZADO_DE_TABLA_DE_REQUISITOS = re.compile(r"^(requisitos?|perfil del puesto ?/? ?requisitos?)$")
+ENCABEZADO_DE_TABLA_DE_REQUISITOS = re.compile(
+    r"^(requisitos?|requisitos minimos / perfil|perfil del puesto ?/? ?requisitos?)$"
+)
 COLUMNA_DE_DETALLE = re.compile(r"^detalles?$")
 # Renglones que no son etapas sino separadores de bloque dentro de la tabla.
 SEPARADOR_DE_BLOQUE = re.compile(r"^[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1][A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d10-9\u00b0/,.:\- ]{3,}$")
@@ -916,8 +978,53 @@ def es_encabezado_de_tabla_de_requisitos(linea: str) -> list[int] | None:
     return None
 
 
+def inicio_de_celda_de_fecha(linea: str) -> int | None:
+    """Columna donde empieza la celda de fecha de una línea, o None si no la trae.
+
+    En `pdftotext -layout` las celdas quedan separadas por dos o más espacios, así
+    que la celda de fecha es el primer bloque que arranca con un término de fecha
+    (o con un conector de fecha seguido de uno). Se mira el contenido y no la
+    columna del encabezado porque el diseño de la tabla se corre de una página a
+    otra: en las bases de SUTRAN la columna de fechas empieza en la columna 121 en
+    la página 2 y en la 109 en la página 3.
+    """
+    bloques = bloques_con_posicion(linea)
+    if (
+        len(bloques) > 1
+        and re.fullmatch(r"\d{1,2}", linea[bloques[0][0]:bloques[0][1]])
+        and bloques[1][0] - bloques[0][1] >= 2
+    ):
+        # El número de fila de la tabla no es la celda de fecha.
+        bloques = bloques[1:]
+    for inicio, fin in bloques:
+        if arranca_con_fecha(linea[inicio:fin].split()):
+            return inicio
+    return None
+
+
+def arranca_con_fecha(palabras: list[str]) -> bool:
+    """True si el bloque de una celda empieza con un término de fecha o una hora."""
+    if not palabras:
+        return False
+    primera = palabras[0].strip(".,;:()")
+    if len(palabras) == 1 and es_dia_de_mes(primera):
+        # Un número solo es ambiguo: puede ser el día de una fecha o el número
+        # de fila de la tabla. Esos días se resuelven con la columna de fecha.
+        return False
+    if es_termino_de_fecha(primera) or PATRON_HORA.match(primera):
+        return True
+    if normalizar_palabra(primera) in PALABRAS_DE_INICIO_DE_FECHA and len(palabras) > 1:
+        segunda = palabras[1].strip(".,;:()")
+        return bool(
+            es_termino_de_fecha(segunda)
+            or PATRON_HORA.match(segunda)
+            or PATRON_DIAS_DEL_MES.match(segunda)
+        )
+    return False
+
+
 def separar_celdas_de_cronograma(
-    linea: str, col_fecha: int, col_area: int | None
+    linea: str, col_fecha: int
 ) -> tuple[str, list[str], list[str], list[str]]:
     """Parte una línea física de la tabla en (etapa, fecha cruda, tokens de fecha, palabras derechas).
 
@@ -936,23 +1043,23 @@ def separar_celdas_de_cronograma(
         and fragmentos[1][0] - (fragmentos[0][0] + len(fragmentos[0][1])) >= 2
     ):
         fragmentos = fragmentos[1:]
-    corte: int | None = None
-    for columna, palabra in fragmentos:
-        if columna < col_fecha - 1:
-            continue
-        limpia = palabra.strip(".,;:()")
-        if es_termino_de_fecha(limpia) or PATRON_HORA.match(limpia):
-            corte = columna
-            break
-    if corte is not None:
-        limite = corte
-    else:
-        limite = len(linea)
-        if col_area:
-            posteriores = [columna for columna, _ in fragmentos if columna >= col_area]
-            limite = posteriores[0] if posteriores else len(linea)
+    corte = inicio_de_celda_de_fecha(linea)
+    if corte is None:
+        for columna, palabra in fragmentos:
+            if columna < col_fecha - 1:
+                continue
+            limpia = palabra.strip(".,;:()")
+            if es_termino_de_fecha(limpia) or PATRON_HORA.match(limpia):
+                corte = columna
+                break
+    # Sin fecha en la línea, el texto de la etapa termina donde empieza la
+    # columna de fechas: lo que sigue es la celda de fecha o la del área.
+    limite = corte if corte is not None else len(linea)
+    if corte is None:
+        posteriores = [columna for columna, _ in fragmentos if columna >= col_fecha - 1]
+        limite = posteriores[0] if posteriores else len(linea)
     etapa = ""
-    if fragmentos[0][0] < col_fecha - 1:
+    if fragmentos[0][0] < limite:
         etapa = re.sub(r"[ \t]{2,}", " ", linea[fragmentos[0][0]:limite]).strip()
     # La celda de fecha puede dejar restos al borde (horas sueltas, un conector
     # justo antes de la fecha): se descartan sin tocar las palabras de la etapa.
@@ -967,11 +1074,36 @@ def separar_celdas_de_cronograma(
         etapa = etapa[: resto_de_hora.start()].strip()
     if RUIDO_DE_CELDA.match(etapa) or re.fullmatch(r"\d{1,2}", etapa):
         etapa = ""
-    inicio = corte if corte is not None else (col_area if col_area else len(linea) + 1)
+    inicio = corte if corte is not None else len(linea) + 1
     crudo = [palabra for columna, palabra in fragmentos if columna >= inicio]
     tokens = [palabra.strip(".,;:()") for palabra in crudo if es_termino_de_fecha(palabra.strip(".,;:()"))]
-    derechas = [palabra for columna, palabra in fragmentos if columna >= col_fecha - 1]
+    derechas = [palabra for columna, palabra in fragmentos if columna >= inicio]
     return etapa, crudo, tokens, derechas
+
+
+def _columnas_de_fecha_por_pagina(
+    lineas: list[tuple[int, int, str]], col_fecha: int
+) -> dict[int, int]:
+    """Columna de la celda de fecha en cada página de la tabla.
+
+    El diseño se corre entre páginas, así que la columna del encabezado no sirve
+    para cortar el texto de las filas de todas las páginas. Se toma la mediana de
+    las columnas donde empieza una celda de fecha en cada página: resiste tanto
+    un corrimiento del diseño como una línea suelta que empiece con una hora. Si
+    la página no trae ninguna, se usa la columna del encabezado.
+    """
+    columnas: dict[int, list[int]] = {}
+    for _, pagina, linea in lineas:
+        if not linea.strip():
+            continue
+        inicio = inicio_de_celda_de_fecha(linea)
+        if inicio is not None:
+            columnas.setdefault(pagina, []).append(inicio)
+    medianas: dict[int, int] = {}
+    for pagina, inicios in columnas.items():
+        ordenados = sorted(inicios)
+        medianas[pagina] = ordenados[(len(ordenados) - 1) // 2]
+    return medianas
 
 
 def _ventana_de_tabla(
@@ -979,17 +1111,22 @@ def _ventana_de_tabla(
     desde: int,
     hasta: int,
     col_fecha: int,
-    col_area: int | None,
     repetidas: frozenset[str],
 ) -> list[dict[str, Any]]:
     """Prepara las líneas de la tabla con su separación de celdas ya resuelta."""
+    lineas = [
+        (indice, aplanadas[indice][0], aplanadas[indice][1])
+        for indice in range(desde, min(hasta, len(aplanadas)))
+    ]
+    columnas = _columnas_de_fecha_por_pagina(lineas, col_fecha)
     ventana: list[dict[str, Any]] = []
-    for indice in range(desde, min(hasta, len(aplanadas))):
-        pagina, linea = aplanadas[indice]
+    for indice, pagina, linea in lineas:
         if not linea.strip() or es_mobiliario(linea, repetidas):
             ventana.append({"indice": indice, "pagina": pagina, "util": False})
             continue
-        etapa, crudo, tokens, derechas = separar_celdas_de_cronograma(linea, col_fecha, col_area)
+        etapa, crudo, tokens, derechas = separar_celdas_de_cronograma(
+            linea, columnas.get(pagina, col_fecha)
+        )
         ventana.append(
             {
                 "indice": indice,
@@ -1002,6 +1139,32 @@ def _ventana_de_tabla(
             }
         )
     return ventana
+
+
+def _cierra_la_tabla(etapa: str) -> bool:
+    """True si la línea anuncia otra sección del documento y no una fila más."""
+    normalizada = sin_acentos(etapa).strip()
+    if not normalizada:
+        return False
+    if FIN_DE_SECCION.match(normalizada):
+        return True
+    return bool(re.match(r"^(?:[ivxlc]+|\d+(?:\.\d+)*)\.\s+\S", normalizada))
+
+
+def _tabla_continua(ventana: list[dict[str, Any]], posicion: int) -> bool:
+    """True si más adelante siguen filas con fecha antes de que empiece otra sección."""
+    vistas = 0
+    for fila in ventana[posicion + 1 :]:
+        if not fila["util"]:
+            continue
+        vistas += 1
+        if fila["tokens"]:
+            return True
+        if _cierra_la_tabla(fila["etapa"]):
+            return False
+        if vistas >= LINEAS_DE_BUSQUEDA_DE_FECHAS:
+            return False
+    return False
 
 
 def _hay_fechas_mas_adelante(ventana: list[dict[str, Any]], posicion: int) -> bool:
@@ -1033,7 +1196,6 @@ def _filas_de_cronograma(ventana: list[dict[str, Any]]) -> list[dict[str, Any]]:
             # La tabla no sigue en esta página: empieza el texto que la comenta.
             break
         pagina_previa = fila["pagina"]
-        blanco_previo = vimos_blanco
         vimos_blanco = False
         etapa = fila["etapa"]
         tokens = fila["tokens"]
@@ -1050,8 +1212,16 @@ def _filas_de_cronograma(ventana: list[dict[str, Any]]) -> list[dict[str, Any]]:
             en_separador = False
         if etapa and re.match(r"^\d+(\.\d+)+\.?\s+\S", etapa):
             break
-        if blanco_previo and not tokens and len(etapa) > 50 and any(fila["etapa"] for fila in filas):
-            # Después de un blanco empieza el texto que comenta la tabla.
+        if (
+            etapa
+            and not tokens
+            and len(etapa) > 50
+            and any(fila_previa["etapa"] for fila_previa in filas)
+            and not _tabla_continua(ventana, posicion)
+        ):
+            # Después de la última fila con fecha empieza el texto que comenta la
+            # tabla. Mientras queden filas con fecha por delante, la línea es una
+            # celda de la etapa, aunque la separe un blanco o un rótulo de grupo.
             break
         filas.append(
             {
@@ -1064,6 +1234,22 @@ def _filas_de_cronograma(ventana: list[dict[str, Any]]) -> list[dict[str, Any]]:
             }
         )
     return filas
+
+
+def celda_de_fecha_abre_rango(crudo: list[str]) -> bool:
+    """True si la celda anuncia un rango cuya fecha final viene en la línea siguiente.
+
+    Las bases escriben "Del 03/08/2026 al" y bajan la fecha de cierre a la línea
+    siguiente. Sin esto la fecha final se tomaría como una etapa aparte.
+    """
+    ultimo = -1
+    for posicion, palabra in enumerate(crudo):
+        limpia = palabra.strip(".,;:()")
+        if es_termino_de_fecha(limpia) or PATRON_HORA.match(limpia):
+            ultimo = posicion
+    if ultimo < 0:
+        return False
+    return any(normalizar_palabra(palabra) in {"al", "a", "hasta"} for palabra in crudo[ultimo + 1 :])
 
 
 def _grupos_de_fecha(filas: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1095,7 +1281,9 @@ def _grupos_de_fecha(filas: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 actual["fin"] = fila["i"]
                 actual["tokens"].extend(fila["tokens"])
                 actual["crudos"].extend(fila["crudo"])
-        if any(normalizar_palabra(palabra) == "hasta" for palabra in fila["derechas"]):
+        if any(normalizar_palabra(palabra) == "hasta" for palabra in fila["derechas"]) or (
+            fila["tokens"] and celda_de_fecha_abre_rango(fila["crudo"])
+        ):
             # La celda de fecha anunció un rango: sigue en la línea siguiente.
             rango_abierto = True
     return grupos
@@ -1161,9 +1349,8 @@ def extraer_cronograma_de_tabla(
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Reconstruye el cronograma cuando el documento trae una tabla de etapas."""
     col_fecha = columnas[1]
-    col_area = columnas[2] if len(columnas) > 2 else None
     ventana = _ventana_de_tabla(
-        aplanadas, inicio + 1, inicio + 1 + LINEAS_DE_TABLA_MAXIMO, col_fecha, col_area, repetidas
+        aplanadas, inicio + 1, inicio + 1 + LINEAS_DE_TABLA_MAXIMO, col_fecha, repetidas
     )
     filas = _filas_de_cronograma(ventana)
     grupos = _grupos_de_fecha(filas)
@@ -1196,6 +1383,14 @@ def extraer_cronograma_de_tabla(
     return etapas, avisos
 
 
+def es_inicio_de_seccion(linea: str) -> bool:
+    """Distingue una sección nueva (que cierra el cronograma) de un rótulo de grupo."""
+    limpio = linea.strip()
+    if PATRON_SECCION_NUMERADA.match(limpio):
+        return True
+    return bool(SECCIONES_QUE_CIERRAN.search(sin_acentos(limpio)))
+
+
 def extraer_cronograma_por_lineas(
     aplanadas: list[tuple[int, str]],
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -1218,7 +1413,13 @@ def extraer_cronograma_por_lineas(
         pagina, linea = aplanadas[indice]
         if inicio_seccion is not None and indice > inicio_seccion and es_encabezado(linea):
             if not PATRON_NUMERICA.search(linea) and not fechas_de_linea(linea):
-                break
+                # Un rótulo de grupo en mayúsculas (RECLUTAMIENTO, EVALUACION Y ELECCION)
+                # es parte de la tabla, no el fin de la sección. Importa en escaneos,
+                # donde el encabezado de la tabla llega roto por el OCR y el cronograma
+                # termina leyéndose línea por línea. Solo una sección nueva lo cierra.
+                if es_inicio_de_seccion(linea):
+                    break
+                continue
         if not linea.strip():
             continue
         fechas = fechas_de_linea(linea)
@@ -1370,6 +1571,59 @@ def es_categoria_de_requisitos(texto: str) -> bool:
     return bool(PALABRAS_DE_CATEGORIA.search(sin_acentos(texto)))
 
 
+CATEGORIAS_DE_REQUISITO = re.compile(
+    r"^(formacion|grado|experiencia|conocimiento|competencia|habilidad|capacitacion|curso|estudio|"
+    r"requisito|perfil|ofimatica|idioma|colegiatura|nivel educativo|remuneracion|documento)"
+)
+
+
+def es_rotulo_de_categoria(texto: str) -> bool:
+    """True si la celda izquierda es un rótulo de categoría y no un párrafo."""
+    normalizado = sin_acentos(texto).strip()
+    if not normalizado or len(normalizado) > 70:
+        return False
+    if len(normalizado.split()) > 8:
+        return False
+    return bool(CATEGORIAS_DE_REQUISITO.match(normalizado))
+
+
+CONECTORES_DE_COLUMNA = frozenset(
+    {
+        "a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "o", "para",
+        "por", "que", "se", "su", "u", "un", "una", "y",
+    }
+)
+LARGO_DE_PARRAFO_DE_COLUMNA = 55
+
+
+def termina_en_conector(texto: str) -> bool:
+    """True si la última palabra del texto es un conector: la frase sigue abajo."""
+    palabras = texto.split()
+    if not palabras:
+        return False
+    return normalizar_palabra(palabras[-1]) in CONECTORES_DE_COLUMNA
+
+
+def es_parrafo_de_columna(texto: str) -> bool:
+    """True si la celda izquierda trae un párrafo explicativo y no un rótulo.
+
+    Algunas bases explican la experiencia exigida dentro de la propia columna
+    izquierda, en párrafos que se envuelven línea a línea. Esas líneas pertenecen
+    al bloque que ya está abierto: si abrieran un bloque nuevo, sus ítems
+    quedarían sin categoría y la unión de cada ítem se cortaría a mitad de frase.
+    Los rótulos de categoría, en cambio, son cortos y no terminan en conector.
+    """
+    limpio = texto.strip()
+    if not limpio:
+        return False
+    if limpio.startswith("(*"):
+        return True
+    if limpio[:1].islower():
+        return True
+    if normalizar_palabra(limpio.split()[-1]) in CONECTORES_DE_COLUMNA and not es_rotulo_de_categoria(limpio):
+        return True
+    return len(limpio) > LARGO_DE_PARRAFO_DE_COLUMNA
+
 def _columnas_de_la_tabla_de_requisitos(
     aplanadas: list[tuple[int, str]], inicio: int, columnas: list[int], limite: int = 15
 ) -> tuple[int, int]:
@@ -1400,17 +1654,18 @@ def _filas_de_la_tabla_de_requisitos(
     col_izquierda: int,
     col_detalle: int,
     repetidas: frozenset[str],
-) -> tuple[list[tuple[int, str]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Recorre la tabla de requisitos y devuelve sus rótulos y sus ítems.
 
-    Devuelve los rótulos de la columna izquierda como (índice, texto) y los
-    ítems de la columna derecha ya unidos, cada uno con el índice de la línea
-    donde empieza.
+    Devuelve los rótulos de la columna izquierda, cada uno con la línea donde
+    empieza y la línea donde termina su bloque, y los ítems de la columna derecha
+    ya unidos, cada uno con el índice de la línea donde empieza.
     """
-    rotulos: list[tuple[int, str]] = []
+    rotulos: list[dict[str, Any]] = []
     items: list[dict[str, Any]] = []
     pendiente: dict[str, Any] | None = None
     indice = inicio + 1
+    ultima = inicio
     while indice < len(aplanadas) and len(items) < MAXIMO_REQUISITOS:
         pagina, linea = aplanadas[indice]
         if not linea.strip() or es_mobiliario(linea, repetidas):
@@ -1427,18 +1682,27 @@ def _filas_de_la_tabla_de_requisitos(
         if not derecha and es_separador_de_bloque(izquierda or linea):
             # Rótulo de otro bloque de la tabla (CARACTERISTICAS, CONDICIONES, ...).
             break
-        if izquierda:
+        if izquierda.startswith("(*"):
+            # Nota al pie de la tabla: comenta las filas, no es una fila más.
+            break
+        ultima = indice
+        if izquierda and not es_parrafo_de_columna(izquierda):
             if (
                 rotulos
-                and rotulos[-1][0] == indice - 1
-                and not rotulos[-1][1].endswith((".", ":", ")"))
+                and rotulos[-1]["inicio"] == indice - 1
+                and not rotulos[-1]["texto"].endswith((".", ":", ")"))
+                and (termina_en_conector(rotulos[-1]["texto"]) or not es_rotulo_de_categoria(izquierda))
             ):
                 # El rótulo de la categoría sigue en la línea siguiente.
-                rotulos[-1] = (rotulos[-1][0], f"{rotulos[-1][1]} {izquierda}".strip())
+                rotulos[-1]["texto"] = f"{rotulos[-1]['texto']} {izquierda}".strip()
             else:
-                rotulos.append((indice, izquierda))
-                # Un rótulo nuevo abre otro bloque: el ítem anterior ya está completo.
-                pendiente = None
+                rotulos.append({"inicio": indice, "fin": indice, "texto": izquierda})
+                if derecha and not derecha[:1].islower() and not es_inicio_de_item(derecha):
+                    # Un rótulo nuevo con un ítem sin marca abre otro bloque: el
+                    # ítem anterior ya está completo. Si la celda del rótulo va
+                    # centrada entre sus ítems, o el texto de la derecha continúa
+                    # una frase empezada, el ítem anterior todavía puede seguir.
+                    pendiente = None
         if derecha:
             if pendiente is not None and continua_item(pendiente["texto"], derecha):
                 if len(derecha) >= 3:
@@ -1449,10 +1713,13 @@ def _filas_de_la_tabla_de_requisitos(
                     pendiente = {"indice": indice, "texto": texto, "pagina": pagina}
                     items.append(pendiente)
         indice += 1
+    # Un bloque se extiende hasta donde empieza el siguiente rótulo.
+    for posicion, rotulo in enumerate(rotulos):
+        rotulo["fin"] = rotulos[posicion + 1]["inicio"] - 1 if posicion + 1 < len(rotulos) else ultima
     return rotulos, items
 
 
-def _categoria_mas_cercana(rotulos: list[tuple[int, str]], indice: int) -> str:
+def _categoria_mas_cercana(rotulos: list[dict[str, Any]], indice: int) -> str:
     """Devuelve el rótulo del bloque al que pertenece la línea indicada.
 
     Las celdas chicas de la tabla se centran, así que el rótulo de la categoría
@@ -1461,8 +1728,8 @@ def _categoria_mas_cercana(rotulos: list[tuple[int, str]], indice: int) -> str:
     """
     if not rotulos:
         return ""
-    mejor = min(rotulos, key=lambda rotulo: (abs(rotulo[0] - indice), rotulo[0]))
-    return mejor[1]
+    mejor = min(rotulos, key=lambda rotulo: (abs(rotulo["inicio"] - indice), rotulo["inicio"]))
+    return mejor["texto"]
 
 
 def extraer_requisitos_de_tabla(
@@ -1497,7 +1764,7 @@ def extraer_requisitos_de_tabla(
             if len(requisitos) >= MAXIMO_REQUISITOS:
                 break
         indice = max(
-            [indice] + [item["indice"] for item in items] + [rotulo[0] for rotulo in rotulos]
+            [indice] + [item["indice"] for item in items] + [rotulo["inicio"] for rotulo in rotulos]
         ) + 1
     avisos: list[str] = []
     if not requisitos:
@@ -1517,6 +1784,40 @@ def extraer_requisitos(
     return extraer_requisitos_de_parrafos(aplanadas, repetidas)
 
 
+# Una norma citada en la base legal no es la institución que convoca.
+PALABRAS_DE_NORMA = re.compile(
+    r"^(resolucion|decreto|ley|directiva|opinion|informe|anexo)\b"
+)
+# Sigla institucional que acompaña al número de la convocatoria: 181-2026-SUTRAN.
+PATRON_SIGLA_DE_CONVOCATORIA = re.compile(r"^\s*[-–/]\s*([A-Z][A-Z0-9]{2,}(?:[-/][A-Z0-9]{2,})*)\b")
+
+
+def es_cita_normativa(linea: str) -> bool:
+    """True si la línea cita una norma o un documento y no nombra a la entidad."""
+    limpio = linea.strip()
+    if not limpio:
+        return False
+    if limpio[0] in "•-–—":
+        return True
+    return bool(PALABRAS_DE_NORMA.match(sin_acentos(limpio).lstrip("•-–— ")))
+
+
+def sigla_de_convocatoria(linea: str, fin: int) -> str | None:
+    """Devuelve la sigla institucional que sigue al número de la convocatoria.
+
+    En "PROCESO CAS N° 181-2026-SUTRAN" el nombre de la entidad no está escrito
+    en ninguna otra parte de la carátula: se deriva de la propia convocatoria en
+    lugar de suponerlo.
+    """
+    coincidencia = PATRON_SIGLA_DE_CONVOCATORIA.match(linea[fin:])
+    if not coincidencia:
+        return None
+    sigla = coincidencia.group(1)
+    if len(sigla) < 3 or sigla.isdigit():
+        return None
+    return sigla
+
+
 def entidad_por_posicion(aplanadas: list[tuple[int, str]]) -> dict[str, Any] | None:
     """Si ningún patrón reconoció la entidad, toma la primera línea institucional en mayúsculas."""
     for indice in range(min(len(aplanadas), 25)):
@@ -1534,6 +1835,8 @@ def entidad_por_posicion(aplanadas: list[tuple[int, str]]) -> dict[str, Any] | N
             continue
         if EXCLUIR_ENTIDAD.search(sin_acentos(limpio)):
             continue
+        if es_cita_normativa(limpio):
+            continue
         if fechas_de_linea(limpio):
             continue
         return {"texto": limpio, "pagina": pagina, "cita": limpio, "inferido": True}
@@ -1543,6 +1846,7 @@ def entidad_por_posicion(aplanadas: list[tuple[int, str]]) -> dict[str, Any] | N
 def extraer_identificacion(aplanadas: list[tuple[int, str]]) -> dict[str, Any]:
     """Busca entidad, número de convocatoria y puesto en las primeras páginas."""
     documento: dict[str, Any] = {"entidad": None, "convocatoria": None, "puesto": None}
+    sigla_documento: dict[str, Any] | None = None
     limite = min(len(aplanadas), 120)
     patron_convocatoria = re.compile(
         r"\b(convocatoria|concurso|proceso de seleccion|proceso)\b[^\n]{0,40}?"
@@ -1560,9 +1864,22 @@ def extraer_identificacion(aplanadas: list[tuple[int, str]]) -> dict[str, Any]:
         if not limpio:
             continue
         normalizada = sin_acentos(limpio)
-        if documento["entidad"] is None and PATRONES_ENTIDAD.search(normalizada):
-            if len(limpio) <= 120:
-                documento["entidad"] = {"texto": limpio, "pagina": pagina, "cita": limpio}
+        if (
+            documento["entidad"] is None
+            and PATRONES_ENTIDAD.search(normalizada)
+            and len(limpio) <= 120
+            and not es_cita_normativa(limpio)
+        ):
+            # En escaneos la línea puede traer basura del logo antes del nombre
+            # ("h , A Defensoria"). Se recorta desde donde empieza el nombre.
+            inicio_nombre = PATRONES_ENTIDAD.search(normalizada).start()
+            texto_entidad = limpio[inicio_nombre:] if 0 < inicio_nombre < len(limpio) else limpio
+            texto_entidad = texto_entidad.strip(" .,;:-–—”")
+            documento["entidad"] = {
+                "texto": texto_entidad or limpio,
+                "pagina": pagina,
+                "cita": limpio,
+            }
         if documento["convocatoria"] is None:
             coincidencia = patron_convocatoria.search(limpio)
             if coincidencia:
@@ -1571,6 +1888,9 @@ def extraer_identificacion(aplanadas: list[tuple[int, str]]) -> dict[str, Any]:
                     "pagina": pagina,
                     "cita": limpio,
                 }
+                sigla = sigla_de_convocatoria(limpio, coincidencia.end())
+                if sigla and sigla_documento is None:
+                    sigla_documento = {"texto": sigla, "pagina": pagina, "cita": limpio, "inferido": True}
         if documento["puesto"] is None:
             coincidencia = patron_puesto.search(limpio)
             if coincidencia:
@@ -1582,9 +1902,9 @@ def extraer_identificacion(aplanadas: list[tuple[int, str]]) -> dict[str, Any]:
         if all(valor is not None for valor in documento.values()):
             break
     if documento["entidad"] is None:
-        inferida = entidad_por_posicion(aplanadas)
-        if inferida:
-            documento["entidad"] = inferida
+        # La convocatoria nombra a la institución convocante: es preferible a
+        # cualquier línea suelta que parezca institucional.
+        documento["entidad"] = sigla_documento or entidad_por_posicion(aplanadas)
     return documento
 
 

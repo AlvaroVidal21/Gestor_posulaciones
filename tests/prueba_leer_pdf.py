@@ -13,6 +13,9 @@ Cubre, siempre a través de la interfaz pública del CLI:
 - Extracción verificable: cronograma, requisitos, entidad, convocatoria y puesto.
 - Tablas de cronograma con la columna de fechas angosta y partida en varias líneas.
 - Requisitos envueltos en varias líneas físicas: un requisito por unidad lógica.
+- Rótulos de grupo en mayúsculas dentro de la tabla de cronograma (T9).
+- Encabezado de requisitos con numeral romano y tabla REQUISITOS MINIMOS / PERFIL (T9).
+- Entidad tomada de la sigla de la convocatoria y no de una norma citada (T9).
 - Invariante de trazabilidad: todo dato extraído trae página y cita textual.
 - Errores: archivo inexistente, archivo que no es PDF, rango de páginas inválido y --dpi inválido.
 - Escritura con --salida.
@@ -269,6 +272,11 @@ def main() -> int:
         tabla_pdf = carpeta / "tabla-cronograma.pdf"
         requisitos_pdf = carpeta / "requisitos-envolventes.pdf"
         tabla_requisitos_pdf = carpeta / "tabla-requisitos.pdf"
+        grupo_cronograma_pdf = carpeta / "cronograma-con-rotulo-de-grupo.pdf"
+        perfil_numerado_pdf = carpeta / "perfil-con-numeral.pdf"
+        numerales_pdf = carpeta / "encabezados-con-numeral.pdf"
+        entidad_sigla_pdf = carpeta / "entidad-por-sigla.pdf"
+        entidad_y_sigla_pdf = carpeta / "entidad-y-sigla.pdf"
 
         print("Generando PDF de prueba...")
         pdf_con_texto(
@@ -372,6 +380,84 @@ def main() -> int:
             tabla_requisitos_pdf,
         )
 
+        # Tabla de cronograma con un rótulo de grupo en mayúsculas dentro del
+        # cuerpo, como las bases de SUTRAN: el rótulo separa tramos de la misma
+        # tabla y no la termina. Además, la columna de fechas se corre a la
+        # izquierda en el tramo final, como en la página 3 del documento real.
+        pdf_con_tabla(
+            [
+                "SUTRAN",
+                "V. CRONOGRAMA Y ETAPAS DEL PROCESO:",
+                _linea_de_tabla([(0, "ETAPAS DEL PROCESO"), (60, "CRONOGRAMA"), (78, "RESPONSABLE")]),
+                _linea_de_tabla([(8, "Registro del proceso en el aplicativo"), (60, "10/07/2026")]),
+                "",
+                _linea_de_tabla([(0, "CONVOCATORIA")]),
+                "",
+                _linea_de_tabla([(0, "Publicación de la convocatoria en el portal institucional")]),
+                _linea_de_tabla([(60, "13/07/2026")]),
+                "",
+                _linea_de_tabla([(0, "SELECCIÓN")]),
+                "",
+                _linea_de_tabla([(8, "Evaluación de expedientes")]),
+                _linea_de_tabla([(52, "Del 20 al 24 de abril de 2026")]),
+            ],
+            grupo_cronograma_pdf,
+        )
+        # Perfil del puesto con numeral romano y la tabla REQUISITOS MINIMOS /
+        # PERFIL — DETALLE, la misma forma que ya se sabe leer sin numeral.
+        pdf_con_tabla(
+            [
+                "SUTRAN",
+                "II. PERFIL DEL PUESTO",
+                _linea_de_tabla([(0, "REQUISITOS MINIMOS / PERFIL"), (40, "DETALLE")]),
+                _linea_de_tabla([(0, "Formacion academica"), (40, "• Grado de bachiller universitario.")]),
+                _linea_de_tabla([(0, "Experiencia"), (40, "• Experiencia general de dos (02) años.")]),
+                _linea_de_tabla([(40, "• Experiencia especifica de un (01) año.")]),
+                _linea_de_tabla([(0, "Competencias"), (40, "• Trabajo en equipo y adaptabilidad.")]),
+            ],
+            perfil_numerado_pdf,
+        )
+        # El numeral corto de una sección en prosa tampoco debe impedir que se
+        # reconozca el encabezado de requisitos (I., II., III., IV., V.).
+        pdf_con_texto(
+            [
+                "SUTRAN",
+                "I. PERFIL DEL PUESTO",
+                "- Requisito de formacion del numeral uno",
+                "II. PERFIL DEL PUESTO",
+                "- Requisito de experiencia del numeral dos",
+                "III. PERFIL DEL PUESTO",
+                "- Requisito de conocimiento del numeral tres",
+                "IV. PERFIL DEL PUESTO",
+                "- Requisito de competencia del numeral cuatro",
+                "V. PERFIL DEL PUESTO",
+                "- Requisito de capacitacion del numeral cinco",
+            ],
+            numerales_pdf,
+        )
+        # La institución solo se nombra en la convocatoria; la página cita una
+        # norma con la palabra "servir", que no es la entidad convocante.
+        pdf_con_texto(
+            [
+                "CONVOCATORIA PARA LA CONTRATACION ADMINISTRATIVA DE SERVICIOS",
+                "PROCESO CAS N° 181-2026-SUTRAN",
+                "CONTRATAR A UN/A (1) AUXILIAR ADMINISTRATIVO",
+                "BASE LEGAL:",
+                "• Resolución de Presidencia Ejecutiva N.º 107-2011-SERVIR/PE y sus modificatorias.",
+                "• Ley N.° 31396, que reconoce las prácticas preprofesionales.",
+            ],
+            entidad_sigla_pdf,
+        )
+        # Cuando la institución sí está escrita, la sigla de la convocatoria no
+        # la reemplaza: se conserva el comportamiento anterior.
+        pdf_con_texto(
+            [
+                "MUNICIPALIDAD PROVINCIAL DE CORONGO",
+                "PROCESO CAS N° 012-2026-MPC",
+                "• Resolución de Alcaldía N.º 107-2011-MPC.",
+            ],
+            entidad_y_sigla_pdf,
+        )
         # Muchos requisitos: el tope de la sección no debe truncar en silencio.
         muchos_requisitos_pdf = carpeta / "muchos-requisitos.pdf"
         pdf_con_texto(
@@ -568,6 +654,128 @@ def main() -> int:
                 not any("tope" in aviso for aviso in estructura["avisos"]),
                 str(estructura["avisos"]),
             )
+
+        print("\n12. Cronograma: los rótulos de grupo en mayúsculas no cortan la tabla (T9)")
+        resultado, datos = ejecutar_json(str(grupo_cronograma_pdf), "--estructura")
+        verificar("código de salida", 0, resultado.returncode)
+        if datos:
+            estructura = datos["estructura"]
+            etapas = estructura["cronograma"]
+            verificar("una etapa por fila con fecha, incluidas las que siguen al rótulo", 3, len(etapas))
+            if len(etapas) == 3:
+                verificar(
+                    "la fila anterior al rótulo conserva su fecha",
+                    ("2026-07-10", "2026-07-10", 1),
+                    (etapas[0]["inicio"], etapas[0]["fin"], etapas[0]["pagina"]),
+                )
+                verificar(
+                    "la fila que sigue al rótulo CONVOCATORIA es una etapa",
+                    ("Publicación de la convocatoria en el portal institucional", "2026-07-13", "2026-07-13"),
+                    (etapas[1]["etapa"], etapas[1]["inicio"], etapas[1]["fin"]),
+                )
+                verificar(
+                    "la fila que sigue al rótulo SELECCIÓN es una etapa",
+                    ("Evaluación de expedientes", "2026-04-20", "2026-04-24"),
+                    (etapas[2]["etapa"], etapas[2]["inicio"], etapas[2]["fin"]),
+                )
+            verificar_cierto(
+                "ningún rótulo de grupo se toma como etapa",
+                all("CONVOCATORIA" not in etapa["etapa"] and "SELECCIÓN" not in etapa["etapa"] for etapa in etapas),
+                str([etapa["etapa"] for etapa in etapas]),
+            )
+            verificar_cierto("todo dato extraído trae página y cita (S7)", datos_completos(estructura))
+
+        print("\n13. Requisitos con numeral romano en el encabezado (T9)")
+        resultado, datos = ejecutar_json(str(perfil_numerado_pdf), "--estructura")
+        verificar("código de salida", 0, resultado.returncode)
+        if datos:
+            estructura = datos["estructura"]
+            requisitos = estructura["requisitos"]
+            verificar("lee los ítems de la tabla bajo II. PERFIL DEL PUESTO", 4, len(requisitos))
+            if len(requisitos) == 4:
+                verificar("primer ítem del detalle", "Grado de bachiller universitario.", requisitos[0]["texto"])
+                verificar("categoría de formación", "formacion", requisitos[0]["categoria"])
+                verificar("categoría de experiencia", "experiencia", requisitos[1]["categoria"])
+                verificar("segundo ítem de experiencia", "Experiencia especifica de un (01) año.", requisitos[2]["texto"])
+                verificar("página del requisito", 1, requisitos[0]["pagina"])
+            verificar_cierto("todo dato extraído trae página y cita (S7)", datos_completos(estructura))
+        resultado, datos = ejecutar_json(str(numerales_pdf), "--estructura")
+        verificar("código de salida del documento con numerales", 0, resultado.returncode)
+        if datos:
+            requisitos = datos["estructura"]["requisitos"]
+            verificar("un requisito por cada numeral I. a V.", 5, len(requisitos))
+            verificar(
+                "el numeral no queda en el texto del requisito",
+                [
+                    "Requisito de formacion del numeral uno",
+                    "Requisito de experiencia del numeral dos",
+                    "Requisito de conocimiento del numeral tres",
+                    "Requisito de competencia del numeral cuatro",
+                    "Requisito de capacitacion del numeral cinco",
+                ],
+                [requisito["texto"] for requisito in requisitos],
+            )
+
+        print("\n14. Entidad: se descarta la norma citada y se usa la sigla de la convocatoria (T9)")
+        resultado, datos = ejecutar_json(str(entidad_sigla_pdf), "--estructura")
+        verificar("código de salida", 0, resultado.returncode)
+        if datos:
+            estructura = datos["estructura"]
+            entidad = estructura["documento"]["entidad"]
+            verificar("entidad tomada de la convocatoria", "SUTRAN", entidad["texto"] if entidad else None)
+            verificar("página de la entidad", 1, entidad["pagina"] if entidad else None)
+            verificar_cierto(
+                "la entidad no es la resolución citada",
+                entidad is not None and "107-2011" not in entidad["texto"] and "Resolución" not in entidad["cita"],
+                str(entidad),
+            )
+            verificar(
+                "la cita de la entidad es la línea de la convocatoria",
+                "PROCESO CAS N° 181-2026-SUTRAN",
+                entidad["cita"] if entidad else None,
+            )
+            verificar(
+                "convocatoria detectada",
+                "PROCESO CAS N° 181-2026",
+                estructura["documento"]["convocatoria"]["texto"],
+            )
+        resultado, datos = ejecutar_json(str(entidad_y_sigla_pdf), "--estructura")
+        verificar("código de salida con entidad escrita", 0, resultado.returncode)
+        if datos:
+            verificar(
+                "la institución escrita sigue ganando sobre la sigla",
+                "MUNICIPALIDAD PROVINCIAL DE CORONGO",
+                datos["estructura"]["documento"]["entidad"]["texto"],
+            )
+
+        print("\n12. Escaneo sin tabla: rótulos de grupo y ruido de logo")
+        cronograma_suelto = carpeta / "cronograma-sin-tabla.pdf"
+        pdf_con_texto(
+            [
+                "h , A Defensoria del Pueblo",
+                "CONVOCATORIA CAS N 045-2026",
+                "4. CRONOGRAMA Y ETAPAS DEL PROCESO",
+                "RECLUTAMIENTO",
+                "Inscripcion de postulantes 10/02/2026",
+                "EVALUACION Y ELECCION",
+                "Evaluacion de fichas 12/02/2026",
+            ],
+            cronograma_suelto,
+        )
+        resultado, datos = ejecutar_json(str(cronograma_suelto), "--estructura")
+        verificar("código de salida", 0, resultado.returncode)
+        if datos:
+            estructura = datos["estructura"]
+            verificar("un rótulo de grupo en mayúsculas no corta el cronograma",
+                      2, len(estructura["cronograma"]))
+            if len(estructura["cronograma"]) == 2:
+                verificar("etapa anterior al rótulo", "2026-02-10",
+                          estructura["cronograma"][0]["inicio"])
+                verificar("etapa posterior al rótulo", "2026-02-12",
+                          estructura["cronograma"][1]["inicio"])
+            entidad = estructura["documento"]["entidad"]
+            verificar("la entidad no arrastra el ruido del logo", "Defensoria del Pueblo",
+                      entidad["texto"] if entidad else None)
 
     print()
     if fallos:

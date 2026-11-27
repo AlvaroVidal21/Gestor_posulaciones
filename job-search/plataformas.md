@@ -4,8 +4,15 @@ Estado verificado el 2026-11-26 con el navegador real del usuario (MCP `browse`,
 
 ## Regla de oro del radio (aplicar en TODAS las plataformas)
 
-- **Acepta:** Lurigancho-Chosica, Chaclacayo, Ate, Santa Anita y cualquier puesto 100% remoto.
-- **Rechaza:** San Juan de Lurigancho, La Victoria, Lima Cercado, San Isidro, Surco, San Miguel, Magdalena, Miraflores, Callao.
+**Corregida por el usuario el 2026-11-27.** La cercanía ya no es una regla única: depende del sector y del valor del puesto.
+
+| Caso | Qué aplica |
+|---|---|
+| **Sector público** | **La cercanía no aplica.** Cualquier distrito de Lima Metropolitana es válido. El orden lo decide el campo de desarrollo, no la distancia. |
+| **Sector privado, puesto estratégico** (suma al perfil: negociación y cobranzas, datos y análisis, riesgo y fraude, políticas públicas) | Hasta **Cercado de Lima o alrededores**. Excluidos explícitamente: **San Juan de Lurigancho, Villa El Salvador y Callao**. |
+| **Sector privado, puesto no estratégico** | Solo el radio histórico: Lurigancho-Chosica, Chaclacayo, Ate, Santa Anita, o 100% remoto. |
+
+- **Sector salud: excluido.** No interesa MINSA, ESSALUD, hospitales, clínicas, redes de salud ni sanatorios, ni en público ni en privado.
 - **Rechaza tipos:** trabajo de campo, colocación de crédito en terreno, venta en calle, promotoría, comisión como ingreso principal.
 - **Rechaza horarios:** turnos que terminen después de las 19:00, nocturnos, rotativos con fines de semana.
 

@@ -1,6 +1,6 @@
 <?php
     $pagina_actual = basename($_SERVER['SCRIPT_NAME']);
-    $asset_version = '20260702d';
+    $asset_version = '20260702e';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -20,7 +20,7 @@
         body.app-body { background: #eef2f4; font-family: "DM Sans", system-ui, sans-serif; color: #1a2b33; }
         .app-nav { background: #0f2e32 !important; box-shadow: 0 2px 16px rgba(0,0,0,.18); }
         .metricas-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: .75rem; margin-bottom: 1.25rem; }
-        @media (min-width:768px) { .metricas-grid { grid-template-columns: repeat(4,1fr); } }
+        @media (min-width:768px) { .metricas-grid { grid-template-columns: repeat(5,1fr); } }
         .metrica-card { display: block; background: #fff; border: 1px solid #d5dee3; border-radius: 14px; padding: 1rem; text-decoration: none; color: inherit; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
         .metrica-card__valor { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1; }
         .metrica-card__etiqueta { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #5a6b75; font-weight: 600; }

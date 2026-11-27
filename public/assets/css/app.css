@@ -114,7 +114,9 @@ h1, .page-header__titulo {
 
 @media (min-width: 768px) {
     .metricas-grid {
-        grid-template-columns: repeat(4, 1fr);
+        /* Cinco tarjetas (Total, Activas, Vencidas, Rechazadas,
+           Prioritarias): una sola fila en escritorio. */
+        grid-template-columns: repeat(5, 1fr);
         gap: 1rem;
     }
 }
@@ -171,6 +173,14 @@ h1, .page-header__titulo {
 .dashboard-layout {
     display: grid;
     gap: 1.25rem;
+}
+
+/* Por defecto los ítems de un grid no bajan de su ancho mínimo de contenido:
+   la tabla empujaba toda la página y aparecía scroll horizontal en el
+   documento. Con min-width: 0 el panel se queda en su columna y la tabla
+   usa su propio desplazamiento (ver .tabla-envoltorio más abajo). */
+.dashboard-layout > * {
+    min-width: 0;
 }
 
 @media (min-width: 992px) {
@@ -720,5 +730,211 @@ h1, .page-header__titulo {
     *, *::before, *::after {
         animation: none !important;
         transition: none !important;
+    }
+}
+/* ─── Jerarquía visual de la tabla ──────────────────────────────────────
+   Regla de diseño: una sola señal fuerte por fila. La prioridad es la
+   única que usa color pleno; empresa, plataforma, fecha y acciones se
+   leen como metadatos en gris. Así "Alta" destaca de verdad y la tabla
+   deja de parecer un tablero de etiquetas de colores. */
+.celda-prioridad {
+    white-space: nowrap;
+}
+
+/* Prioridad: placa sólida para Alta, contorno para Media */
+.prioridad-badge {
+    margin: 0 0.5rem 0 0;
+    padding: 0.2em 0.45em;
+    border-radius: 5px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.prioridad-badge--alta {
+    background: #8a5a00;
+    border: 1px solid #8a5a00;
+    color: #fff;
+}
+
+.prioridad-badge--media {
+    background: transparent;
+    border: 1px solid #cfdae0;
+    color: #7b8c95;
+    font-weight: 600;
+}
+
+/* Fila prioritaria: carril a la izquierda y fondo cálido muy leve */
+.tabla-envoltorio tr.fila-prioritaria > td {
+    background: #fffdf5;
+}
+
+.tabla-envoltorio tr.fila-prioritaria > td:first-child {
+    box-shadow: inset 4px 0 0 #b4761a;
+}
+
+/* Empresa: texto, no etiqueta */
+.tabla-envoltorio .empresa-badge {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--texto);
+    font-size: 0.87rem;
+    font-weight: 600;
+}
+
+/* Plataforma: contorno gris con un punto de color */
+.plataforma-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    background: transparent;
+    border: 1px solid var(--borde);
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.16em 0.5em;
+    border-radius: 6px;
+    line-height: 1.3;
+}
+
+.plataforma-badge::before {
+    content: "";
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: var(--punto, #8fa3ad);
+}
+
+.plataforma-badge--primary { --punto: #0d5c63; }
+.plataforma-badge--success { --punto: #1f6b4a; }
+.plataforma-badge--danger { --punto: #9f1239; }
+.plataforma-badge--warning { --punto: #b45309; }
+.plataforma-badge--info { --punto: #0b6e99; }
+.plataforma-badge--dark { --punto: #1a2b33; }
+.plataforma-badge--secondary { --punto: #5a6b75; }
+
+/* Fecha: texto plano con números alineados */
+.fecha-chip {
+    background: transparent;
+    padding: 0;
+    color: var(--texto-suave);
+    font-size: 0.79rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Acciones: íconos discretos que se tiñen al pasar el mouse */
+.tabla-envoltorio .btn-action {
+    background: transparent;
+    border: 0;
+    color: #8fa3ad;
+}
+
+.tabla-envoltorio .btn-action-edit:hover {
+    background: var(--primario-claro);
+    color: var(--primario);
+}
+
+.tabla-envoltorio .btn-action-delete:hover {
+    background: var(--peligro-claro);
+    color: var(--peligro);
+}
+
+/* Estado: píldora suave */
+.estado-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Prioridad en la vista de tarjetas */
+.postulacion-card--prioritaria {
+    border-left: 4px solid #b4761a;
+    background: #fffdf5;
+}
+
+/* ─── Ancho de la página en escritorio ─────────────────────────────────
+   Bootstrap frena .container en 1320px. Con la sidebar de 300px, la tabla
+   se quedaba en ~980px y el puesto se partía en 4-5 líneas. Acá el ancho
+   crece de forma escalonada: en 1200px ocupa lo disponible menos un margen
+   sobrio y, desde 1400px, nunca pasa de 1600px. La barra de navegación usa
+   el mismo ancho para que la marca siga alineada con el contenido. */
+@media (min-width: 1200px) {
+    .app-main,
+    .app-nav > .container {
+        max-width: min(1600px, calc(100% - 2.5rem));
+    }
+}
+
+/* ─── Jerarquía de anchos de la tabla de resultados ────────────────────
+   Decisión: los anchos viven en un <colgroup> con clases (ver
+   resultados_html() en index.php), no en reglas nth-child. vencidas.php
+   comparte .tabla-envoltorio pero tiene 6 columnas en otro orden, así que
+   nth-child le habría movido los anchos; con <col> cada regla afecta solo
+   a la tabla que la declara.
+
+   Se activa desde 1200px, donde ya hay ancho para siete columnas legibles
+   (por debajo la tabla se reparte sola). "Puesto" es la columna más ancha;
+   "URL" y "Acciones" las más angostas. Entre 1200px y ~1280px el panel es
+   algo más estrecho que el mínimo de 900px, así que se desplaza en
+   horizontal en vez de aplastar el contenido. */
+@media (min-width: 1200px) {
+    .tabla-postulaciones {
+        table-layout: fixed;
+        width: 100%;
+        /* Por debajo de esta anchura las 7 columnas no entran legibles:
+           el panel se desplaza en horizontal antes que aplastarlas. */
+        min-width: 900px;
+    }
+
+    /* Un poco menos de relleno lateral para que quepa el contenido */
+    .tabla-postulaciones th,
+    .tabla-postulaciones td {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .tabla-postulaciones .columna-empresa    { width: 16%; }
+    .tabla-postulaciones .columna-puesto     { width: 21%; }
+    .tabla-postulaciones .columna-plataforma { width: 14%; }
+    .tabla-postulaciones .columna-url        { width: 9%; }
+    .tabla-postulaciones .columna-fecha      { width: 15%; }
+    .tabla-postulaciones .columna-estado     { width: 12%; }
+    .tabla-postulaciones .columna-acciones   { width: 13%; }
+}
+
+/* Puesto: máximo dos líneas. El texto completo queda en el atributo title
+   de la celda, así que no se pierde información al recortar. */
+.tabla-postulaciones .celda-puesto {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+}
+
+/* Empresa y placa de prioridad comparten celda. El nombre debe partirse en
+   varias líneas dentro del ancho que deja la placa: el td no puede heredar
+   el nowrap de .celda-prioridad (la placa ya lo declara por su cuenta) y el
+   nombre se vuelve texto inline para usar solo el espacio restante, en vez
+   de un inline-block con max-width:100% que se desbordaba sobre "Puesto". */
+.tabla-postulaciones .celda-prioridad {
+    white-space: normal;
+}
+
+.tabla-postulaciones .celda-prioridad .empresa-badge {
+    display: inline;
+    max-width: none;
+}
+
+/* Desde tablet (donde aparece la tabla) el panel puede desplazarse en
+   horizontal en vez de recortar su contenido: el panel usa
+   overflow: hidden por el borde redondeado. */
+@media (min-width: 768px) {
+    .tabla-envoltorio {
+        overflow-x: auto;
     }
 }

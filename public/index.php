@@ -341,7 +341,20 @@ function resultados_html(array $postulaciones, array $criterios): void {
             <span class="resultados-encabezado__conteo"><?= count($postulaciones) ?> <?= count($postulaciones) === 1 ? 'postulación' : 'postulaciones' ?></span>
         </div>
         <div class="d-none d-md-block tabla-envoltorio">
-            <table class="table table-hover">
+            <table class="table table-hover tabla-postulaciones">
+                <!-- Jerarquía de anchos: se declara acá con <colgroup> (y no
+                     con nth-child desde CSS) para que las reglas afecten solo
+                     a esta tabla. vencidas.php comparte .tabla-envoltorio
+                     pero tiene otras columnas y no se ve afectada. -->
+                <colgroup>
+                    <col class="columna-empresa">
+                    <col class="columna-puesto">
+                    <col class="columna-plataforma">
+                    <col class="columna-url">
+                    <col class="columna-fecha">
+                    <col class="columna-estado">
+                    <col class="columna-acciones">
+                </colgroup>
                 <thead class="table-dark">
                     <tr>
                         <th>Empresa</th>
@@ -356,8 +369,8 @@ function resultados_html(array $postulaciones, array $criterios): void {
                 <tbody>
                     <?php foreach ($postulaciones as $p): ?>
                         <tr class="<?= ($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '' ?>">
-                            <td><?= badge_empresa_html($p['empresa']) ?><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></td>
-                            <td><?= htmlspecialchars($p['puesto']) ?></td>
+                            <td class="celda-prioridad"><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?><?= badge_empresa_html($p['empresa']) ?></td>
+                            <td><span class="celda-puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= htmlspecialchars($p['puesto']) ?></span></td>
                             <td><?= badge_plataforma_html($p['plataforma']) ?></td>
                             <td><?= url_oferta_html($p['url_oferta'] ?? '') ?></td>
                             <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></td>
@@ -491,7 +504,10 @@ function estado_badge_html(string $estado): string {
  */
 function badge_plataforma_html(string $plataforma): string {
     $color = obtener_color_plataforma($plataforma);
-    return '<span class="badge plataforma-badge text-bg-' . htmlspecialchars($color) . '">'
+    // El texto se mantiene neutro y el color queda en un punto: así la
+    // plataforma sigue siendo reconocible de un vistazo sin competir con la
+    // prioridad, que es la única señal fuerte de la fila (DEC-007).
+    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '">'
         . htmlspecialchars($plataforma)
         . '</span>';
 }

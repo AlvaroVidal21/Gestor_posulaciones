@@ -133,7 +133,7 @@ require_once __DIR__ . '/_header.php';
  */
 function badge_plataforma_html(string $plataforma): string {
     $color = obtener_color_plataforma($plataforma);
-    return '<span class="badge plataforma-badge text-bg-' . htmlspecialchars($color) . '">'
+    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '">'
         . htmlspecialchars($plataforma)
         . '</span>';
 }

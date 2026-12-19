@@ -7,7 +7,7 @@
  * trámites y cualquier fecha que no quieras olvidar. El estado (vencido, hoy,
  * próximo) se calcula al leer; no se guarda.
  *
- * Acciones POST: crear · completar · reabrir · eliminar.
+ * Acciones POST: crear · completar · cancelar · reabrir · eliminar.
  */
 
 require_once __DIR__ . '/../app/postulacion.php';
@@ -34,6 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'completar':
                 marcar_recordatorio($id, true);
                 $texto = 'Recordatorio marcado como cumplido.';
+                break;
+            case 'cancelar':
+                cancelar_recordatorio($id, (string) ($_POST['motivo'] ?? ''));
+                $texto = 'Recordatorio cancelado.';
                 break;
             case 'reabrir':
                 marcar_recordatorio($id, false);
@@ -134,6 +138,13 @@ require_once __DIR__ . '/_header.php';
                             <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
                             <button type="submit" class="btn btn-sm btn-app-primary">Cumplido</button>
                         </form>
+                        <form method="POST" class="d-flex gap-2">
+                            <input type="hidden" name="accion" value="cancelar">
+                            <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+                            <?php foreach (RECORDATORIO_MOTIVOS_CANCELACION as $motivo => $texto_motivo): ?>
+                                <button type="submit" class="btn btn-sm btn-app-ghost" name="motivo" value="<?= $motivo ?>"><?= htmlspecialchars($texto_motivo) ?></button>
+                            <?php endforeach; ?>
+                        </form>
                         <form method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este recordatorio?');">
                             <input type="hidden" name="accion" value="eliminar">
                             <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
@@ -147,14 +158,15 @@ require_once __DIR__ . '/_header.php';
 <?php endforeach; ?>
 
 <?php if (!empty($cumplidos)): ?>
-    <h2 class="h6 text-muted mt-4 mb-3">Cumplidos (<?= count($cumplidos) ?>)</h2>
+    <h2 class="h6 text-muted mt-4 mb-3">Cerrados (<?= count($cumplidos) ?>)</h2>
     <?php foreach ($cumplidos as $r): ?>
         <div class="panel mb-2">
             <div class="panel__cuerpo py-2">
                 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
                     <span class="text-muted">
-                        <span class="badge text-bg-secondary">Cumplido</span>
+                        <span class="badge text-bg-secondary"><?= htmlspecialchars(texto_dias_recordatorio($r)) ?></span>
                         <?= htmlspecialchars($r['titulo']) ?> · <?= htmlspecialchars($r['fecha']) ?><?php if (!empty($r['hora'])): ?><span class="recordatorio-hora"> · <?= htmlspecialchars($r['hora']) ?></span><?php endif; ?>
+                        <?php if (!empty($r['motivo_cancelacion'])): ?> · <?= htmlspecialchars(RECORDATORIO_MOTIVOS_CANCELACION[$r['motivo_cancelacion']] ?? '') ?><?php endif; ?>
                     </span>
                     <form method="POST" class="d-inline">
                         <input type="hidden" name="accion" value="reabrir">

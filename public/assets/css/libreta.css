@@ -1,0 +1,26 @@
+/* Marca personal: mesa de escritura (DEC-035). */
+.mesa, .mesa__lado { display: grid; gap: .55rem; }
+.mesa__captura { display: flex; flex-direction: column; gap: .6rem; padding: .6rem; flex: 1 1 auto; min-height: 0; }
+.mesa__captura textarea { flex: 1 1 auto; min-height: 9rem; resize: none; line-height: 1.6; }
+.mesa__redactar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.mesa__redactar .form-select { width: auto; }
+.mesa__redactar .btn-app-ghost { margin-right: auto; }
+@media (min-width: 992px) {
+    .mesa { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .8fr); grid-template-rows: minmax(0, 1fr); }
+    .mesa__lado { min-height: 0; grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+.mesa__version { padding: .7rem .6rem 1rem; border-left: 2px solid transparent; }
+.mesa__version + .mesa__version { border-top: 1px solid var(--borde); }
+.mesa__version:target { border-left-color: var(--ventana-brillo); }
+.mesa__cabeza { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.mesa__red { font-weight: 700; font-size: .9rem; }
+.mesa__conteo, .mesa__excede { font-weight: 400; font-size: .78rem; color: var(--texto-suave); margin-left: .4rem; font-variant-numeric: tabular-nums; }
+.mesa__excede { color: var(--peligro); font-weight: 700; }
+.mesa__texto { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: .98rem; margin: .6rem 0 .9rem; }
+.mesa__nota { font-size: .8rem; color: var(--texto-suave); margin: .5rem 0; overflow-wrap: anywhere; }
+.mesa__paso { font: 600 .95rem var(--font-ui); margin: 1.3rem 0 .6rem; }
+.mesa__paso:first-child { margin-top: 0; }
+.mesa__final { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
+.mesa__extracto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: .8rem; line-height: 1.45; color: var(--texto-suave); margin-top: .2rem; }
+.drawer .mesa__redactar { margin-bottom: .6rem; }
+.mesa__version .plan-acciones, .drawer .plan-acciones { align-items: center; }

@@ -24,7 +24,7 @@ require_once __DIR__ . '/_header.php';
     <div>
         <h1 class="page-header__titulo">Postulaciones vencidas</h1>
         <p class="page-header__subtitulo">
-            Más de 15 días sin actualización — requieren seguimiento o actualización.
+            Sin movimiento dentro del plazo: <?= VENCIMIENTO_DIAS ?> días, o <?= VENCIMIENTO_NEGOCIACION_DIAS ?> si hay una negociación en curso.
         </p>
     </div>
     <a href="index.php?estado=Vencido" class="btn btn-app-ghost d-none d-md-inline-flex">Ver en dashboard</a>
@@ -49,27 +49,27 @@ require_once __DIR__ . '/_header.php';
                     <th>Empresa</th>
                     <th>Puesto</th>
                     <th>Plataforma</th>
-                    <th>Última actualización</th>
-                    <th>Días sin actualizar</th>
+                    <th>Último movimiento</th>
+                    <th>Días sin movimiento</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($postulaciones as $p): ?>
                     <?php
-                        $fecha_act = parsear_fecha_hora((string) $p['fecha_ultima_actualizacion']);
+                        $fecha_act = parsear_fecha_hora(max((string) $p['fecha_postulacion'], (string) ($p['movimiento_fecha'] ?? '')));
                         $dias = $fecha_act === null ? 0 : $fecha_act->diff(new DateTime())->days;
                     ?>
                     <tr>
                         <td><?= htmlspecialchars($p['empresa']) ?></td>
                         <td><?= htmlspecialchars($p['puesto']) ?></td>
                         <td><?= badge_plataforma_html($p['plataforma']) ?></td>
-                        <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_ultima_actualizacion'])) ?></span></td>
+                        <td><span class="fecha-chip"><?= htmlspecialchars($fecha_act === null ? '' : formatear_fecha_hora($fecha_act->format('Y-m-d H:i'))) ?></span></td>
                         <td><span class="estado-badge estado-badge--vencido"><?= $dias ?> días</span></td>
                         <td>
-                            <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text">
+                            <a href="negociaciones.php?registrar=<?= (int) $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text">
                                 <span aria-hidden="true">✎</span>
-                                <span>Actualizar</span>
+                                <span>Registrar movimiento</span>
                             </a>
                         </td>
                     </tr>
@@ -81,7 +81,7 @@ require_once __DIR__ . '/_header.php';
     <div class="resultados-tarjetas d-md-none">
         <?php foreach ($postulaciones as $p): ?>
             <?php
-                $fecha_act = parsear_fecha_hora((string) $p['fecha_ultima_actualizacion']);
+                $fecha_act = parsear_fecha_hora(max((string) $p['fecha_postulacion'], (string) ($p['movimiento_fecha'] ?? '')));
                 $dias = $fecha_act === null ? 0 : $fecha_act->diff(new DateTime())->days;
             ?>
             <article class="postulacion-card">
@@ -96,11 +96,11 @@ require_once __DIR__ . '/_header.php';
                         <span class="postulacion-card__valor"><?= badge_plataforma_html($p['plataforma']) ?></span>
                     </div>
                     <div class="postulacion-card__fila">
-                        <span class="postulacion-card__etiqueta">Última actualización</span>
-                        <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_ultima_actualizacion'])) ?></span></span>
+                        <span class="postulacion-card__etiqueta">Último movimiento</span>
+                        <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars($fecha_act === null ? '' : formatear_fecha_hora($fecha_act->format('Y-m-d H:i'))) ?></span></span>
                     </div>
                     <div class="postulacion-card__fila">
-                        <span class="postulacion-card__etiqueta">Sin actualizar</span>
+                        <span class="postulacion-card__etiqueta">Sin movimiento</span>
                         <span class="postulacion-card__valor">
                             <span class="estado-badge estado-badge--vencido"><?= $dias ?> días</span>
                         </span>
@@ -108,9 +108,9 @@ require_once __DIR__ . '/_header.php';
                 </div>
 
                 <div class="postulacion-card__acciones">
-                    <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text w-100">
+                    <a href="negociaciones.php?registrar=<?= (int) $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text w-100">
                         <span aria-hidden="true">✎</span>
-                        <span>Actualizar</span>
+                        <span>Registrar movimiento</span>
                     </a>
                 </div>
             </article>
@@ -133,8 +133,12 @@ require_once __DIR__ . '/_header.php';
  */
 function badge_plataforma_html(string $plataforma): string {
     $color = obtener_color_plataforma($plataforma);
-    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '">'
-        . htmlspecialchars($plataforma)
+    // El nombre completo vive en el atributo title: dentro de la tabla la
+    // columna es angosta y el texto se recorta con puntos suspensivos, así
+    // que el badge nunca se derrama sobre la columna siguiente.
+    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '"'
+        . ' title="' . htmlspecialchars($plataforma) . '">'
+        . '<span class="plataforma-badge__texto">' . htmlspecialchars($plataforma) . '</span>'
         . '</span>';
 }
 ?>

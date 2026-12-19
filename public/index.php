@@ -22,6 +22,8 @@
 
 require_once __DIR__ . '/../app/postulacion.php';
 require_once __DIR__ . '/../app/seguimiento.php';
+require_once __DIR__ . '/../app/ficha_puesto.php';
+require_once __DIR__ . '/../app/chequeo.php';
 
 $criterios = [
     'busqueda' => $_GET['busqueda'] ?? '',
@@ -68,11 +70,14 @@ $recordatorios_atencion = obtener_recordatorios_proximos();
 
 // ─── Panel de foco: prioridades y actividad reciente ───────────────────
 // Se arma solo en la página completa, nunca en modo AJAX (ese bloque sale
-// antes). "Prioritarias" son las de prioridad alta, ordenadas por la última
+// antes). "Prioritarias" son las de prioridad Ideal o Alta, ordenadas por la última
 // actualización (obtener_todas() ya ordena así) y recortadas a cinco para que
 // el panel no crezca sin control. "Con actividad" muestra el último
 // movimiento de cada empresa + puesto con historial (DEC-009).
-$prioritarias_foco = buscar_postulaciones(['prioridad' => 'Alta', 'estado' => '']);
+$prioritarias_foco = array_values(array_filter(
+    buscar_postulaciones(['estado' => 'Postulado']), // Sin vencidas (DEC-037).
+    fn($p) => in_array(($p['prioridad'] ?? 'Normal'), ['Ideal', 'Alta'], true)
+));
 // Las cerradas no son prioridad: ya no requieren acción (DEC-011).
 $situaciones_foco = situaciones_postulaciones($prioritarias_foco);
 $prioritarias_foco = array_values(array_filter(
@@ -80,249 +85,255 @@ $prioritarias_foco = array_values(array_filter(
     fn($p) => !postulacion_cerrada($p, $situaciones_foco[$p['id']]['situacion'] ?? '')
 ));
 $prioritarias_foco = array_slice(ordenar_por_importancia($prioritarias_foco, $situaciones_foco), 0, 5);
-$actividad_foco = ultimos_seguimientos_por_origen(5);
+$estados_foco = array_column(obtener_todas(), 'estado_real', 'id');
+$actividad_foco = array_slice(array_values(array_filter(
+    ultimos_seguimientos_por_origen(PHP_INT_MAX),
+    fn($n) => !negociacion_vencida($n, $estados_foco)
+)), 0, 5);
+// Todas las negociaciones: cada una tiene su ventana de historial, que se abre
+// desde "Con actividad" o encima del detalle de una postulación (DEC-027).
+$negociaciones_todas = obtener_negociaciones();
+$con_ficha_foco = ids_postulaciones_con_ficha();
 
 $mensaje = $_GET['mensaje'] ?? null;
 $tipo_mensaje = $_GET['tipo'] ?? 'success';
 
 $titulo = 'Dashboard';
+$clase_cuerpo = 'pagina-cabina';
 require_once __DIR__ . '/_header.php';
 ?>
 
-<?php if ($mensaje): ?>
-    <div class="alert alert-<?= htmlspecialchars($tipo_mensaje) ?> alert-dismissible fade show" role="alert">
-        <?= htmlspecialchars($mensaje) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-<?php endif; ?>
-
-<header class="page-header">
-    <div>
-        <h1 class="page-header__titulo">Dashboard</h1>
-        <p class="page-header__subtitulo">Seguimiento de tus postulaciones laborales en un solo lugar.</p>
-    </div>
-    <a href="/registrar.php" class="btn btn-app-primary d-none d-md-inline-flex">+ Nueva postulación</a>
-</header>
-
-<!-- Tarjetas de métricas (clicables como atajos de filtro) -->
-<div class="metricas-grid">
-    <a href="/index.php?estado=" class="metrica-card metrica-card--total <?= $criterios['estado'] === '' ? 'metrica-card--activa' : '' ?>">
-        <span class="metrica-card__valor"><?= $metricas['total'] ?></span>
-        <span class="metrica-card__etiqueta">Total</span>
-    </a>
-    <a href="/index.php" class="metrica-card metrica-card--activas <?= $criterios['estado'] === 'Postulado' ? 'metrica-card--activa' : '' ?>">
-        <span class="metrica-card__valor"><?= $metricas['activas'] ?></span>
-        <span class="metrica-card__etiqueta">Activas</span>
-    </a>
-    <a href="/index.php?estado=Vencido" class="metrica-card metrica-card--vencidas <?= $criterios['estado'] === 'Vencido' ? 'metrica-card--activa' : '' ?>">
-        <span class="metrica-card__valor"><?= $metricas['vencidas'] ?></span>
-        <span class="metrica-card__etiqueta">Vencidas</span>
-    </a>
-    <a href="/index.php?estado=Rechazado" class="metrica-card metrica-card--rechazadas <?= $criterios['estado'] === 'Rechazado' ? 'metrica-card--activa' : '' ?>">
-        <span class="metrica-card__valor"><?= $metricas['rechazadas'] ?></span>
-        <span class="metrica-card__etiqueta">Rechazadas</span>
-    </a>
-    <a href="/index.php?estado=&prioridad=Alta" class="metrica-card metrica-card--prioritarias <?= $criterios['prioridad'] === 'Alta' ? 'metrica-card--activa' : '' ?>">
-        <span class="metrica-card__valor"><?= $metricas['prioritarias'] ?></span>
-        <span class="metrica-card__etiqueta">Prioritarias</span>
-    </a>
-</div>
-
 <?php
-// Panel de foco de ancho completo: lo primero que se ve son los procesos
-// marcados como prioritarios y en qué quedó la última conversación.
-// Si las dos columnas están vacías no se dibuja nada (nada de cajas vacías).
+// Cabina (DEC-027). Un dashboard es para ver el estado de la búsqueda de un
+// vistazo: métricas, prioridades, actividad, recordatorios y plataformas están
+// TODOS a la vista a la vez, sin scroll de página. Debajo, las postulaciones con
+// sus filtros; solo esa lista se desplaza dentro de su marco. Las ventanas
+// flotantes se usan para profundizar en un elemento (detalle, historial), nunca
+// para esconder lo que justifica la página.
+$cantidad_atencion = count($recordatorios_atencion);
 ?>
-<?php if (!empty($prioritarias_foco) || !empty($actividad_foco)): ?>
-<section class="panel panel-foco" aria-labelledby="foco-titulo">
-    <div class="panel__encabezado">
-        <p class="panel__titulo" id="foco-titulo">Prioridades y actividad</p>
-    </div>
-    <div class="panel__cuerpo">
-        <div class="foco-grid">
-            <div class="foco-columna">
-                <p class="foco-columna__titulo">Prioritarias</p>
-                <?php if (empty($prioritarias_foco)): ?>
-                    <p class="foco-vacio">Sin prioridades marcadas</p>
-                <?php else: ?>
-                    <ul class="foco-lista">
-                        <?php foreach ($prioritarias_foco as $p): ?>
-                            <li class="foco-item foco-item--prioritaria">
-                                <div class="foco-item__datos">
-                                    <?= badge_empresa_html($p['empresa']) ?>
-                                    <span class="foco-item__puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= htmlspecialchars($p['puesto']) ?></span>
-                                </div>
-                                <div class="foco-item__meta">
-                                    <?= estado_badge_html($p['estado_real']) ?>
-                                    <a class="foco-item__enlace" href="editar.php?id=<?= (int) $p['id'] ?>">Editar</a>
-                                </div>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php endif; ?>
-            </div>
+<div class="cabina">
+    <header class="cabina__barra">
+        <h1 class="cabina__titulo">Dashboard</h1>
+        <nav class="cabina__metricas" aria-label="Atajos por estado">
+            <a href="/index.php?estado=" class="metrica-card metrica-card--total <?= $criterios['estado'] === '' ? 'metrica-card--activa' : '' ?>">
+                <span class="metrica-card__valor"><?= $metricas['total'] ?></span>
+                <span class="metrica-card__etiqueta">Total</span>
+            </a>
+            <a href="/index.php" class="metrica-card metrica-card--activas <?= $criterios['estado'] === 'Postulado' && ($criterios['prioridad'] ?? '') === '' ? 'metrica-card--activa' : '' ?>">
+                <span class="metrica-card__valor"><?= $metricas['activas'] ?></span>
+                <span class="metrica-card__etiqueta">Activas</span>
+            </a>
+            <a href="/index.php?estado=Vencido" class="metrica-card metrica-card--vencidas <?= $criterios['estado'] === 'Vencido' ? 'metrica-card--activa' : '' ?>">
+                <span class="metrica-card__valor"><?= $metricas['vencidas'] ?></span>
+                <span class="metrica-card__etiqueta">Vencidas</span>
+            </a>
+            <a href="/index.php?estado=Rechazado" class="metrica-card metrica-card--rechazadas <?= $criterios['estado'] === 'Rechazado' ? 'metrica-card--activa' : '' ?>">
+                <span class="metrica-card__valor"><?= $metricas['rechazadas'] ?></span>
+                <span class="metrica-card__etiqueta">Rechazadas</span>
+            </a>
+            <a href="/index.php?estado=Postulado&prioridad=Prioritarias" class="metrica-card metrica-card--prioritarias <?= in_array($criterios['prioridad'], ['Prioritarias', 'Ideal', 'Alta'], true) ? 'metrica-card--activa' : '' ?>">
+                <span class="metrica-card__valor"><?= $metricas['prioritarias'] ?></span>
+                <span class="metrica-card__etiqueta">Prioritarias</span>
+            </a>
+        </nav>
+    </header>
 
-            <div class="foco-columna">
-                <p class="foco-columna__titulo">Con actividad</p>
-                <?php if (empty($actividad_foco)): ?>
-                    <p class="foco-vacio">Sin actividad registrada</p>
-                <?php else: ?>
-                    <ul class="foco-lista">
-                        <?php foreach ($actividad_foco as $negociacion):
-                            $ultimo = $negociacion['ultimo'];
-                            $puesto_actividad = trim((string) $negociacion['puesto']);
-                        ?>
-                            <li class="foco-item">
-                                <div class="foco-item__datos">
-                                    <?= badge_empresa_html($negociacion['empresa']) ?>
-                                    <?php if ($puesto_actividad !== ''): ?>
-                                        <span class="foco-item__puesto" title="<?= htmlspecialchars($puesto_actividad) ?>"><?= htmlspecialchars($puesto_actividad) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="foco-item__meta">
-                                    <?= badge_foco_html((string) $ultimo['tipo']) ?>
-                                    <?= badge_foco_html((string) $ultimo['resultado']) ?>
-                                    <span class="foco-item__fecha"><?= htmlspecialchars(fecha_seguimiento((string) $ultimo['fecha'])) ?></span>
-                                    <a class="foco-item__enlace" href="negociaciones.php">Ver negociaciones</a>
-                                </div>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php endif; ?>
-            </div>
+    <?php if ($mensaje): ?>
+        <div class="alert alert-<?= htmlspecialchars($tipo_mensaje) ?> alert-dismissible fade show cabina__aviso" role="alert">
+            <?= htmlspecialchars($mensaje) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    </div>
-</section>
-<?php endif; ?>
+    <?php endif; ?>
 
-<?php if (!empty($recordatorios_atencion)): ?>
-    <?php $cantidad_atencion = count($recordatorios_atencion); ?>
-    <section class="panel panel-atencion" aria-labelledby="atencion-titulo">
-        <div class="panel__cuerpo panel-atencion__cuerpo">
-            <div class="panel-atencion__encabezado">
-                <p class="panel-atencion__titulo" id="atencion-titulo">
-                    <?= $cantidad_atencion === 1 ? '1 recordatorio para atender' : $cantidad_atencion . ' recordatorios para atender' ?>
-                </p>
-                <p class="panel-atencion__detalle">
-                    Vencidos o dentro de los próximos <?= (int) RECORDATORIO_HORIZONTE_DIAS ?> días.
-                </p>
+    <!-- Módulos de vista rápida: siempre visibles -->
+    <div class="cabina__modulos">
+        <section class="modulo" aria-labelledby="mod-prioritarias">
+            <header class="modulo__cabeza">
+                <h2 class="modulo__titulo" id="mod-prioritarias">Prioritarias</h2>
+                <a class="modulo__enlace" href="/index.php?estado=Postulado&prioridad=Prioritarias">Ver todas</a>
+            </header>
+            <div class="modulo__cuerpo">
+                <?php if (empty($prioritarias_foco)): ?>
+                    <p class="modulo__vacio">Sin prioridades abiertas</p>
+                <?php else: ?>
+                    <ul class="mini-lista">
+                        <?php foreach ($prioritarias_foco as $p): ?>
+                            <li>
+                                <button type="button" class="mini-item mini-item--<?= strtolower((string) ($p['prioridad'] ?? 'normal')) ?>"
+                                        data-ventana-plantilla="detalle-foco-<?= (int) $p['id'] ?>"
+                                        data-ventana-en="ventana-postulacion"
+                                        data-ventana-titulo="<?= htmlspecialchars((string) $p['empresa'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <span class="mini-item__linea">
+                                        <span class="mini-item__principal"><?= htmlspecialchars((string) $p['empresa']) ?></span>
+                                        <?= vigencia_badge_html($p) ?>
+                                    </span>
+                                    <span class="mini-item__secundaria"><?= htmlspecialchars((string) $p['puesto']) ?></span>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
+        </section>
 
-            <ul class="panel-atencion__lista">
-                <?php foreach (array_slice($recordatorios_atencion, 0, 3) as $recordatorio): ?>
-                    <li class="panel-atencion__item">
-                        <?php
+        <section class="modulo" aria-labelledby="mod-actividad">
+            <header class="modulo__cabeza">
+                <h2 class="modulo__titulo" id="mod-actividad">Con actividad</h2>
+                <a class="modulo__enlace" href="/negociaciones.php">Negociaciones</a>
+            </header>
+            <div class="modulo__cuerpo">
+                <?php if (empty($actividad_foco)): ?>
+                    <p class="modulo__vacio">Sin actividad registrada</p>
+                <?php else: ?>
+                    <ul class="mini-lista">
+                        <?php foreach ($actividad_foco as $negociacion): $ultimo = $negociacion['ultimo']; ?>
+                            <li>
+                                <button type="button" class="mini-item"
+                                        data-ventana-plantilla="<?= id_plantilla_negociacion((string) $negociacion['clave']) ?>"
+                                        data-ventana-en="ventana-negociacion"
+                                        data-ventana-titulo="<?= htmlspecialchars((string) $negociacion['empresa'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <span class="mini-item__linea">
+                                        <span class="mini-item__principal"><?= htmlspecialchars((string) $negociacion['empresa']) ?></span>
+                                        <span class="mini-item__fecha"><?= htmlspecialchars(fecha_seguimiento((string) $ultimo['fecha'])) ?></span>
+                                    </span>
+                                    <span class="mini-item__linea">
+                                        <?= badge_foco_html((string) $ultimo['tipo']) ?>
+                                        <?= badge_foco_html((string) $ultimo['resultado']) ?>
+                                    </span>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <section class="modulo<?= $cantidad_atencion > 0 ? ' modulo--alerta' : '' ?>" aria-labelledby="mod-recordatorios">
+            <header class="modulo__cabeza">
+                <h2 class="modulo__titulo" id="mod-recordatorios">Recordatorios<?php if ($cantidad_atencion > 0): ?> <span class="modulo__cuenta"><?= $cantidad_atencion ?></span><?php endif; ?></h2>
+                <a class="modulo__enlace" href="/recordatorios.php">Gestionar</a>
+            </header>
+            <div class="modulo__cuerpo">
+                <?php if ($cantidad_atencion === 0): ?>
+                    <p class="modulo__vacio">Nada pendiente en los próximos <?= (int) RECORDATORIO_HORIZONTE_DIAS ?> días</p>
+                <?php else: ?>
+                    <ul class="mini-lista">
+                        <?php foreach ($recordatorios_atencion as $recordatorio):
                             // Sin el año cuando es el actual: "27 nov · 11:00" entra mejor.
                             $fecha_chip = formatear_fecha_corta((string) $recordatorio['fecha']);
                             $sufijo_anio = ' ' . date('Y');
                             if (str_ends_with($fecha_chip, $sufijo_anio)) {
                                 $fecha_chip = rtrim(substr($fecha_chip, 0, -strlen($sufijo_anio)));
                             }
+                            $vencido = (string) $recordatorio['fecha'] < date('Y-m-d');
                         ?>
-                        <span class="panel-atencion__fecha">
-                            <?= htmlspecialchars($fecha_chip) ?><?php if (!empty($recordatorio['hora'])): ?> · <?= htmlspecialchars(substr((string) $recordatorio['hora'], 0, 5)) ?><?php endif; ?>
-                        </span>
-                        <span class="panel-atencion__texto"><?= htmlspecialchars($recordatorio['titulo']) ?></span>
-                    </li>
-                <?php endforeach; ?>
-                <?php if ($cantidad_atencion > 3): ?>
-                    <li class="panel-atencion__item panel-atencion__item--mas">
-                        +<?= $cantidad_atencion - 3 ?> más
-                    </li>
+                            <li class="mini-recordatorio<?= $vencido ? ' mini-recordatorio--vencido' : '' ?>">
+                                <span class="mini-recordatorio__fecha"><?= htmlspecialchars($fecha_chip) ?><?php if (!empty($recordatorio['hora'])): ?> · <?= htmlspecialchars(substr((string) $recordatorio['hora'], 0, 5)) ?><?php endif; ?></span>
+                                <span class="mini-recordatorio__texto"><?= htmlspecialchars($recordatorio['titulo']) ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
-            </ul>
-
-            <a class="panel-atencion__accion" href="/recordatorios.php">
-                Ver recordatorios<span aria-hidden="true"> &rarr;</span>
-            </a>
-        </div>
-    </section>
-<?php endif; ?>
-
-<div class="dashboard-layout">
-    <div class="dashboard-layout__principal">
-        <!-- Formulario de búsqueda y filtros -->
-        <div class="panel panel-filtros">
-            <div class="panel__encabezado">
-                <p class="panel__titulo">Buscar y filtrar</p>
             </div>
-            <div class="panel__cuerpo">
-                <form method="GET" class="row g-3 align-items-end" id="filtros">
-                    <div class="col-md-3">
-                        <label for="busqueda" class="form-label">Buscar</label>
-                        <div class="busqueda-wrap">
-                            <input type="text" class="form-control" id="busqueda" name="busqueda"
-                                   value="<?= htmlspecialchars($criterios['busqueda']) ?>"
-                                   placeholder="Empresa, puesto o plataforma..."
-                                   autocomplete="off">
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="estado" class="form-label">Estado</label>
-                        <select class="form-select" id="estado" name="estado">
-                            <option value="" <?= $criterios['estado'] === '' ? 'selected' : '' ?>>Todos</option>
-                            <option value="Postulado" <?= $criterios['estado'] === 'Postulado' ? 'selected' : '' ?>>Postulado</option>
-                            <option value="Vencido" <?= $criterios['estado'] === 'Vencido' ? 'selected' : '' ?>>Vencido</option>
-                            <option value="Rechazado" <?= $criterios['estado'] === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="plataforma" class="form-label">Plataforma</label>
-                        <select class="form-select" id="plataforma" name="plataforma">
-                            <option value="">Todas</option>
-                            <?php foreach ($plataformas as $p): ?>
-                                <option value="<?= htmlspecialchars($p) ?>" <?= $criterios['plataforma'] === $p ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($p) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="prioridad" class="form-label">Prioridad</label>
-                        <select class="form-select" id="prioridad" name="prioridad">
-                            <option value="">Todas</option>
-                            <?php foreach (obtener_prioridades() as $prioridad): ?>
-                                <option value="<?= htmlspecialchars($prioridad) ?>" <?= $criterios['prioridad'] === $prioridad ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($prioridad) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="marca" class="form-label">Marca</label>
-                        <select class="form-select" id="marca" name="marca">
-                            <option value="">Todas</option>
-                            <?php foreach (obtener_marcas_ti() as $clave => $etiqueta): ?>
-                                <option value="<?= htmlspecialchars($clave) ?>" <?= $criterios['marca'] === $clave ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($etiqueta) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <a href="/index.php" class="btn btn-app-ghost w-100">Limpiar</a>
-                    </div>
-                </form>
-                <div class="filtros-activos" id="filtros-activos" aria-live="polite"></div>
-            </div>
-        </div>
+        </section>
 
-        <div id="resultados" class="resultados-panel" aria-live="polite">
-            <?php resultados_html($postulaciones, $criterios); ?>
-        </div>
-    </div>
-
-    <aside class="dashboard-layout__sidebar" id="contenedor-por-plataforma" <?= empty($por_plataforma_filtrado) ? 'style="display:none"' : '' ?>>
-        <div class="panel">
-            <div class="panel__encabezado">
-                <p class="panel__titulo">Por plataforma</p>
-            </div>
-            <div id="por-plataforma">
+        <section class="modulo" aria-labelledby="mod-plataformas">
+            <header class="modulo__cabeza">
+                <h2 class="modulo__titulo" id="mod-plataformas">Por plataforma</h2>
+                <span class="modulo__nota">según el filtro</span>
+            </header>
+            <div class="modulo__cuerpo" id="por-plataforma">
                 <?php plataforma_html($por_plataforma_filtrado); ?>
             </div>
+        </section>
+    </div>
+
+    <!-- Postulaciones: filtros + lista. Lo único que se desplaza. -->
+    <section class="modulo cabina__postulaciones" aria-label="Postulaciones">
+        <form method="GET" class="cabina__filtros" id="filtros">
+            <h2 class="modulo__titulo">Postulaciones</h2>
+            <label for="busqueda" class="visually-hidden">Buscar</label>
+            <input type="text" class="form-control form-control-sm cabina__buscar" id="busqueda" name="busqueda"
+                   value="<?= htmlspecialchars($criterios['busqueda']) ?>"
+                   placeholder="Buscar empresa, puesto o plataforma…" autocomplete="off">
+
+            <label for="estado" class="visually-hidden">Estado</label>
+            <select class="form-select form-select-sm" id="estado" name="estado">
+                <option value="" <?= $criterios['estado'] === '' ? 'selected' : '' ?>>Estado: todos</option>
+                <option value="Postulado" <?= $criterios['estado'] === 'Postulado' ? 'selected' : '' ?>>Postulado</option>
+                <option value="Vencido" <?= $criterios['estado'] === 'Vencido' ? 'selected' : '' ?>>Vencido</option>
+                <option value="Rechazado" <?= $criterios['estado'] === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
+            </select>
+
+            <label for="plataforma" class="visually-hidden">Plataforma</label>
+            <select class="form-select form-select-sm" id="plataforma" name="plataforma">
+                <option value="">Plataforma: todas</option>
+                <?php foreach ($plataformas as $p): ?>
+                    <option value="<?= htmlspecialchars($p) ?>" <?= $criterios['plataforma'] === $p ? 'selected' : '' ?>><?= htmlspecialchars($p) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="prioridad" class="visually-hidden">Prioridad</label>
+            <select class="form-select form-select-sm" id="prioridad" name="prioridad">
+                <option value="">Prioridad: todas</option>
+                <option value="Prioritarias" <?= $criterios['prioridad'] === 'Prioritarias' ? 'selected' : '' ?>>Prioritarias (Ideal + Alta)</option>
+                <?php foreach (obtener_prioridades() as $prioridad): ?>
+                    <option value="<?= htmlspecialchars($prioridad) ?>" <?= $criterios['prioridad'] === $prioridad ? 'selected' : '' ?>><?= htmlspecialchars($prioridad) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="marca" class="visually-hidden">Marca</label>
+            <select class="form-select form-select-sm" id="marca" name="marca">
+                <option value="">Marca: todas</option>
+                <?php foreach (obtener_marcas_ti() as $clave => $etiqueta): ?>
+                    <option value="<?= htmlspecialchars($clave) ?>" <?= $criterios['marca'] === $clave ? 'selected' : '' ?>><?= htmlspecialchars($etiqueta) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <a href="/index.php" class="btn btn-sm btn-app-ghost">Limpiar</a>
+            <div class="filtros-activos" id="filtros-activos" aria-live="polite"></div>
+        </form>
+
+        <div id="resultados" class="cabina__lista resultados-panel" aria-live="polite">
+            <?php resultados_html($postulaciones, $criterios); ?>
         </div>
-    </aside>
+    </section>
 </div>
+
+<?php // Plantillas de profundización: no ocupan espacio; la ventana las clona al abrir. ?>
+<div hidden>
+    <?php foreach ($prioritarias_foco as $p): ?>
+        <?= plantilla_postulacion_html($p, $situaciones_foco[$p['id']] ?? null, !empty($con_ficha_foco[(int) $p['id']]), 'detalle-foco-' . (int) $p['id'], ids_con_negociacion($negociaciones_todas)) ?>
+    <?php endforeach; ?>
+    <?php foreach ($negociaciones_todas as $negociacion): ?>
+        <?= plantilla_negociacion_html($negociacion) ?>
+    <?php endforeach; ?>
+</div>
+
+<!-- Ventana: detalle de una postulación -->
+<aside class="drawer" id="ventana-postulacion" aria-hidden="true">
+    <div class="drawer__fondo" data-drawer-cerrar></div>
+    <section class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="ventana-postulacion-titulo">
+        <header class="drawer__head">
+            <h2 class="drawer__titulo" id="ventana-postulacion-titulo" data-ventana-titulo>Postulación</h2>
+            <button type="button" class="drawer__cerrar" data-drawer-cerrar aria-label="Cerrar">&times;</button>
+        </header>
+        <div class="drawer__cuerpo" data-ventana-cuerpo></div>
+    </section>
+</aside>
+
+<!-- Ventana: historial de una negociación (puede abrirse encima de la anterior) -->
+<aside class="drawer" id="ventana-negociacion" aria-hidden="true">
+    <div class="drawer__fondo" data-drawer-cerrar></div>
+    <section class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="ventana-negociacion-titulo">
+        <header class="drawer__head">
+            <h2 class="drawer__titulo" id="ventana-negociacion-titulo" data-ventana-titulo>Negociación</h2>
+            <button type="button" class="drawer__cerrar" data-drawer-cerrar aria-label="Cerrar">&times;</button>
+        </header>
+        <div class="drawer__cuerpo" data-ventana-cuerpo></div>
+    </section>
+</aside>
 
 <script>
 /**
@@ -482,6 +493,8 @@ function resultados_html(array $postulaciones, array $criterios): void {
     // importancia: abiertas primero por prioridad, cerradas al final (DEC-011).
     $situaciones = situaciones_postulaciones($postulaciones);
     $postulaciones = ordenar_por_importancia($postulaciones, $situaciones);
+    $con_ficha = ids_postulaciones_con_ficha();
+    $con_negociacion = ids_con_negociacion(obtener_negociaciones());
 
     if (empty($postulaciones)): ?>
         <div class="estado-vacio">
@@ -503,28 +516,23 @@ function resultados_html(array $postulaciones, array $criterios): void {
         </div>
         <div class="d-none d-md-block tabla-envoltorio">
             <table class="table table-hover tabla-postulaciones">
-                <!-- Jerarquía de anchos: se declara acá con <colgroup> (y no
-                     con nth-child desde CSS) para que las reglas afecten solo
-                     a esta tabla. vencidas.php comparte .tabla-envoltorio
-                     pero tiene otras columnas y no se ve afectada. -->
+                <!-- Los anchos se declaran con <colgroup> (y no con nth-child)
+                     para que afecten solo a esta tabla: vencidas.php comparte
+                     .tabla-envoltorio con otras columnas. -->
                 <colgroup>
                     <col class="columna-empresa">
                     <col class="columna-puesto">
                     <col class="columna-plataforma">
-                    <col class="columna-url">
                     <col class="columna-fecha">
                     <col class="columna-estado">
-                    <col class="columna-acciones">
                 </colgroup>
                 <thead class="table-dark">
                     <tr>
                         <th>Empresa</th>
                         <th>Puesto</th>
                         <th>Plataforma</th>
-                        <th>URL</th>
-                        <th>Fecha y hora</th>
+                        <th>Postulé el</th>
                         <th>Estado</th>
-                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -533,30 +541,22 @@ function resultados_html(array $postulaciones, array $criterios): void {
                             $situacion_fila = $situaciones[$p['id']]['situacion'] ?? '';
                             $fila_cerrada = postulacion_cerrada($p, $situacion_fila);
                         ?>
-                        <tr class="<?= $fila_cerrada ? 'fila-cerrada' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '') ?>">
+                        <?php /* La fila entera abre la ventana de detalle (DEC-027). */ ?>
+                        <tr class="fila-ventana <?= $fila_cerrada ? 'fila-cerrada' : (($p['prioridad'] ?? 'Normal') === 'Ideal' ? 'fila-ideal' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'fila-prioritaria' : '')) ?>"
+                            tabindex="0" role="button"
+                            data-ventana-plantilla="detalle-post-<?= (int) $p['id'] ?>"
+                            data-ventana-en="ventana-postulacion"
+                            data-ventana-titulo="<?= htmlspecialchars((string) $p['empresa'], ENT_QUOTES, 'UTF-8') ?>">
                             <td class="celda-prioridad"><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?><?= badge_empresa_html($p['empresa']) ?></td>
                             <td><span class="celda-puesto" title="<?= htmlspecialchars($p['puesto']) ?>"><?= marcas_ti_badge_html($p) ?><?= htmlspecialchars($p['puesto']) ?></span></td>
                             <td><?= badge_plataforma_html($p['plataforma']) ?></td>
-                            <td><?= url_oferta_html($p['url_oferta'] ?? '') ?></td>
                             <td><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></td>
                             <td>
                                 <div class="estado-celda">
-                                    <?= estado_badge_html($p['estado_real']) ?>
+                                    <?= vigencia_badge_html($p) ?>
                                     <?php if (isset($situaciones[$p['id']])): ?>
                                         <?= situacion_badge_html($situaciones[$p['id']]) ?>
                                     <?php endif; ?>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="acciones-inline">
-                                    <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit" aria-label="Editar" title="Editar">
-                                        <span aria-hidden="true">✎</span>
-                                        <span class="visually-hidden">Editar</span>
-                                    </a>
-                                    <a href="eliminar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-delete" aria-label="Eliminar" title="Eliminar">
-                                        <span aria-hidden="true">×</span>
-                                        <span class="visually-hidden">Eliminar</span>
-                                    </a>
                                 </div>
                             </td>
                         </tr>
@@ -565,13 +565,20 @@ function resultados_html(array $postulaciones, array $criterios): void {
             </table>
         </div>
 
+        <?php // Detalle de cada fila: la ventana lo clona al abrir; no ocupa espacio en la página. ?>
+        <div hidden>
+            <?php foreach ($postulaciones as $p): ?>
+                <?= plantilla_postulacion_html($p, $situaciones[$p['id']] ?? null, !empty($con_ficha[(int) $p['id']]), 'detalle-post-' . (int) $p['id'], $con_negociacion) ?>
+            <?php endforeach; ?>
+        </div>
+
         <div class="resultados-tarjetas d-md-none">
             <?php foreach ($postulaciones as $p): ?>
                 <?php
                     $situacion_tarjeta = $situaciones[$p['id']]['situacion'] ?? '';
                     $tarjeta_cerrada = postulacion_cerrada($p, $situacion_tarjeta);
                 ?>
-                <article class="postulacion-card <?= $tarjeta_cerrada ? 'postulacion-card--cerrada' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'postulacion-card--prioritaria' : '') ?>">
+                <article class="postulacion-card <?= $tarjeta_cerrada ? 'postulacion-card--cerrada' : (($p['prioridad'] ?? 'Normal') === 'Ideal' ? 'postulacion-card--ideal' : (($p['prioridad'] ?? 'Normal') === 'Alta' ? 'postulacion-card--prioritaria' : '')) ?>">
                     <div class="postulacion-card__encabezado">
                         <div class="postulacion-card__empresa"><?= badge_empresa_html($p['empresa']) ?><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></div>
                         <p class="postulacion-card__puesto"><?= marcas_ti_badge_html($p) ?><?= htmlspecialchars($p['puesto']) ?></p>
@@ -587,12 +594,12 @@ function resultados_html(array $postulaciones, array $criterios): void {
                             <span class="postulacion-card__valor"><?= url_oferta_html($p['url_oferta'] ?? '') ?></span>
                         </div>
                         <div class="postulacion-card__fila">
-                            <span class="postulacion-card__etiqueta">Fecha y hora</span>
+                            <span class="postulacion-card__etiqueta">Postulé el</span>
                             <span class="postulacion-card__valor"><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($p['fecha_postulacion'])) ?></span></span>
                         </div>
                         <div class="postulacion-card__fila">
                             <span class="postulacion-card__etiqueta">Estado</span>
-                            <span class="postulacion-card__valor"><?= estado_badge_html($p['estado_real']) ?></span>
+                            <span class="postulacion-card__valor"><?= vigencia_badge_html($p) ?></span>
                         </div>
                         <?php if (isset($situaciones[$p['id']])): ?>
                             <div class="postulacion-card__fila">
@@ -603,6 +610,11 @@ function resultados_html(array $postulaciones, array $criterios): void {
                     </div>
 
                     <div class="postulacion-card__acciones">
+                        <?php $tiene_ficha = !empty($con_ficha[(int) $p['id']]); ?>
+                        <a href="ficha.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-ficha btn-action-text w-100 <?= $tiene_ficha ? 'btn-action-ficha--lista' : '' ?>">
+                            <span aria-hidden="true">☰</span>
+                            <span><?= $tiene_ficha ? 'Ficha lista' : 'Ficha' ?></span>
+                        </a>
                         <a href="editar.php?id=<?= $p['id'] ?>" class="btn btn-sm btn-action btn-action-edit btn-action-text w-100">
                             <span aria-hidden="true">✎</span>
                             <span>Editar</span>
@@ -616,6 +628,120 @@ function resultados_html(array $postulaciones, array $criterios): void {
             <?php endforeach; ?>
         </div>
     <?php endif;
+}
+
+/**
+ * Mapa postulacion_id => clave de su negociación, para ofrecer el historial
+ * encima del detalle de la postulación.
+ */
+function ids_con_negociacion(array $negociaciones): array {
+    $mapa = [];
+    foreach ($negociaciones as $n) {
+        if ($n['postulacion_id'] !== null) {
+            $mapa[(int) $n['postulacion_id']] = (string) $n['clave'];
+        }
+    }
+    return $mapa;
+}
+
+/**
+ * Veredicto del chequeo de empresa de una postulación, con las señales que
+ * fallaron (DEC-032). Devuelve '' si no tiene chequeo: lo registran los agentes
+ * y solo se muestra cuando aporta algo.
+ */
+function chequeo_detalle_html(int $postulacion_id): string {
+    static $por_postulacion = null;
+    if ($por_postulacion === null) {
+        try {
+            $por_postulacion = array_column(listar_chequeos(), null, 'postulacion_id');
+        } catch (PDOException $e) {
+            $por_postulacion = []; // La tabla es opcional: sin migrar, no hay chequeos.
+        }
+    }
+    $chequeo = $por_postulacion[$postulacion_id] ?? null;
+    if ($chequeo === null) {
+        return '';
+    }
+
+    $veredictos = [
+        'postular'  => ['Postular', 'completo'],
+        'dudar'     => ['Dudar', 'parcial'],
+        'puente'    => ['Solo como puente', 'parcial'],
+        'descartar' => ['Descartar', 'error'],
+    ];
+    $fallas = [
+        'planilla'         => 'no es planilla',
+        'modalidad_real'   => 'la modalidad no es la anunciada',
+        'sede_viable'      => 'la sede no te queda viable',
+        'reputacion'       => 'mala reputación',
+        'sin_quejas_plata' => 'quejas por pagos',
+    ];
+    [$texto, $clase] = $veredictos[$chequeo['veredicto']] ?? ['Sin veredicto', 'parcial'];
+    $motivos = array_values(array_filter($fallas, fn($senal) => ($chequeo[$senal] ?? '') === 'no', ARRAY_FILTER_USE_KEY));
+
+    return '<div><dt>Empresa</dt><dd><span class="estado-badge estado-badge--' . $clase . '">' . htmlspecialchars($texto) . '</span>'
+        . ($motivos !== [] ? ' <span class="detalle-chequeo">' . htmlspecialchars(ucfirst(implode(', ', $motivos))) . '.</span>' : '')
+        . '</dd></div>';
+}
+
+/**
+ * Plantilla del detalle de una postulación (DEC-027): lo que no cabe en la fila
+ * del dashboard. Se clona dentro de la ventana flotante al abrirla.
+ */
+function plantilla_postulacion_html(array $p, ?array $situacion, bool $tiene_ficha, string $id_plantilla, array $con_negociacion): string {
+    $id = (int) $p['id'];
+    ob_start(); ?>
+    <template id="<?= htmlspecialchars($id_plantilla) ?>">
+        <dl class="detalle-postulacion">
+            <div><dt>Puesto</dt><dd><?= marcas_ti_badge_html($p) ?><?= htmlspecialchars((string) $p['puesto']) ?></dd></div>
+            <div><dt>Prioridad</dt><dd><?= prioridad_badge_html($p['prioridad'] ?? 'Normal') ?></dd></div>
+            <div><dt>Estado</dt><dd><div class="estado-celda"><?= estado_badge_html((string) $p['estado_real']) ?><?php if ($situacion !== null): ?><?= situacion_badge_html($situacion) ?><?php endif; ?></div></dd></div>
+            <?php $vence = fecha_vencimiento($p); if ($vence !== null && $p['estado'] === 'Postulado'): ?>
+                <div><dt><?= $p['estado_real'] === 'Vencido' ? 'Venció el' : 'Vence el' ?></dt><dd><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora($vence->format('Y-m-d H:i'))) ?></span></dd></div>
+            <?php endif; ?>
+            <div><dt>Plataforma</dt><dd><?= badge_plataforma_html((string) $p['plataforma']) ?></dd></div>
+            <div><dt>Oferta</dt><dd><?= url_oferta_html($p['url_oferta'] ?? '') ?></dd></div>
+            <div><dt>Postulé el</dt><dd><span class="fecha-chip"><?= htmlspecialchars(formatear_fecha_hora((string) $p['fecha_postulacion'])) ?></span></dd></div>
+            <?= chequeo_detalle_html($id) ?>
+        </dl>
+        <div class="detalle-postulacion__acciones">
+            <?php if (isset($con_negociacion[$id])): ?>
+                <button type="button" class="btn btn-sm btn-app-ghost"
+                        data-ventana-plantilla="<?= id_plantilla_negociacion($con_negociacion[$id]) ?>"
+                        data-ventana-en="ventana-negociacion"
+                        data-ventana-titulo="<?= htmlspecialchars((string) $p['empresa'], ENT_QUOTES, 'UTF-8') ?>">⇄ Negociación</button>
+            <?php endif; ?>
+            <?php if ($p['estado'] === 'Postulado'): ?>
+                <a href="negociaciones.php?registrar=<?= $id ?>" class="btn btn-sm btn-app-ghost">+ Movimiento</a>
+            <?php endif; ?>
+            <?php if (in_array(($p['prioridad'] ?? 'Normal'), ['Ideal', 'Alta'], true)): ?>
+                <a href="about.php?id=<?= $id ?>" class="btn btn-sm btn-app-ghost">About</a>
+            <?php endif; ?>
+            <a href="ficha.php?id=<?= $id ?>" class="btn btn-sm btn-app-ghost"><?= $tiene_ficha ? '☰ Ficha lista' : '☰ Preparar ficha' ?></a>
+            <a href="editar.php?id=<?= $id ?>" class="btn btn-sm btn-app-primary">✎ Editar</a>
+            <a href="eliminar.php?id=<?= $id ?>" class="btn btn-sm btn-outline-danger">× Eliminar</a>
+        </div>
+    </template>
+    <?php
+    return (string) ob_get_clean();
+}
+
+/**
+ * Plantilla del historial completo de una negociación, del más reciente al
+ * más antiguo. Es la profundización de "Con actividad".
+ */
+function plantilla_negociacion_html(array $negociacion): string {
+    $puesto = trim((string) $negociacion['puesto']);
+    ob_start(); ?>
+    <template id="<?= id_plantilla_negociacion((string) $negociacion['clave']) ?>">
+        <?php if ($puesto !== ''): ?>
+            <p class="detalle-negociacion__puesto"><?= htmlspecialchars($puesto) ?></p>
+        <?php endif; ?>
+        <?= linea_tiempo_negociacion_html($negociacion['entradas']) ?>
+        <a class="btn btn-sm btn-app-ghost" href="negociaciones.php?abrir=<?= id_plantilla_negociacion((string) $negociacion['clave']) ?>">Registrar avance</a>
+    </template>
+    <?php
+    return (string) ob_get_clean();
 }
 
 /**
@@ -658,7 +784,10 @@ function url_oferta_html(?string $url): string {
         return '<span class="text-muted">—</span>';
     }
 
-    return '<a class="enlace-oferta" href="' . htmlspecialchars($url) . '" target="_blank" rel="noopener noreferrer">Ver oferta ↗</a>';
+    // El espacio duro mantiene la flecha pegada a "oferta": si la columna es
+    // muy angosta el enlace baja de línea completo ("Ver" / "oferta ↗") y
+    // nunca queda una flecha huérfana sola en la segunda línea.
+    return '<a class="enlace-oferta" href="' . htmlspecialchars($url) . '" target="_blank" rel="noopener noreferrer">Ver oferta&nbsp;↗</a>';
 }
 
 /**
@@ -679,22 +808,17 @@ function estado_badge_html(string $estado): string {
 }
 
 /**
- * Renderiza un badge suave para el tipo de gestión o el resultado de un
- * seguimiento.
- *
- * El dashboard no usa los badges `text-bg-*` de Bootstrap: el color fuerte
- * está reservado a la prioridad (DEC-007), así que acá se usan solo los tonos
- * suaves del tema.
- *
- * @param string $valor tipo de gestión o resultado tal como está guardado
- * @return string HTML seguro del badge
+ * Estado para las listas: una activa dice cuándo vence, porque la fecha en que
+ * se postuló no lo explica (DEC-040). Las demás muestran su estado.
  */
-function badge_foco_html(string $valor): string {
-    $etiqueta = ucfirst(str_replace('_', ' ', $valor));
+function vigencia_badge_html(array $p): string {
+    $vence = $p['estado_real'] === 'Postulado' ? fecha_vencimiento($p) : null;
+    if ($vence === null) {
+        return estado_badge_html((string) $p['estado_real']);
+    }
 
-    return '<span class="foco-badge foco-badge--' . htmlspecialchars($valor) . '">'
-        . htmlspecialchars($etiqueta)
-        . '</span>';
+    return '<span class="estado-badge estado-badge--' . (por_vencer($vence) ? 'rechazado' : 'postulado') . '"'
+        . ' title="Postulado · vence el ' . $vence->format('d/m/Y H:i') . '">' . ucfirst(texto_vence($vence)) . '</span>';
 }
 
 /**
@@ -708,7 +832,11 @@ function badge_plataforma_html(string $plataforma): string {
     // El texto se mantiene neutro y el color queda en un punto: así la
     // plataforma sigue siendo reconocible de un vistazo sin competir con la
     // prioridad, que es la única señal fuerte de la fila (DEC-007).
-    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '">'
-        . htmlspecialchars($plataforma)
+    // El nombre completo vive en el atributo title: dentro de la tabla la
+    // columna es angosta y el texto se recorta con puntos suspensivos, así
+    // que el badge nunca se derrama sobre la columna siguiente.
+    return '<span class="plataforma-badge plataforma-badge--' . htmlspecialchars($color) . '"'
+        . ' title="' . htmlspecialchars($plataforma) . '">'
+        . '<span class="plataforma-badge__texto">' . htmlspecialchars($plataforma) . '</span>'
         . '</span>';
 }

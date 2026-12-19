@@ -136,6 +136,44 @@ function obtener_negociaciones(): array {
 }
 
 /**
+ * Indica si hay una conversación en curso: la empresa respondió, entrevistó o
+ * puso condiciones alguna vez, y no se cerró (DEC-037). Escribir uno mismo y no
+ * recibir respuesta no cuenta como negociación.
+ *
+ * @param array $entradas Seguimientos, del más antiguo al más reciente
+ */
+function negociacion_en_curso(array $entradas): bool {
+    if ($entradas === [] || resolver_situacion($entradas)['situacion'] === 'cerrado') {
+        return false;
+    }
+    foreach ($entradas as $e) {
+        if (in_array($e['tipo'], ['entrevista', 'condiciones', 'oferta'], true) || $e['resultado'] === 'interesado') {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Último movimiento de cada postulación, para calcular su vencimiento (DEC-041).
+ * Una conversación cerrada no cuenta: cerrarla no debe reactivar la postulación.
+ *
+ * @return array Mapa id de postulación => ['movimiento_fecha' => fecha, 'en_negociacion' => bool]
+ */
+function movimientos_por_postulacion(): array {
+    $movimientos = [];
+    foreach (obtener_negociaciones() as $n) {
+        if ($n['postulacion_id'] !== null && resolver_situacion($n['entradas'])['situacion'] !== 'cerrado') {
+            $movimientos[$n['postulacion_id']] = [
+                'movimiento_fecha' => (string) $n['ultimo']['fecha'],
+                'en_negociacion' => negociacion_en_curso($n['entradas']),
+            ];
+        }
+    }
+    return $movimientos;
+}
+
+/**
  * Cuenta negociaciones por resultado actual.
  */
 function resumen_negociaciones(array $negociaciones): array {
@@ -294,6 +332,9 @@ function resolver_situacion(array $entradas): ?array {
  * es lo que permite ver que "Atento" ya contestó aunque la postulación se
  * llame "Atento - campana Falabella.com".
  *
+ * Por nombre no cuentan los movimientos que ya habían vencido (más de 7 días)
+ * cuando se postuló: son de otro proceso con la misma empresa (DEC-040).
+ *
  * @param array $postulaciones Postulaciones ya filtradas, para mostrar
  * @return array Mapa id de postulación => situación resuelta
  */
@@ -326,6 +367,8 @@ function situaciones_postulaciones(array $postulaciones): array {
 
         if ($entradas === []) {
             $empresa = normalizar_empresa_clave((string) $postulacion['empresa']);
+            $postulado = strtotime((string) ($postulacion['fecha_postulacion'] ?? ''));
+            $desde = $postulado === false ? '' : date('Y-m-d', strtotime('-7 days', $postulado));
 
             foreach ($por_empresa as $clave => $grupo) {
                 // Con menos de 4 letras la comparación por contención da falsos positivos.
@@ -333,7 +376,7 @@ function situaciones_postulaciones(array $postulaciones): array {
                     continue;
                 }
                 if (str_contains($empresa, $clave) || str_contains($clave, $empresa)) {
-                    $entradas = array_merge($entradas, $grupo);
+                    $entradas = array_merge($entradas, array_filter($grupo, fn($g) => (string) $g['fecha'] >= $desde));
                 }
             }
 
@@ -377,4 +420,54 @@ function situacion_badge_html(array $situacion): string {
         . ' title="' . htmlspecialchars($titulo) . '">'
         . htmlspecialchars($situacion['etiqueta'])
         . '</span>';
+}
+
+/**
+ * Id de la plantilla del historial de una negociación. La clave puede traer
+ * espacios o barras (contactos sin postulación), así que se resume con md5.
+ */
+function id_plantilla_negociacion(string $clave): string {
+    return 'neg-' . substr(md5($clave), 0, 12);
+}
+
+/**
+ * Renderiza un badge suave para el tipo de gestión o el resultado de un
+ * seguimiento.
+ *
+ * El dashboard no usa los badges `text-bg-*` de Bootstrap: el color fuerte
+ * está reservado a la prioridad (DEC-007), así que acá se usan solo los tonos
+ * suaves del tema.
+ *
+ * @param string $valor tipo de gestión o resultado tal como está guardado
+ * @return string HTML seguro del badge
+ */
+function badge_foco_html(string $valor): string {
+    $etiqueta = ucfirst(str_replace('_', ' ', $valor));
+
+    return '<span class="foco-badge foco-badge--' . htmlspecialchars($valor) . '">'
+        . htmlspecialchars($etiqueta)
+        . '</span>';
+}
+
+/**
+ * Línea de tiempo de una negociación, del movimiento más reciente al más
+ * antiguo. La usan el dashboard y Negociaciones dentro de sus ventanas.
+ */
+function linea_tiempo_negociacion_html(array $entradas): string {
+    $html = '<ol class="detalle-negociacion">';
+    foreach (array_reverse($entradas) as $entrada) {
+        $html .= '<li class="detalle-negociacion__paso"><div class="detalle-negociacion__meta">'
+            . '<span class="fecha-chip">' . htmlspecialchars(fecha_seguimiento((string) $entrada['fecha'])) . '</span>'
+            . badge_foco_html((string) $entrada['tipo'])
+            . badge_foco_html((string) $entrada['resultado'])
+            . '<span class="detalle-negociacion__medio">' . htmlspecialchars((string) $entrada['medio']) . '</span></div>';
+        if (!empty($entrada['contacto'])) {
+            $html .= '<p class="detalle-negociacion__contacto">' . htmlspecialchars((string) $entrada['contacto']) . '</p>';
+        }
+        if (!empty($entrada['detalle'])) {
+            $html .= '<p class="detalle-negociacion__texto">' . nl2br(htmlspecialchars((string) $entrada['detalle'])) . '</p>';
+        }
+        $html .= '</li>';
+    }
+    return $html . '</ol>';
 }

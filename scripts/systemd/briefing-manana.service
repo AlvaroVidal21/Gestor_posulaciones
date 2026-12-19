@@ -1,0 +1,23 @@
+# scripts/systemd/briefing-manana.service
+# Brief de la mañana (T5 de odd/tasks/brief-diario.md; S3, S6, S10).
+#
+# Lo dispara briefing-manana.timer a las 08:00 de America/Lima. Sólo la mañana
+# investiga vacantes nuevas (`--investigar`); la noche consolida lo ocurrido
+# desde el brief anterior.
+#
+# El servicio es oneshot: corre el generador, deja el brief en la base y el
+# registro de la corrida en el journal de usuario (`journalctl --user -u
+# briefing-manana.service`). La ruta absoluta la reescribe
+# scripts/instalar_briefing.sh con la raíz real del repositorio.
+
+[Unit]
+Description=Gestor de Postulaciones — brief de la mañana (08:00 America/Lima)
+Documentation=file:///home/alva/Dev/Projects/GestorPostulaciones/odd/tasks/brief-diario.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alva/Dev/Projects/GestorPostulaciones
+ExecStart=/usr/bin/python3 /home/alva/Dev/Projects/GestorPostulaciones/scripts/generar_briefing.py --periodo manana --investigar
+# La investigación de vacantes puede tardar varios minutos: se le da margen
+# antes de que systemd la corte. Type=oneshot ya viene sin límite propio.
+TimeoutStartSec=45min

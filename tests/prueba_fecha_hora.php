@@ -9,7 +9,7 @@
  * - Interpretación y normalización de las fechas que llegan del formulario.
  * - Formato de los valores que se guardan en la base de datos.
  * - Formato de los valores que se muestran en la interfaz.
- * - Regla de vencimiento (más de 15 días) con fecha y hora.
+ * - Regla de vencimiento (más de VENCIMIENTO_DIAS = 12 días) con fecha y hora.
  * - Invariante de datos guardados: toda fecha almacenada incluye la hora.
  * - Idempotencia de database/migrar_hora.php, siempre sobre una copia temporal.
  *
@@ -59,15 +59,48 @@ igual('valor para el input inválido', '', valor_para_input_fecha_hora('texto ba
 $estado = function (string $fecha, string $estado_guardado = 'Postulado'): string {
     return calcular_estado([
         'estado' => $estado_guardado,
-        'fecha_ultima_actualizacion' => $fecha,
+        'fecha_postulacion' => $fecha,
+        'fecha_ultima_actualizacion' => date('Y-m-d H:i'), // Editar hoy no cuenta (DEC-041).
     ]);
 };
 
-igual('vencida a los 16 días', 'Vencido', $estado(date('Y-m-d H:i', strtotime('-16 days -1 hour'))));
-igual('activa a los 15 días', 'Postulado', $estado(date('Y-m-d H:i', strtotime('-15 days'))));
+igual('vencida a los 13 días', 'Vencido', $estado(date('Y-m-d H:i', strtotime('-13 days -1 hour'))));
+igual('activa a los 12 días', 'Postulado', $estado(date('Y-m-d H:i', strtotime('-12 days'))));
 igual('vencida sin hora (registro antiguo)', 'Vencido', $estado(date('Y-m-d', strtotime('-20 days'))));
 igual('rechazada manda', 'Rechazado', $estado(date('Y-m-d H:i', strtotime('-99 days')), 'Rechazado'));
 igual('sin fecha no afirma vencimiento', 'Postulado', $estado(''));
+
+// --- Plazo de 7 días con negociación en curso (DEC-037) ---
+$hace = fn(int $dias): string => date('Y-m-d H:i', strtotime("-{$dias} days -1 hour"));
+$en_negociacion = fn(int $postulada, int $movimiento, string $guardado = 'Postulado', bool $en_curso = true): string => calcular_estado([
+    'estado' => $guardado,
+    'fecha_postulacion' => $hace($postulada),
+    'movimiento_fecha' => $hace($movimiento),
+    'en_negociacion' => $en_curso,
+]);
+igual('negociación: 7 días sigue activa', 'Postulado', $en_negociacion(7, 7));
+igual('negociación: 8 días vence', 'Vencido', $en_negociacion(8, 8));
+igual('un movimiento reciente la mantiene activa', 'Postulado', $en_negociacion(30, 2));
+igual('postular después de conversar cuenta', 'Postulado', $en_negociacion(2, 30));
+igual('movimiento sin respuesta: 12 días sigue activa', 'Postulado', $en_negociacion(30, 12, 'Postulado', false));
+igual('movimiento sin respuesta: 13 días vence', 'Vencido', $en_negociacion(30, 13, 'Postulado', false));
+igual('rechazada manda también en negociación', 'Rechazado', $en_negociacion(1, 1, 'Rechazado'));
+$vence = fn(string $postulada, ?string $movimiento): ?string => fecha_vencimiento([
+    'fecha_postulacion' => $postulada,
+    'movimiento_fecha' => $movimiento,
+    'en_negociacion' => $movimiento !== null,
+])?->format('Y-m-d H:i');
+igual('vence al cumplir 13 días sin negociación', '2026-12-20 14:14', $vence('2026-12-07 14:14', null));
+igual('vence al cumplir 8 días con negociación', '2026-12-23 13:02', $vence('2026-12-01 09:00', '2026-12-15 13:02:29'));
+igual('sin fecha no hay vencimiento', null, $vence('', null));
+
+$mov = fn(string $tipo, string $resultado): array => ['tipo' => $tipo, 'resultado' => $resultado, 'fecha' => '2026-12-01 10:00:00', 'detalle' => ''];
+igual('sin historial no hay negociación', false, negociacion_en_curso([]));
+igual('escribir sin respuesta no es negociación', false, negociacion_en_curso([$mov('contacto', 'pendiente')]));
+igual('que respondan sí lo es', true, negociacion_en_curso([$mov('contacto', 'interesado')]));
+igual('una entrevista sí lo es', true, negociacion_en_curso([$mov('entrevista', 'pendiente')]));
+igual('sigue en curso tras un nuevo contacto', true, negociacion_en_curso([$mov('entrevista', 'pendiente'), $mov('contacto', 'pendiente')]));
+igual('cerrada deja de estar en curso', false, negociacion_en_curso([$mov('entrevista', 'pendiente'), $mov('cierre', 'descartado')]));
 
 // --- Invariante de datos guardados (sólo lectura) ---
 $patron = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/';
@@ -86,7 +119,7 @@ $carpeta = sys_get_temp_dir() . '/prueba_migracion_' . getmypid();
 @mkdir($carpeta . '/app', 0777, true);
 @mkdir($carpeta . '/database', 0777, true);
 
-foreach (['config.php', 'postulacion.php'] as $archivo) {
+foreach (['config.php', 'postulacion.php', 'seguimiento.php'] as $archivo) {
     copy(__DIR__ . '/../app/' . $archivo, $carpeta . '/app/' . $archivo);
 }
 copy(__DIR__ . '/../database/migrar_hora.php', $carpeta . '/database/migrar_hora.php');

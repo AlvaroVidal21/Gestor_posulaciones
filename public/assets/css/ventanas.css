@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Ventanas flotantes (DEC-026): componente compartido de toda la aplicación.
+   Principio del usuario: sin scroll, paneles sobre paneles, aire de terminal.
+   Cada ventana nueva se abre encima; las anteriores se corren a la izquierda,
+   se atenúan y siguen visibles para no perder el contexto.
+   Marcado: .drawer > .drawer__fondo + .drawer__panel (ver app/ventanas.md).
+   ========================================================================== */
+:root {
+    --ventana-brillo: #19d3c5;
+    --ventana-brillo-suave: rgba(25, 211, 197, .35);
+    --ventana-paso: 56px; /* cuánto se corre cada ventana que queda detrás */
+}
+[data-bs-theme="dark"] {
+    --ventana-brillo: #3df0e0;
+    --ventana-brillo-suave: rgba(61, 240, 224, .32);
+}
+
+body.drawer-abierto { overflow: hidden; }
+
+.drawer { position: fixed; inset: 0; z-index: calc(1050 + var(--nivel, 0)); display: none; }
+.drawer.drawer--abierto { display: block; }
+.drawer__fondo { position: absolute; inset: 0; background: rgba(4, 12, 15, .5); backdrop-filter: blur(1.5px); }
+
+.drawer__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 96vw);
+    background: var(--superficie);
+    color: var(--texto);
+    border-left: 1px solid var(--ventana-brillo);
+    box-shadow: -10px 0 34px rgba(0, 0, 0, .35), -1px 0 14px var(--ventana-brillo-suave);
+    display: flex;
+    flex-direction: column;
+    animation: drawer-entrar .16s ease-out;
+    transition: transform .18s ease, filter .18s ease;
+}
+.drawer__panel--form { width: min(560px, 98vw); }
+.drawer__panel--ancha { width: min(760px, 98vw); }
+
+/* Esquinas tipo visor: detalle de panel de control */
+.drawer__panel::before,
+.drawer__panel::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ventana-brillo);
+    pointer-events: none;
+    opacity: .85;
+}
+.drawer__panel::before { top: 6px; border-right: 0; border-bottom: 0; }
+.drawer__panel::after { bottom: 6px; border-right: 0; border-top: 0; }
+
+/* Ventanas que quedan debajo de otra: corridas, atenuadas y sin interacción */
+.drawer.drawer--detras .drawer__panel {
+    transform: translateX(calc(var(--ventana-paso) * -1 * var(--profundidad, 1)));
+    filter: brightness(.72) saturate(.8);
+    pointer-events: none;
+}
+.drawer.drawer--detras .drawer__fondo { background: rgba(4, 12, 15, .18); backdrop-filter: none; }
+
+.drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .7rem .95rem .7rem 1.6rem;
+    border-bottom: 1px solid var(--borde);
+    background: linear-gradient(90deg, var(--ventana-brillo-suave), transparent 55%);
+}
+.drawer__titulo {
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: .88rem;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+.drawer__titulo::before { content: "// "; color: var(--ventana-brillo); }
+.drawer__cerrar {
+    border: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 .15rem;
+}
+.drawer__cerrar:hover { color: var(--ventana-brillo); }
+.drawer__cuerpo { padding: .9rem 1rem 1.2rem 1.4rem; overflow-y: auto; flex: 1 1 auto; }
+
+@keyframes drawer-entrar {
+    from { transform: translateX(18px); opacity: .5; }
+    to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .drawer__panel { animation: none; transition: none; }
+}

@@ -35,6 +35,9 @@ const ACCION_CATEGORIAS = ['certificacion', 'formacion', 'experiencia', 'red', '
 /** Frentes de búsqueda declarados. */
 const ACCION_FRENTES = ['banca_finanzas', 'datos_desarrollo', 'sector_publico', 'mineria', 'transversal'];
 
+/** Sectores derivados del frente para etiquetar rápidamente cada acción. */
+const ACCION_SECTORES = ['privado', 'publico', 'transversal'];
+
 /** Estados válidos. Los dos primeros siguen abiertos; los dos últimos, cerrados. */
 const ACCION_ESTADOS = ['pendiente', 'en_curso', 'hecha', 'descartada'];
 
@@ -140,7 +143,7 @@ function normalizar_accion(array $datos): array {
  * Lista las acciones estratégicas en el orden que pelea contra el olvido:
  * primero las abiertas (pendiente, en_curso) por prioridad Alta, Media,
  * Normal; dentro de cada prioridad, por fecha objetivo ascendente y sin fecha
- * al final; y a igualdad, la última actualizada primero. Las cerradas
+ * al final; y a igualdad, por título, para respetar «Paso 1, Paso 2…». Las cerradas
  * (hecha, descartada) van al final, la más reciente primero.
  */
 function obtener_acciones(?PDO $pdo = null): array {
@@ -156,6 +159,7 @@ function obtener_acciones(?PDO $pdo = null): array {
             ELSE 0 END ASC,
             CASE WHEN estado IN ('pendiente','en_curso') THEN fecha_objetivo END ASC,
             CASE WHEN estado IN ('pendiente','en_curso') THEN NULL ELSE actualizada END DESC,
+            CASE WHEN estado IN ('pendiente','en_curso') THEN titulo END ASC,
             id ASC
     ";
     return conexion_accion($pdo)->query($sql)->fetchAll();
@@ -357,6 +361,40 @@ function etiqueta_frente_accion(string $frente): string {
         'sector_publico'   => 'Sector público',
         'mineria'          => 'Minería y gestión social',
         default            => 'Transversal',
+    };
+}
+
+/**
+ * Clasifica una acción por sector laboral (privado, publico o transversal)
+ * a partir de su frente, sin duplicar columnas en la base de datos.
+ */
+function sector_accion(string $frente): string {
+    return match ($frente) {
+        'banca_finanzas', 'mineria' => 'privado',
+        'sector_publico'            => 'publico',
+        default                     => 'transversal',
+    };
+}
+
+/**
+ * Etiqueta legible del sector (Privado, Público o Transversal).
+ */
+function etiqueta_sector_accion(string $sector): string {
+    return match ($sector) {
+        'privado' => 'Privado',
+        'publico' => 'Público',
+        default   => 'Transversal',
+    };
+}
+
+/**
+ * Clase CSS de la etiqueta de sector para distinguir visualmente cada ámbito.
+ */
+function clase_sector_accion(string $sector): string {
+    return match ($sector) {
+        'privado' => 'accion-sector--privado',
+        'publico' => 'accion-sector--publico',
+        default   => 'accion-sector--transversal',
     };
 }
 

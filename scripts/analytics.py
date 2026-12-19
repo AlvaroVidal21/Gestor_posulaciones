@@ -29,8 +29,9 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from generar_briefing import estado_real_postulacion, movimientos_por_postulacion
+
 RUTA_BD = Path(__file__).resolve().parent.parent / "database" / "gestor_postulaciones.sqlite"
-DIAS_VENCIMIENTO = 15
 
 
 def conectar_bd() -> pd.DataFrame:
@@ -47,33 +48,22 @@ def conectar_bd() -> pd.DataFrame:
 
 
 def calcular_estado_real(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Replica la regla de negocio de Vencido (docs/02_reglas_negocio.md).
-
-    Si han pasado más de 15 días desde fecha_ultima_actualizacion
-    y el estado almacenado es "Postulado", el estado real es "Vencido".
-    """
+    """Agrega "estado_real" con la misma regla que usa el Brief (DEC-024, DEC-037, DEC-041)."""
     df = df.copy()
-    hoy = date.today()
+    ahora = datetime.now()
+    conn = sqlite3.connect(str(RUTA_BD))
+    movimientos = movimientos_por_postulacion(conn)
+    conn.close()
 
-    # Convertir a datetime.date para poder comparar
-    df["fecha_ultima_actualizacion"] = pd.to_datetime(df["fecha_ultima_actualizacion"]).dt.date
-    df["fecha_postulacion"] = pd.to_datetime(df["fecha_postulacion"]).dt.date
+    df["estado_real"] = [
+        estado_real_postulacion({**fila, **movimientos.get(fila["id"], {})}, ahora)
+        for fila in df.to_dict("records")
+    ]
 
-    def _estado(row):
-        if row["estado"] == "Rechazado":
-            return "Rechazado"
-        if row["estado"] == "Postulado":
-            dias = (hoy - row["fecha_ultima_actualizacion"]).days
-            if dias > DIAS_VENCIMIENTO:
-                return "Vencido"
-        return "Postulado"
-
-    df["estado_real"] = df.apply(_estado, axis=1)
+    # Convertir a datetime.date para las secciones por fecha
+    df["fecha_ultima_actualizacion"] = pd.to_datetime(df["fecha_ultima_actualizacion"], format="mixed").dt.date
+    df["fecha_postulacion"] = pd.to_datetime(df["fecha_postulacion"], format="mixed").dt.date
     return df
-
-
-# ─── Secciones ──────────────────────────────────────────────────────────────
 
 
 def seccion_metricas(console: Console, df: pd.DataFrame):

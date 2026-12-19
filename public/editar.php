@@ -7,7 +7,7 @@
  *
  * Si se envía por POST, valida y actualiza los datos en la BD.
  * Cada actualización modifica fecha y hora de última actualización, lo que
- * reinicia el contador de vencimiento de 15 días (Regla 5 y 6).
+ * no reinicia el plazo de vencimiento: eso lo hace un movimiento (DEC-041).
  */
 
 require_once __DIR__ . '/../app/postulacion.php';
@@ -80,7 +80,7 @@ require_once __DIR__ . '/_header.php';
         <h1 class="page-header__titulo"><?= $titulo ?></h1>
         <p class="page-header__subtitulo">
             Estado actual: <strong><?= htmlspecialchars($postulacion['estado_real']) ?></strong>.
-            Al guardar, se renueva la fecha y hora de última actualización.
+            Editar no cambia cuándo vence; para eso <a href="negociaciones.php?registrar=<?= (int) $id ?>">registra un movimiento</a>.
         </p>
     </div>
 </header>
@@ -174,6 +174,36 @@ require_once __DIR__ . '/_header.php';
         <a href="index.php" class="btn btn-app-ghost">Cancelar</a>
     </div>
 </form>
+    </div>
+</div>
+
+<?php
+// ─── About de empresa (T4 de odd/tasks/about-empresas.md; S1) ───────────
+// Panel informativo: no envía nada y vive fuera del formulario de arriba
+// para no anidar formularios. Si la prioridad guardada genera about, deja el
+// acceso directo; si no, explica cómo activarlo.
+$prioridad_guardada = normalizar_prioridad((string) ($postulacion['prioridad'] ?? 'Normal'));
+$about_habilitado = in_array($prioridad_guardada, ['Alta', 'Ideal'], true);
+$about_profundidad = $prioridad_guardada === 'Ideal'
+    ? 'se investiga con profundidad: negocio, finanzas, dueños, regulación, reputación y competencia'
+    : 'se investiga de forma breve: negocio, sector, cultura y riesgos';
+?>
+<div class="panel panel-about" aria-labelledby="about-panel-titulo">
+    <div class="panel__encabezado">
+        <p class="panel__titulo" id="about-panel-titulo">About de empresa</p>
+    </div>
+    <div class="panel__cuerpo">
+        <?php if ($about_habilitado): ?>
+            <p class="about-nota mb-3">
+                Esta postulación es <?= htmlspecialchars($prioridad_guardada) ?>: <?= htmlspecialchars($about_profundidad) ?>.
+            </p>
+            <a href="about.php?id=<?= (int) $postulacion['id'] ?>" class="btn btn-app-ghost">Ver about</a>
+        <?php else: ?>
+            <p class="about-nota mb-0">
+                El about de empresa se activa cuando la prioridad es Alta o Ideal.
+                Cambiá la prioridad y guardá para poder generarlo y consultarlo.
+            </p>
+        <?php endif; ?>
     </div>
 </div>
 

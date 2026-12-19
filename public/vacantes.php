@@ -35,6 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $vacantes = json_decode(@file_get_contents($archivo), true);
 $error = !is_array($vacantes); $vacantes = $error ? [] : $vacantes;
+// Una ficha sin comprobar en más de 14 días se muestra como «Por verificar» (stale_after_days en config.json).
+foreach ($vacantes as &$v) {
+    if (($v['status'] ?? '') === 'verified_open' && ($v['checked_on'] ?? '') < date('Y-m-d', strtotime('-14 days'))) $v['status'] = 'lead';
+}
+unset($v);
 $postulaciones_por_url = [];
 foreach (obtener_conexion()->query("SELECT id, url_oferta FROM postulaciones WHERE url_oferta IS NOT NULL AND TRIM(url_oferta) <> '' ORDER BY id DESC") as $postulacion) {
     $postulaciones_por_url[$postulacion['url_oferta']] ??= $postulacion['id'];
@@ -70,7 +75,8 @@ $titulo = 'Vacantes'; require __DIR__ . '/_header.php';
 <?php foreach (['evidence'=>'Evidencia','gaps'=>'Aspectos por verificar','warnings'=>'Advertencias'] as $clave=>$etiqueta): if (!empty($v[$clave]) && is_array($v[$clave])): ?><strong><?= e($etiqueta) ?></strong><ul><?php foreach ($v[$clave] as $texto): ?><li><?= e($texto) ?></li><?php endforeach; ?></ul><?php endif; endforeach; ?></details>
 <div class="d-flex gap-3 align-items-center flex-wrap mt-3"><?php $url = $v['url'] ?? ''; if (filter_var($url, FILTER_VALIDATE_URL) && in_array(parse_url($url, PHP_URL_SCHEME), ['http','https'], true)): ?><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer">Ver oferta</a><?php endif; ?>
 <?php if ($postulacion_id !== null): ?><a class="btn btn-outline-success btn-sm" href="/editar.php?id=<?= e($postulacion_id) ?>">Ver mi postulación</a><?php else: ?><a class="btn btn-primary btn-sm" href="/registrar.php?<?= e(http_build_query(['empresa'=>$v['company'] ?? '', 'puesto'=>$v['title'] ?? '', 'plataforma'=>$v['source'] ?? '', 'url_oferta'=>$url, 'desde_vacante'=>'1'])) ?>">Ya postulé</a><?php endif; ?>
-<?php if (!$cerrada): ?><form method="post"><input type="hidden" name="token" value="<?= e($_SESSION['token_vacantes']) ?>"><input type="hidden" name="id" value="<?= e($v['id'] ?? '') ?>"><button class="btn btn-outline-secondary btn-sm">Ya no está disponible</button></form><?php else: ?><span class="text-muted">Esta vacante ya no está disponible.</span><?php endif; ?></div></article>
+
+<?php if (!$cerrada): ?><form method="post"><input type="hidden" name="token" value="<?= e($_SESSION['token_vacantes']) ?>"><input type="hidden" name="accion" value="cerrar"><input type="hidden" name="id" value="<?= e($v['id'] ?? '') ?>"><button class="btn btn-outline-secondary btn-sm">Ya no está disponible</button></form><?php else: ?><span class="text-muted">Esta vacante ya no está disponible.</span><?php endif; ?></div></article>
 <?php endforeach; ?></div>
 <script>
 const texto = document.getElementById('buscar-vacante');

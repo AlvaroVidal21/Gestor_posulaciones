@@ -82,6 +82,7 @@ $hoy = date('Y-m-d');
 $ayer = date('Y-m-d', strtotime('-1 day'));
 $en3 = date('Y-m-d', strtotime('+3 days'));
 $en30 = date('Y-m-d', strtotime('+30 days'));
+$en60 = date('Y-m-d', strtotime('+60 days')); // Relativa: con una fecha fija la prueba caducaba.
 
 // ─── Aritmética de fechas ───────────────────────────────────────────────
 igual(0, dias_hasta_recordatorio($hoy, $hoy), 'hoy son 0 días');
@@ -108,14 +109,14 @@ $id = crear_recordatorio([
     'entidad'  => 'MININTER',
     'puesto'   => 'Operador (A) de Atención',
     'url'      => 'https://aplicaciones.mininter.gob.pe/sisconvir/inicio',
-    'fecha'    => '07/12/2026',
+    'fecha'    => date('d/m/Y', strtotime($en60)),
     'notas'    => 'Entrar temprano: abre y cierra el mismo día.',
 ], $pdo);
 
 cierto($id > 0, 'crear_recordatorio devuelve un id');
 $guardado = obtener_recordatorio_por_id($id, $pdo);
 igual('Postular a 095-OGRH-2026', $guardado['titulo'], 'el título se guardó');
-igual('2026-12-07', $guardado['fecha'], 'la fecha se guardó normalizada');
+igual($en60, $guardado['fecha'], 'la fecha se guardó normalizada');
 igual(0, (int) $guardado['hecho'], 'nace pendiente');
 igual(null, $guardado['postulacion_id'], 'sin vínculo nace en null');
 
@@ -129,8 +130,7 @@ $titulos = array_column($proximos, 'titulo');
 cierto(in_array('Vencido sin marcar', $titulos, true), 'el vencido aparece en próximos');
 cierto(in_array('Dentro de 3 días', $titulos, true), 'el de +3 días aparece en próximos');
 cierto(!in_array('Lejano', $titulos, true), 'el de +30 días no aparece en próximos');
-// El de 07/12/2026 queda fuera: hoy es 2026-11-27 y el horizonte son 7 días.
-cierto(!in_array('Postular a 095-OGRH-2026', $titulos, true), 'el de 07/12 todavía está fuera del horizonte de 7 días');
+cierto(!in_array('Postular a 095-OGRH-2026', $titulos, true), 'el de +60 días está fuera del horizonte');
 igual(2, contar_recordatorios_atencion($pdo), 'la cuenta de atención son el vencido y el de +3 días');
 
 // ─── Marcar cumplido lo saca del aviso ──────────────────────────────────
@@ -156,6 +156,23 @@ igual(1, count(recordatorios_para_toma($pdo)), 'sin el vencido queda sólo el de
 
 marcar_recordatorio($idHoy, true, $pdo);
 igual(0, count(recordatorios_para_toma($pdo)), 'marcar el de hoy apaga la toma');
+
+// ─── Cancelar: deja de avisar sin contar como cumplido (DEC-036) ────────
+$idCancelar = crear_recordatorio(['titulo' => 'Para cancelar', 'fecha' => $ayer], $pdo);
+lanza_excepcion(fn() => cancelar_recordatorio($idCancelar, 'otro', $pdo), 'motivo fuera de catálogo se rechaza');
+igual(1, count(recordatorios_para_toma($pdo)), 'un motivo inválido no cierra nada');
+cancelar_recordatorio($idCancelar, 'plazo_vencido', $pdo);
+$cancelado = obtener_recordatorio_por_id($idCancelar, $pdo);
+igual('cancelado', estado_recordatorio($cancelado, $hoy), 'cancelado no es hecho ni vencido');
+igual('Cancelado', texto_dias_recordatorio($cancelado, $hoy), 'el texto dice Cancelado');
+igual(0, count(recordatorios_para_toma($pdo)), 'cancelar apaga la toma');
+cierto(!in_array($idCancelar, array_map('intval', array_column(obtener_recordatorios(false, $pdo), 'id')), true), 'cancelado sale de los pendientes');
+lanza_excepcion(fn() => cancelar_recordatorio($idCancelar, 'no_sigo', $pdo), 'cancelar dos veces falla');
+lanza_excepcion(fn() => cancelar_recordatorio(999999, 'no_sigo', $pdo), 'cancelar un id inexistente falla');
+marcar_recordatorio($idCancelar, false, $pdo);
+igual('vencido', estado_recordatorio(obtener_recordatorio_por_id($idCancelar, $pdo), $hoy), 'reabrir borra el motivo y vuelve a avisar');
+cancelar_recordatorio($idCancelar, 'no_sigo', $pdo);
+lanza_error_bd(fn() => $pdo->exec("UPDATE recordatorios SET motivo_cancelacion = 'otro' WHERE id = {$idCancelar}"), 'la base rechaza otros motivos');
 
 // ─── Actualizar ─────────────────────────────────────────────────────────
 actualizar_recordatorio($id, ['titulo' => 'Postular a 107-OGRH-2026', 'fecha' => '2026-12-14'], $pdo);

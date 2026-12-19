@@ -327,6 +327,12 @@ igual(1, $resumen['proximas_30'], 'sólo la abierta que vence en 30 días o meno
 // ─── Etiquetas para la vista ────────────────────────────────────────────
 igual('Certificación', etiqueta_categoria_accion('certificacion'), 'la categoría tiene etiqueta legible');
 igual('Sector público', etiqueta_frente_accion('sector_publico'), 'el frente tiene etiqueta legible');
+igual('privado', sector_accion('banca_finanzas'), 'banca y finanzas se clasifica como privado');
+igual('publico', sector_accion('sector_publico'), 'sector público se clasifica como público');
+igual('transversal', sector_accion('transversal'), 'transversal se clasifica como transversal');
+igual('Privado', etiqueta_sector_accion('privado'), 'etiqueta de sector privado');
+igual('Público', etiqueta_sector_accion('publico'), 'etiqueta de sector público');
+igual('Transversal', etiqueta_sector_accion('transversal'), 'etiqueta de sector transversal');
 igual('En curso', etiqueta_estado_accion('en_curso'), 'el estado tiene etiqueta legible');
 cierto(accion_esta_vencida(['estado' => 'pendiente', 'fecha_objetivo' => $hoy], date('Y-m-d', strtotime('+1 day'))), 'una fecha objetivo pasada y abierta está vencida');
 cierto(!accion_esta_vencida(['estado' => 'hecha', 'fecha_objetivo' => $hoy], date('Y-m-d', strtotime('+1 day'))), 'una acción hecha no se marca vencida');

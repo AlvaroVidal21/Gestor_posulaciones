@@ -17,6 +17,8 @@
  *   "Vencido" en postulaciones (DEC-003). Estados: hecho, vencido, hoy,
  *   proximo (dentro del horizonte) y pendiente.
  * - `hecho` es manual: sólo el usuario marca el recordatorio como cumplido.
+ * - Cancelar también es manual y lo cierra sin darlo por cumplido (DEC-036):
+ *   `hecho` = 1 (cerrado, deja de avisar) y `motivo_cancelacion` dice por qué.
  * - La relación con una postulación es opcional y no la renombra: si se borra
  *   la postulación, el recordatorio queda sin vínculo (ON DELETE SET NULL).
  *
@@ -28,6 +30,12 @@ require_once __DIR__ . '/config.php';
 
 /** Días hacia adelante que el dashboard considera "próximo". */
 const RECORDATORIO_HORIZONTE_DIAS = 7;
+
+/** Motivos para cancelar un recordatorio sin cumplirlo, con su texto visible. */
+const RECORDATORIO_MOTIVOS_CANCELACION = [
+    'no_sigo'       => 'Ya no sigo con esto',
+    'plazo_vencido' => 'Se me venció el plazo',
+];
 
 /**
  * Devuelve la conexión indicada o la de la aplicación.
@@ -83,11 +91,11 @@ function dias_hasta_recordatorio(string $fecha, ?string $hoy = null): int {
 }
 
 /**
- * Estado calculado de un recordatorio: hecho, vencido, hoy, proximo o pendiente.
+ * Estado calculado de un recordatorio: cancelado, hecho, vencido, hoy, proximo o pendiente.
  */
 function estado_recordatorio(array $recordatorio, ?string $hoy = null): string {
     if ((int) ($recordatorio['hecho'] ?? 0) === 1) {
-        return 'hecho';
+        return empty($recordatorio['motivo_cancelacion']) ? 'hecho' : 'cancelado';
     }
     $dias = dias_hasta_recordatorio($recordatorio['fecha'], $hoy);
     if ($dias < 0) {
@@ -107,7 +115,7 @@ function estado_recordatorio(array $recordatorio, ?string $hoy = null): string {
  */
 function texto_dias_recordatorio(array $recordatorio, ?string $hoy = null): string {
     if ((int) ($recordatorio['hecho'] ?? 0) === 1) {
-        return 'Cumplido';
+        return empty($recordatorio['motivo_cancelacion']) ? 'Cumplido' : 'Cancelado';
     }
     $dias = dias_hasta_recordatorio($recordatorio['fecha'], $hoy);
     if ($dias === 0) {
@@ -136,7 +144,7 @@ function sufijo_hora_recordatorio(array $recordatorio): string {
  */
 function clase_badge_recordatorio(array $recordatorio, ?string $hoy = null): string {
     return match (estado_recordatorio($recordatorio, $hoy)) {
-        'hecho'     => 'text-bg-secondary',
+        'hecho', 'cancelado' => 'text-bg-secondary',
         'vencido'   => 'text-bg-danger',
         'hoy'       => 'text-bg-warning',
         'proximo'   => 'text-bg-info',
@@ -298,6 +306,7 @@ function actualizar_recordatorio(int $id, array $datos, ?PDO $pdo = null): void 
 
 /**
  * Marca el recordatorio como cumplido (true) o lo vuelve a dejar pendiente (false).
+ * En ambos casos borra el motivo si antes se había cancelado.
  *
  * @throws InvalidArgumentException si el id no existe.
  */
@@ -306,8 +315,27 @@ function marcar_recordatorio(int $id, bool $hecho = true, ?PDO $pdo = null): voi
     if (obtener_recordatorio_por_id($id, $pdo) === null) {
         throw new InvalidArgumentException('El recordatorio indicado no existe.');
     }
-    $stmt = $pdo->prepare('UPDATE recordatorios SET hecho = :hecho WHERE id = :id');
+    $stmt = $pdo->prepare('UPDATE recordatorios SET hecho = :hecho, motivo_cancelacion = NULL WHERE id = :id');
     $stmt->execute([':hecho' => $hecho ? 1 : 0, ':id' => $id]);
+}
+
+/**
+ * Cancela un recordatorio: deja de avisar, pero no cuenta como cumplido.
+ * No toca la postulación vinculada.
+ *
+ * @throws InvalidArgumentException si el id no existe, ya está cerrado o el motivo no es válido.
+ */
+function cancelar_recordatorio(int $id, string $motivo, ?PDO $pdo = null): void {
+    if (!isset(RECORDATORIO_MOTIVOS_CANCELACION[$motivo])) {
+        throw new InvalidArgumentException('Indica por qué cancelas el recordatorio.');
+    }
+    $stmt = conexion_recordatorio($pdo)->prepare('
+        UPDATE recordatorios SET hecho = 1, motivo_cancelacion = :motivo WHERE id = :id AND hecho = 0
+    ');
+    $stmt->execute([':motivo' => $motivo, ':id' => $id]);
+    if ($stmt->rowCount() === 0) {
+        throw new InvalidArgumentException('El recordatorio no existe o ya está cerrado.');
+    }
 }
 
 /**

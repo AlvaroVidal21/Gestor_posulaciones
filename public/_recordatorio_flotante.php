@@ -7,11 +7,11 @@
  * - Burbuja fija abajo a la derecha mientras haya algo pendiente dentro del
  *   horizonte. Es una atajo a la página de recordatorios.
  * - Toma de pantalla completa cuando la fecha llegó (hoy o vencida): no deja
- *   seguir usando el gestor hasta marcar el recordatorio como cumplido.
+ *   seguir usando el gestor hasta marcar el recordatorio como cumplido o cancelarlo (DEC-036).
  *
  * "Lo hago más tarde" sólo oculta la toma en la página actual (sessionStorage),
  * no marca nada: al navegar a otra página vuelve a aparecer. El único camino
- * para que desaparezca de verdad es marcar el recordatorio.
+ * para que desaparezca de verdad es cerrar el recordatorio.
  */
 
 require_once __DIR__ . '/../app/recordatorio.php';
@@ -57,8 +57,16 @@ $volver = '/' . basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
                         <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
                         <input type="hidden" name="volver" value="<?= htmlspecialchars($volver) ?>">
                         <button type="submit" class="btn btn-lg btn-app-primary">
-                            Ya postulé, marcarlo cumplido
+                            Ya lo hice
                         </button>
+                    </form>
+                    <form method="POST" action="/recordatorios.php" class="toma-pantalla__cancelar">
+                        <input type="hidden" name="accion" value="cancelar">
+                        <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+                        <input type="hidden" name="volver" value="<?= htmlspecialchars($volver) ?>">
+                        <?php foreach (RECORDATORIO_MOTIVOS_CANCELACION as $motivo => $texto_motivo): ?>
+                            <button type="submit" class="btn btn-app-ghost" name="motivo" value="<?= $motivo ?>"><?= htmlspecialchars($texto_motivo) ?></button>
+                        <?php endforeach; ?>
                     </form>
                 </div>
             <?php endforeach; ?>
@@ -75,16 +83,18 @@ $volver = '/' . basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
     <script>
         // Sólo para esta página: no marca nada, y al navegar vuelve a aparecer.
         (function () {
+            // Todos los ids: si aparece un recordatorio nuevo, la toma vuelve.
+            var ids = '<?= implode(',', array_map('intval', array_column($toma, 'id'))) ?>';
             var clave = 'toma-recordatorio-diferida';
             var toma = document.getElementById('tomaRecordatorio');
             if (!toma) { return; }
-            if (sessionStorage.getItem(clave) === '<?= (int) ($toma[0]['id'] ?? 0) ?>') {
+            if (sessionStorage.getItem(clave) === ids) {
                 toma.classList.add('toma-pantalla--oculta');
             }
             var boton = document.getElementById('diferirToma');
             if (boton) {
                 boton.addEventListener('click', function () {
-                    sessionStorage.setItem(clave, '<?= (int) ($toma[0]['id'] ?? 0) ?>');
+                    sessionStorage.setItem(clave, ids);
                     toma.classList.add('toma-pantalla--oculta');
                 });
             }

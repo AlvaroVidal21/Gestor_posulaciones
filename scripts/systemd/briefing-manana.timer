@@ -1,0 +1,18 @@
+# scripts/systemd/briefing-manana.timer
+# Dispara el brief de la mañana todos los días a las 08:00 de America/Lima
+# (T5 de odd/tasks/brief-diario.md; S3).
+#
+# `Persistent=true` recupera la corrida perdida: si el equipo estuvo apagado a
+# las 08:00, systemd ejecuta el brief en el siguiente arranque en vez de
+# saltearlo.
+
+[Unit]
+Description=Gestor de Postulaciones — dispara el brief de la mañana (08:00 America/Lima)
+
+[Timer]
+Unit=briefing-manana.service
+OnCalendar=*-*-* 08:00:00 America/Lima
+Persistent=true
+
+[Install]
+WantedBy=timers.target

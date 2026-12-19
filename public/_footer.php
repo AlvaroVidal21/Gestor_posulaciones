@@ -6,6 +6,7 @@
         </p>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/ventanas.js?v=<?= $asset_version ?>"></script>
     <script>
         // Botón de tema claro/oscuro (DEC-010). La preferencia se guarda en el
         // navegador; el modo inicial lo resuelve el script del <head>.

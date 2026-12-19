@@ -10,8 +10,10 @@
  * Sobre el estado "Vencido" (ver DEC-003 en docs/05_decisiones.md):
  * No se almacena en BD. Se calcula en cada consulta según la regla:
  *   - Si estado almacenado es "Rechazado" → se muestra "Rechazado"
- *   - Si estado almacenado es "Postulado" y pasaron >15 días desde
- *     fecha_ultima_actualizacion → se muestra "Vencido"
+ *   - Si estado almacenado es "Postulado" y pasaron >VENCIMIENTO_DIAS días desde
+ *     que se postuló o desde el último movimiento → se muestra "Vencido"
+ *   - Con una negociación en curso el plazo es VENCIMIENTO_NEGOCIACION_DIAS (DEC-037)
+ *   - Editar no reinicia el plazo (DEC-041)
  *   - En cualquier otro caso → se muestra "Postulado"
  *
  * Sobre las fechas (ver DEC-005 en docs/05_decisiones.md):
@@ -21,6 +23,7 @@
  */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/seguimiento.php';
 
 /**
  * Obtiene todas las postulaciones con su estado real calculado.
@@ -32,7 +35,10 @@ function obtener_todas(): array {
     $stmt = $pdo->query('SELECT * FROM postulaciones ORDER BY fecha_ultima_actualizacion DESC');
     $postulaciones = $stmt->fetchAll();
 
+    $movimientos = movimientos_por_postulacion();
+
     foreach ($postulaciones as &$p) {
+        $p += $movimientos[(int) $p['id']] ?? [];
         $p['estado_real'] = calcular_estado($p);
     }
     unset($p);
@@ -53,6 +59,7 @@ function obtener_por_id(int $id): ?array {
     $postulacion = $stmt->fetch();
 
     if ($postulacion) {
+        $postulacion += movimientos_por_postulacion()[$id] ?? [];
         $postulacion['estado_real'] = calcular_estado($postulacion);
     }
 
@@ -60,16 +67,28 @@ function obtener_por_id(int $id): ?array {
 }
 
 /**
+ * Días sin movimiento tras los cuales una postulación "Postulado" pasa a
+ * "Vencido". Cambió de 15 a 12 el 2026-12-10 por decisión del usuario
+ * (DEC-024): la regla es "más de 12 días" (13 días o más).
+ */
+const VENCIMIENTO_DIAS = 12;
+
+/** Plazo cuando hay una negociación en curso: "más de 7 días" (DEC-037). */
+const VENCIMIENTO_NEGOCIACION_DIAS = 7;
+
+/**
  * Calcula el estado real de una postulación aplicando la regla de vencimiento.
  *
  * Regla de negocio (docs/02_reglas_negocio.md):
- * - Si han pasado más de 15 días desde fecha_ultima_actualizacion
- *   y el estado almacenado es "Postulado", el estado real es "Vencido".
+ * - Si el estado almacenado es "Postulado" y pasaron más de VENCIMIENTO_DIAS días
+ *   desde que se postuló o desde el último movimiento registrado, lo más
+ *   reciente, el estado real es "Vencido".
+ * - Con una conversación en curso el plazo baja a VENCIMIENTO_NEGOCIACION_DIAS.
+ * - Editar la postulación no reinicia el plazo (DEC-041); un movimiento sí.
  * - Si el estado almacenado es "Rechazado", se respeta.
- * - Si se actualiza una postulación vencida, vuelve a "Postulado"
- *   (esto se maneja en el formulario de edición, Fase 5).
  *
- * @param array $postulacion Fila de la BD (debe tener 'estado' y 'fecha_ultima_actualizacion')
+ * @param array $postulacion Fila de la BD con 'estado' y 'fecha_postulacion', más lo
+ *                           que agrega movimientos_por_postulacion()
  * @return string Estado real: "Postulado", "Vencido" o "Rechazado"
  */
 function calcular_estado(array $postulacion): string {
@@ -78,20 +97,79 @@ function calcular_estado(array $postulacion): string {
     }
 
     if ($postulacion['estado'] === 'Postulado') {
-        $fecha_actualizacion = parsear_fecha_hora((string) ($postulacion['fecha_ultima_actualizacion'] ?? ''));
-
         // Sin fecha legible no se puede afirmar que venció: se deja como activa.
-        if ($fecha_actualizacion !== null) {
-            $hoy = new DateTime();
-            $diferencia = $fecha_actualizacion->diff($hoy)->days;
-
-            if ($diferencia > 15) {
-                return 'Vencido';
-            }
+        $vence = fecha_vencimiento($postulacion);
+        if ($vence !== null && $vence <= new DateTime()) {
+            return 'Vencido';
         }
     }
 
     return 'Postulado';
+}
+
+/**
+ * Momento en que una postulación pasa a "Vencido" si nada ocurre antes.
+ *
+ * "Más de N días" significa N + 1 días completos desde la última fecha que
+ * cuenta (ver calcular_estado()).
+ *
+ * @param array $postulacion Con 'fecha_postulacion' y, si hay movimientos,
+ *                           'movimiento_fecha' y 'en_negociacion'
+ * @return DateTime|null null si no hay ninguna fecha legible
+ */
+function fecha_vencimiento(array $postulacion): ?DateTime {
+    $fechas = array_filter([
+        parsear_fecha_hora((string) ($postulacion['fecha_postulacion'] ?? '')),
+        parsear_fecha_hora((string) ($postulacion['movimiento_fecha'] ?? '')),
+    ]);
+    $desde = $fechas === [] ? null : max($fechas);
+    $plazo = empty($postulacion['en_negociacion']) ? VENCIMIENTO_DIAS : VENCIMIENTO_NEGOCIACION_DIAS;
+
+    return $desde === null ? null : (clone $desde)->modify('+' . ($plazo + 1) . ' days');
+}
+
+/** Cuándo vence, en días de calendario: «vence mañana», «vence en 4 días». */
+function texto_vence(DateTime $vence): string {
+    $dias = (int) (new DateTimeImmutable('today'))->diff((clone $vence)->setTime(0, 0))->days;
+    return match ($dias) {
+        0 => 'vence hoy',
+        1 => 'vence mañana',
+        default => 'vence en ' . $dias . ' días',
+    };
+}
+
+/** Indica si vence hoy o mañana. */
+function por_vencer(DateTime $vence): bool {
+    return $vence < new DateTime('today +2 days');
+}
+
+/**
+ * Indica si una negociación se quedó sin movimiento más allá de su plazo.
+ *
+ * Con postulación manda el estado de esa postulación; un contacto entrante sin
+ * postulación se mide con la misma regla desde su último movimiento.
+ *
+ * @param array $negociacion Elemento de obtener_negociaciones()
+ * @param array $estados     Mapa id de postulación => estado_real
+ */
+function negociacion_vencida(array $negociacion, array $estados): bool {
+    if ($negociacion['postulacion_id'] !== null) {
+        return ($estados[$negociacion['postulacion_id']] ?? '') === 'Vencido';
+    }
+
+    return calcular_estado(contacto_como_postulacion($negociacion)) === 'Vencido';
+}
+
+/**
+ * Un contacto entrante sin postulación, con los campos que usa la regla de
+ * vencimiento: todo cuenta desde su último movimiento.
+ */
+function contacto_como_postulacion(array $negociacion): array {
+    return [
+        'estado' => 'Postulado',
+        'movimiento_fecha' => (string) $negociacion['ultimo']['fecha'],
+        'en_negociacion' => negociacion_en_curso($negociacion['entradas']),
+    ];
 }
 
 /**
@@ -181,9 +259,8 @@ function obtener_metricas(): array {
         }
         $por_plataforma[$plataforma]++;
 
-        // Las prioritarias se cuentan aparte porque la prioridad es
-        // independiente del estado (DEC-007).
-        if (($p['prioridad'] ?? 'Normal') === 'Alta') {
+        // Solo las prioritarias activas: una vencida ya no pide acción (DEC-037).
+        if ($p['estado_real'] === 'Postulado' && in_array(($p['prioridad'] ?? 'Normal'), ['Ideal', 'Alta'], true)) {
             $prioritarias++;
         }
     }
@@ -270,10 +347,16 @@ function buscar_postulaciones(array $criterios = []): array {
         });
     }
 
-    // Filtrar por prioridad (coincidencia exacta, DEC-007)
+    // Filtrar por prioridad (coincidencia exacta, DEC-007). "Prioritarias" es
+    // un filtro de vista que agrupa Ideal + Alta; no es un valor almacenable.
     if (!empty($criterios['prioridad'])) {
         $postulaciones = array_filter($postulaciones, function ($p) use ($criterios) {
-            return ($p['prioridad'] ?? 'Normal') === $criterios['prioridad'];
+            $prioridad = $p['prioridad'] ?? 'Normal';
+            if ($criterios['prioridad'] === 'Prioritarias') {
+                return in_array($prioridad, ['Ideal', 'Alta'], true);
+            }
+
+            return $prioridad === $criterios['prioridad'];
         });
     }
 
@@ -301,9 +384,7 @@ function buscar_postulaciones(array $criterios = []): array {
  * Actualiza los datos de una postulación existente.
  *
  * Regla 6 (docs/02_reglas_negocio.md):
- * Si la postulación estaba "Vencido" y se actualiza con estado "Postulado",
- * vuelve a estado activo porque se reinicia el contador de 15 días
- * al modificar fecha_ultima_actualizacion.
+ * Editar no reactiva una postulación vencida; registrar un movimiento sí (DEC-041).
  *
  * @param int   $id    ID de la postulación
  * @param array $datos Arreglo con campos a actualizar
@@ -473,12 +554,12 @@ function badge_empresa_html(string $empresa): string {
  * Prioridades válidas, en el orden en que se muestran en los formularios.
  *
  * Es una lista fija y no una tabla aparte porque el usuario no crea
- * prioridades nuevas: solo elige entre tres niveles (DEC-007).
+ * prioridades nuevas: solo elige entre cuatro niveles (DEC-007).
  *
  * @return array Lista de prioridades válidas
  */
 function obtener_prioridades(): array {
-    return ['Alta', 'Media', 'Normal'];
+    return ['Ideal', 'Alta', 'Media', 'Normal'];
 }
 
 /**
@@ -511,7 +592,8 @@ function prioridad_badge_html(string $prioridad): string {
         return '';
     }
 
-    $simbolo = $prioridad === 'Alta' ? '★' : '·';
+    $simbolos = ['Ideal' => '✦', 'Alta' => '★', 'Media' => '·'];
+    $simbolo = $simbolos[$prioridad] ?? '·';
 
     return '<span class="prioridad-badge prioridad-badge--' . strtolower($prioridad) . '"'
         . ' title="Prioridad ' . htmlspecialchars($prioridad) . '">'
@@ -656,7 +738,7 @@ function valor_para_input_fecha_hora(string $fecha): string {
  * Criterio (de mayor a menor peso):
  * 1. Primero las abiertas; al final las cerradas (negociación cerrada o rechazadas),
  *    porque ya no requieren acción.
- * 2. Dentro de cada grupo, prioridad manual: Alta, Media, Normal (DEC-007).
+ * 2. Dentro de cada grupo, prioridad manual: Ideal, Alta, Media, Normal (DEC-007).
  * 3. Después, las que tienen movimiento real en la conversación: en negociación,
  *    entrevista, respondió, sin respuesta, sin historial.
  * 4. Por último, la actualización más reciente primero.
@@ -669,7 +751,7 @@ function valor_para_input_fecha_hora(string $fecha): string {
  * @return array Lista ordenada
  */
 function ordenar_por_importancia(array $postulaciones, array $situaciones = []): array {
-    $peso_prioridad = ['Alta' => 0, 'Media' => 1, 'Normal' => 2];
+    $peso_prioridad = ['Ideal' => 0, 'Alta' => 1, 'Media' => 2, 'Normal' => 3];
     $peso_situacion = [
         'en_negociacion' => 0,
         'entrevista' => 1,
@@ -693,8 +775,8 @@ function ordenar_por_importancia(array $postulaciones, array $situaciones = []):
         }
 
         // 2. Prioridad manual.
-        $prioridad_a = $peso_prioridad[$a['prioridad'] ?? 'Normal'] ?? 2;
-        $prioridad_b = $peso_prioridad[$b['prioridad'] ?? 'Normal'] ?? 2;
+        $prioridad_a = $peso_prioridad[$a['prioridad'] ?? 'Normal'] ?? 3;
+        $prioridad_b = $peso_prioridad[$b['prioridad'] ?? 'Normal'] ?? 3;
 
         if ($prioridad_a !== $prioridad_b) {
             return $prioridad_a <=> $prioridad_b;

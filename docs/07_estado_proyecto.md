@@ -255,7 +255,7 @@ jerarquía visual (`e95bfc8`), vencimiento unificado a 15 días (`3b2635c`),
 prioridad manual (`c265507`) y negociaciones con buscador de vacantes
 (`11e9b33`).
 
-**Commits del 2026-12-19:** todo lo que solo estaba en el árbol de trabajo quedó en la rama
+**Commits del 2026-12-19:** todo lo que solo estaba en el árbol de trabajo quedó en `master`, desde la rama
 `feature/interfaz-y-seguimiento`. Leer `git status` y `git log` para el estado real. El repositorio de GitHub es
 **público**: antes de un commit, revisar que no entren datos personales ni de terceros. `job-search/correos/`,
 `job-search/archivo/` y el anexo operativo están ignorados por eso.

@@ -68,3 +68,14 @@ job-search/.mail.env
 # Reportes generados desde jobs.json (se regeneran; no versionar)
 job-search/resultados_*.xlsx
 job-search/__pycache__/
+
+# Credenciales de portales (privado, local). Nunca se versiona.
+job-search/credenciales*.md
+
+# Preferencias personales de escritura de la libreta
+database/mi_voz.txt
+
+# Correos enviados, estrategia antigua y contactos de terceros (datos personales)
+job-search/correos/
+job-search/archivo/
+job-search/anexo-operativo-practicas-2027.xlsx

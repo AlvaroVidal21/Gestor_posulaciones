@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,11 @@ REQUIRED_FIELDS = ("id", "title", "company", "url", "source", "status")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SECTORS = ("privado", "publico", "todos")
 PUBLIC_WEIGHT_KEY = "public_sector_priority_weights"
+RUTAS_META = ("fraude_entry", "riesgo_mis", "escalon2")
+RUTAS_FUERA = ("excluida", "ti_practicas")
+ZONA = re.compile(r"\b(remot[oa]|lurigancho|chosica|chaclacayo|huayc[aá]n|ate|santa anita)\b", re.I)
+OTRA_ZONA = re.compile(r"san juan de lurigancho", re.I)
+LUGAR_GENERICO = re.compile(r"\b([aá]rea metropolitana de|lima metropolitana|lima|per[uú]|unknown)\b|\(.*?\)|[\s,.;/-]", re.I)
 
 
 def read_json(path: Path) -> Any:
@@ -95,6 +101,48 @@ def score_priority(scores: dict[str, Any], weights: dict[str, float]) -> tuple[i
         return None, True
     value = sum(score * weight for score, weight in parts) / total_weight
     return int(value + 0.5), incomplete
+
+
+def en_zona(job: dict[str, Any]) -> bool | None:
+    """Indica si un puesto privado queda en la zona del usuario o es remoto.
+
+    Devuelve None si la ficha no precisa el distrito. En el sector público la
+    distancia no cuenta (strategy.md).
+    """
+    if job.get("employer_sector") == "public":
+        return True
+    lugar = OTRA_ZONA.sub("SJL", str(job.get("location") or ""))
+    if ZONA.search(lugar) or re.match(r"\s*(100\s*%\s*)?remot", str(job.get("modality") or ""), re.I):
+        return True
+    return None if not LUGAR_GENERICO.sub("", lugar) else False
+
+
+def fuera_de_meta(job: dict[str, Any]) -> bool:
+    """Vacantes que no se muestran: excluidas, TI o entrada lejos de la zona."""
+    ruta = job.get("ruta")
+    return ruta in RUTAS_FUERA or (ruta == "escalon2" and en_zona(job) is False)
+
+
+def prioridad_meta(
+    job: dict[str, Any], weights: dict[str, float], config: dict[str, Any]
+) -> tuple[int | None, bool]:
+    """Prioridad ponderada más el ajuste por cercanía a la meta (DEC-039)."""
+    prioridad, incompleta = score_priority(job.get("scores") or {}, weights)
+    if prioridad is None:
+        return None, incompleta
+    prioridad += config.get("meta_adjustments", {}).get(job.get("ruta"), 0)
+    if en_zona(job) is False:
+        prioridad -= config.get("out_of_zone_penalty", 0)
+    return max(0, min(100, prioridad)), incompleta
+
+
+def por_comprobar(job: dict[str, Any], config: dict[str, Any], hoy: date | None = None) -> bool:
+    """Indica si la ficha lleva demasiados días sin abrirse."""
+    try:
+        comprobada = date.fromisoformat(str(job.get("checked_on") or "")[:10])
+    except ValueError:
+        return True
+    return ((hoy or date.today()) - comprobada).days > config.get("stale_after_days", 14)
 
 
 def is_golden(job: dict[str, Any], scores: dict[str, Any], config: dict[str, Any]) -> bool:
@@ -194,7 +242,7 @@ def rank_jobs(
     weights = pesos_del_sector(config, sector)
     rows: list[dict[str, Any]] = []
     for job in jobs:
-        if job.get("status") == "closed":
+        if job.get("status") == "closed" or fuera_de_meta(job):
             continue
         employer_sector = job.get("employer_sector")
         if sector == "privado" and employer_sector != "private":
@@ -202,7 +250,7 @@ def rank_jobs(
         if sector == "publico" and employer_sector != "public":
             continue
         scores = job.get("scores", {})
-        priority, incomplete = score_priority(scores, weights)
+        priority, incomplete = prioridad_meta(job, weights, config)
         provisional = (
             incomplete
             or job.get("score_confidence") == "provisional"
@@ -214,6 +262,10 @@ def rank_jobs(
             "company": job["company"],
             "url": job["url"],
             "status": job["status"],
+            "ruta": job.get("ruta"),
+            "in_zone": en_zona(job),
+            "checked_on": job.get("checked_on"),
+            "needs_recheck": por_comprobar(job, config),
             "scores": scores,
             "priority": priority,
             "provisional": provisional,
@@ -232,6 +284,8 @@ def rank_jobs(
         "b": lambda row: row["scores"].get("b") if row["scores"].get("b") is not None else -1,
     }
     rows.sort(key=keys[order], reverse=True)
+    if order == "priority":
+        rows.sort(key=lambda row: (row["mandatory_gap"] is True, row["needs_recheck"]))
     limit = config.get("result_limit", 10)
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
         raise ValueError("result_limit must be a positive integer")

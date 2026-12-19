@@ -1,8 +1,7 @@
 # Flujo de postulaciones al sector público
 
-Este flujo **no** reemplaza la búsqueda privada: se activa solo cuando el usuario pide
-explícitamente el sector público. `config.json` mantiene
-`public_sector_search_by_default: false`. Si el pedido es ambiguo, se pregunta.
+Este flujo acompaña a la búsqueda privada: desde el 2026-12-19 (DEC-039) la búsqueda general
+incluye el sector público, en todo el Perú y sin tope de sueldo (ver `strategy.md`).
 
 Un anuncio publicado en un portal del Estado puede tener un empleador privado: el portal no
 convierte al empleador en entidad pública. Clasificar por empleador y vínculo, no por portal.
@@ -13,7 +12,7 @@ convierte al empleador en entidad pública. Clasificar por empleador y vínculo,
   "ministerio", "municipalidad", "universidad nacional", "nombramiento" o equivalentes.
 - También cuando pide seguir una convocatoria concreta ya iniciada.
 
-No se usa por defecto ni "por si acaso". El ordenamiento privado sigue siendo el normal.
+El ordenamiento de `rank_jobs.py` sin indicadores sigue mostrando solo el sector privado.
 
 ## Portales de partida
 
@@ -26,6 +25,7 @@ tabla es un punto de partida, no una promesa de disponibilidad.
 | SERVIR | https://www.servir.gob.pe/ | Autoridad del servicio civil; enlaces a convocatorias vigentes y normas del régimen. | Publica el marco normativo, no siempre las vacantes de cada entidad. |
 | Empleos Perú / MTPE | https://www.empleosperu.gob.pe/ | Vacantes publicadas por el MTPE, incluidas entidades públicas. | Mezcla empleadores privados y públicos: clasificar cada anuncio. |
 | Portal de la entidad | La del ministerio, municipalidad, universidad, hospital o programa | Bases, anexos, resultados y comunicados propios del proceso. | Es la fuente que manda si difiere del agregador. |
+| UIF-Perú (adscrita a la SBS) | Sin web propia: vive bajo `sbs.gob.pe`, detrás de Imperva | Donde el PLAFT es el trabajo completo, no una función lateral. | No tiene canal de convocatorias propio: buscar por SBS y por Talento Perú. |
 
 Regímenes que aparecen en las bases y cambian lo que se exige: D. Leg. 1057 (CAS),
 D. Leg. 276 (carrera administrativa), D. Leg. 728 (régimen privado del Estado) y

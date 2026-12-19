@@ -1,0 +1,201 @@
+cliente_id,segmento,region,fecha_alta
+C001,masivo,Lima,2019-06-05
+C002,masivo,Cusco,2019-11-30
+C003,masivo,Arequipa,2025-02-24
+C004,masivo,Lima,2025-05-31
+C005,masivo,Lima,2019-09-28
+C006,masivo,Lima,2024-11-10
+C007,preferente,Lima,2021-06-03
+C008,preferente,Arequipa,2020-03-27
+C009,masivo,Piura,2021-05-30
+C010,microempresa,Piura,2022-04-17
+C011,masivo,Lima,2023-03-30
+C012,masivo,Arequipa,2022-10-09
+C013,preferente,Lima,2024-09-14
+C014,masivo,La Libertad,2020-05-24
+C015,masivo,La Libertad,2023-01-13
+C016,masivo,La Libertad,2019-08-26
+C017,preferente,La Libertad,2025-01-08
+C018,microempresa,Lima,2020-01-07
+C019,masivo,Lima,2023-02-01
+C020,preferente,Arequipa,2021-12-08
+C021,masivo,Lima,2025-07-29
+C022,masivo,Arequipa,2022-12-22
+C023,microempresa,Arequipa,2021-12-01
+C024,masivo,Piura,2023-06-25
+C025,microempresa,Cusco,2023-08-18
+C026,preferente,Lima,2024-03-17
+C027,masivo,Lima,2022-05-23
+C028,preferente,Lima,2020-10-24
+C029,masivo,Lima,2023-12-17
+C030,masivo,Arequipa,2022-05-28
+C031,microempresa,Lima,2023-03-20
+C032,masivo,Piura,2022-10-30
+C033,masivo,Lima,2025-01-31
+C034,masivo,Lima,2025-01-15
+C035,masivo,Lima,2021-10-08
+C036,masivo,Arequipa,2021-05-22
+C037,masivo,Piura,2021-03-27
+C038,microempresa,Lima,2022-09-19
+C039,masivo,Lima,2024-10-05
+C040,preferente,Lima,2025-01-02
+C041,masivo,Arequipa,2025-06-16
+C042,preferente,Lima,2025-07-13
+C043,preferente,Lima,2025-03-24
+C044,microempresa,La Libertad,2020-07-08
+C045,masivo,Cusco,2022-12-24
+C046,masivo,Piura,2019-09-28
+C047,masivo,Arequipa,2024-01-15
+C048,masivo,Cusco,2024-07-01
+C049,masivo,Piura,2025-06-19
+C050,masivo,Arequipa,2020-11-03
+C051,preferente,Lima,2020-02-28
+C052,masivo,Lima,2023-10-11
+C053,masivo,Lima,2019-03-05
+C054,masivo,Lima,2020-08-06
+C055,microempresa,Lima,2022-02-07
+C056,masivo,La Libertad,2022-11-22
+C057,masivo,Arequipa,2021-11-19
+C058,masivo,Lima,2023-07-31
+C059,masivo,Lima,2022-10-25
+C060,masivo,Lima,2019-07-19
+C061,masivo,Lima,2025-05-09
+C062,microempresa,Lima,2022-05-26
+C063,microempresa,La Libertad,2023-10-07
+C064,masivo,La Libertad,2022-02-07
+C065,masivo,Lima,2024-01-19
+C066,masivo,Lima,2021-06-25
+C067,microempresa,Piura,2019-09-15
+C068,microempresa,Lima,2020-05-25
+C069,masivo,Lima,2022-02-06
+C070,preferente,Arequipa,2019-09-26
+C071,preferente,La Libertad,2021-12-07
+C072,preferente,Lima,2021-10-28
+C073,masivo,Lima,2020-05-02
+C074,preferente,Lima,2022-11-18
+C075,microempresa,Piura,2019-02-10
+C076,preferente,Piura,2024-05-23
+C077,masivo,La Libertad,2021-11-20
+C078,masivo,Lima,2021-09-13
+C079,masivo,Arequipa,2020-12-24
+C080,masivo,Piura,2019-02-24
+C081,masivo,Cusco,2022-02-06
+C082,microempresa,Lima,2022-03-20
+C083,masivo,Lima,2019-03-24
+C084,masivo,Lima,2022-04-16
+C085,masivo,La Libertad,2020-06-11
+C086,preferente,Lima,2024-05-29
+C087,masivo,Lima,2024-04-28
+C088,masivo,Lima,2021-03-06
+C089,masivo,Lima,2024-08-06
+C090,masivo,Lima,2020-10-21
+C091,masivo,La Libertad,2023-04-21
+C092,microempresa,Lima,2023-06-04
+C093,masivo,Lima,2024-05-25
+C094,masivo,Piura,2025-08-18
+C095,masivo,Lima,2020-11-05
+C096,microempresa,Piura,2019-05-31
+C097,masivo,Arequipa,2024-10-14
+C098,masivo,Lima,2024-01-12
+C099,microempresa,La Libertad,2021-03-29
+C100,microempresa,Lima,2019-12-11
+C101,masivo,Piura,2022-05-20
+C102,microempresa,Arequipa,2022-02-04
+C103,microempresa,Lima,2021-07-30
+C104,masivo,La Libertad,2021-07-06
+C105,microempresa,Lima,2019-10-06
+C106,masivo,Lima,2024-07-22
+C107,masivo,Arequipa,2023-02-13
+C108,preferente,Lima,2025-05-20
+C109,masivo,Arequipa,2024-09-17
+C110,masivo,Lima,2021-06-29
+C111,masivo,Lima,2022-04-05
+C112,masivo,Lima,2019-01-23
+C113,masivo,Piura,2020-09-19
+C114,masivo,Cusco,2019-02-15
+C115,preferente,Lima,2022-12-14
+C116,masivo,Lima,2025-07-31
+C117,masivo,Lima,2023-05-25
+C118,preferente,Lima,2025-05-03
+C119,masivo,Piura,2020-08-13
+C120,masivo,Lima,2025-05-28
+C121,masivo,La Libertad,2025-03-26
+C122,masivo,Lima,2019-09-22
+C123,masivo,Lima,2024-02-01
+C124,masivo,Lima,2020-06-28
+C125,masivo,La Libertad,2019-09-14
+C126,masivo,Piura,2024-08-11
+C127,masivo,La Libertad,2024-01-07
+C128,microempresa,Arequipa,2024-07-27
+C129,masivo,Arequipa,2021-02-24
+C130,masivo,Piura,2023-05-12
+C131,masivo,La Libertad,2020-07-09
+C132,masivo,La Libertad,2022-01-08
+C133,microempresa,La Libertad,2019-01-14
+C134,masivo,Lima,2019-12-07
+C135,preferente,Cusco,2021-04-24
+C136,preferente,Piura,2024-05-16
+C137,masivo,Arequipa,2019-04-29
+C138,masivo,Lima,2025-08-17
+C139,preferente,La Libertad,2024-02-08
+C140,masivo,Lima,2021-12-31
+C141,masivo,Lima,2021-05-10
+C142,preferente,Lima,2024-09-01
+C143,masivo,Lima,2020-12-26
+C144,microempresa,Lima,2025-05-03
+C145,masivo,Arequipa,2020-12-10
+C146,microempresa,Lima,2021-10-31
+C147,microempresa,Lima,2019-12-23
+C148,masivo,Cusco,2025-02-24
+C149,preferente,Arequipa,2019-05-19
+C150,microempresa,Lima,2025-06-20
+C151,preferente,Lima,2022-08-15
+C152,masivo,Lima,2025-06-02
+C153,preferente,Cusco,2023-01-14
+C154,microempresa,Lima,2025-06-10
+C155,microempresa,Lima,2023-12-16
+C156,masivo,Arequipa,2020-03-11
+C157,masivo,Cusco,2024-01-21
+C158,masivo,Piura,2022-02-03
+C159,microempresa,Lima,2025-04-08
+C160,masivo,Lima,2024-09-18
+C161,microempresa,Piura,2021-01-06
+C162,masivo,Lima,2023-07-12
+C163,microempresa,Lima,2022-02-23
+C164,preferente,Lima,2021-04-16
+C165,preferente,Lima,2025-04-16
+C166,masivo,Piura,2023-09-04
+C167,microempresa,La Libertad,2019-05-31
+C168,preferente,Lima,2021-11-04
+C169,masivo,Lima,2023-10-12
+C170,microempresa,Lima,2020-04-21
+C171,masivo,Lima,2023-03-26
+C172,preferente,La Libertad,2025-07-25
+C173,masivo,Cusco,2020-03-29
+C174,masivo,Lima,2021-09-10
+C175,masivo,La Libertad,2022-10-31
+C176,microempresa,Piura,2020-12-05
+C177,preferente,Lima,2022-03-24
+C178,preferente,Lima,2025-02-01
+C179,masivo,Cusco,2025-08-21
+C180,masivo,Lima,2021-03-09
+C181,masivo,Lima,2023-10-29
+C182,masivo,Cusco,2021-04-26
+C183,masivo,Arequipa,2020-11-06
+C184,microempresa,Lima,2021-02-03
+C185,masivo,La Libertad,2024-08-31
+C186,masivo,La Libertad,2022-11-13
+C187,masivo,Piura,2025-04-29
+C188,masivo,Lima,2020-09-14
+C189,masivo,Lima,2023-06-03
+C190,microempresa,La Libertad,2020-07-25
+C191,preferente,Lima,2022-05-05
+C192,masivo,Piura,2023-01-16
+C193,preferente,Arequipa,2025-01-12
+C194,preferente,Lima,2024-01-27
+C195,preferente,Lima,2022-05-31
+C196,masivo,Lima,2019-05-17
+C197,preferente,Lima,2024-05-21
+C198,masivo,Piura,2022-07-31
+C199,masivo,Lima,2021-10-26
+C200,preferente,Arequipa,2020-03-25

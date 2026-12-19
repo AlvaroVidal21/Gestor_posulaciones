@@ -1,0 +1,4 @@
+producto_id,producto,tipo_credito
+P1,Tarjeta de credito,consumo
+P2,Prestamo personal,consumo
+P3,Credito microempresa,microempresa

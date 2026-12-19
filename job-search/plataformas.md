@@ -8,13 +8,12 @@ Estado verificado el 2026-11-26 con el navegador real del usuario (MCP `browse`,
 
 | Caso | Qué aplica |
 |---|---|
-| **Sector público** | **La cercanía no aplica.** Cualquier distrito de Lima Metropolitana es válido. El orden lo decide el campo de desarrollo, no la distancia. |
-| **Sector privado, puesto estratégico** (suma al perfil: negociación y cobranzas, datos y análisis, riesgo y fraude, políticas públicas) | Hasta **Cercado de Lima o alrededores**. Excluidos explícitamente: **San Juan de Lurigancho, Villa El Salvador y Callao**. |
-| **Sector privado, puesto no estratégico** | Solo el radio histórico: Lurigancho-Chosica, Chaclacayo, Ate, Santa Anita, o 100% remoto. |
+| **Sector público** | **La cercanía no aplica.** Cualquier lugar del Perú es válido, incluida provincia (2026-12-19: «para el sector público no hay topes, puedo ir donde sea carajo, hasta a provincia»). El orden lo decide el campo de desarrollo, no la distancia. |
+| **Sector privado** | Lurigancho-Chosica, Chaclacayo, Huaycán, Ate, máximo Santa Anita, o 100 % remoto (2026-12-19). Un puesto de fraude, riesgos o cumplimiento fuera de esa zona se guarda con advertencia y lo decide el usuario. |
 
 - **Sector salud: excluido.** No interesa MINSA, ESSALUD, hospitales, clínicas, redes de salud ni sanatorios, ni en público ni en privado.
 - **Rechaza tipos:** trabajo de campo, colocación de crédito en terreno, venta en calle, promotoría, comisión como ingreso principal.
-- **Rechaza horarios:** turnos que terminen después de las 19:00, nocturnos, rotativos con fines de semana.
+- **Horarios:** acepta turnos extendidos y rotativos (la regla de las 19:00 se retiró el 2026-12-14). Rechaza nocturnos fijos y fines de semana rotativos.
 
 ## Computrabajo (sesión activa)
 

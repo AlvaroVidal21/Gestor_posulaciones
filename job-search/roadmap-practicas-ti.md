@@ -1,48 +1,94 @@
-# Roadmap de prácticas preprofesionales en TI
+> **Estado (2026-12-14): parkeado.** TI/IA dejó de ser ruta profesional por
+> decisión del usuario: ahora busca entrar al mundo financiero desde abajo y
+> crecer hacia Fraude, Riesgos y Cumplimiento. Este roadmap sirve como
+> formación de bonus (SQL, Python, Power BI), no como plan de carrera.
 
-Libro de trabajo: `~/Escritorio/Roadmap_Practicas_TI_2027.xlsx` (9 hojas).
-Ventana: 27/11/2026 → 30/06/2027. Generador: `/tmp/generar_roadmap_practicas.py` (no versionado).
+# Roadmap de aprendizaje TI · era IA · 2026–2027
 
-## Decisiones que fijan el roadmap (2026-11-27)
+Libro de trabajo: `~/Escritorio/Roadmap_Aprendizaje_TI_IA_2027.xlsx` (11 hojas).
+Ventana: 30/11/2026 → 27/06/2027 · 30 semanas · 9 h semanales (270 h).
 
-- **Ciclo**: se postula también a avisos que piden «últimos ciclos» o egresado. Dicho por el usuario: «da igual, aunque diga últimos ciclos».
-- **Zona**: remoto e híbrido primero; presencial en Cercado, La Victoria, Miraflores y San Isidro aceptado si el puesto es de desarrollo. Dicho por el usuario: «prioriza remoto o híbrido en esas zonas».
-- **CV**: `AV-CV-R2.pdf` es el CV de prácticas y quedó como adjunto por defecto en Computrabajo (antes estaba `AV-CV-03.docx`) y en LinkedIn (antes `CV_Alvaro_Vidal_Brief.pdf`).
-- **Subvención**: no es criterio de decisión. Dicho por el usuario: «en prácticas me da igual el suel». El piso legal es S/ 1.230 (RMV desde 01/10/2026) y solo se usa como dato de contexto; el filtro real es horario, modalidad y stack.
+Generador: `/tmp/generar_roadmap_aprendizaje.py` (no versionado).
 
-## Mercado (noviembre 2026)
+## Qué reemplazó y por qué
 
-- Preprofesionales: hasta 30 h semanales o 6 h diarias; convenio de tres partes registrado en MTPE (Ley 28518 / 31396).
-- El Estado exige en muchas bases «VII ciclo en adelante» (OSITRAN, APCI, DEVIDA, INICTEL-UNI): es el filtro que más descarta hoy.
-- Programas masivos con ventana estacional: SUNAT (231 vacantes, inicio 4 de enero), Credicorp/BCP (7.º a 10.º ciclo), BCRP, SBS.
-- Canales: practicas.pe, chambearhoy.toca.pe, convocatoriasestado.pe, Talento Perú, Career Center IDAT.
-- Stack que piden los avisos reales: Python, SQL, Git, APIs REST, Node/NestJS, JS/TS, Power BI, Power Platform, nociones de IA.
+El libro anterior (`Roadmap_Practicas_TI_2027.xlsx`, 13 hojas) era **operativo**: mercado,
+canales, postulaciones enviadas, marco legal. Servía para ejecutar, pero no contenía una
+ruta de aprendizaje: sin temas por semana, sin ejercicios, sin criterio de corrección y sin
+nada real sobre IA. El usuario lo rechazó con estas palabras (2026-12-01): «revisalo, no me
+convence, elimina el que estaba y creas uno mejorado, necesito un roadmap de aprendizaje
+especialmente, bien detallado y en esta nueva era de la IA».
 
-## Dos récords distintos, no uno
+El archivo anterior **no se borró**: quedó archivado como
+`job-search/anexo-operativo-practicas-2027.xlsx` porque contiene investigación que no debe
+perderse (barrido de 48 avisos de LinkedIn, contactos, marco legal del trabajo remoto).
+Si se quiere eliminar de verdad, hay que decirlo explícitamente.
 
-- **IDAT** → el que sirve para toda práctica peruana con convenio de tres partes: acredita estudiante activo y ciclo, y el instituto firma el convenio. Se pide con constancia de matrícula y carta de presentación. **Prioridad alta.**
-- **UNMSM** → solo para formularios de empresas extranjeras con plantilla universitaria. El de Sezzle dice literalmente «unofficial university transcripts» y pide el GPA acumulado en escala 0-20, que es la escala peruana. IDAT no le sirve ahí porque no es universidad.
+## Estructura del libro nuevo
 
-## Pendientes que bloquean postulaciones
+| Hoja | Para qué |
+|---|---|
+| `00_Inicio` | Qué cambió, las cuatro reglas del juego y cómo se usa cada semana |
+| `01_Registro_Semanal` | **Núcleo.** 30 filas: tema, objetivo como capacidad, práctica, entregable, uso de IA y autochequeo |
+| `02_Modulos` | Los 10 módulos, con justificación de por qué están en ese orden |
+| `03_Proyectos` | 4 proyectos con criterio de aceptación verificable y error típico a evitar |
+| `04_IA_Era` | Competencias de IA evaluables, régimen de uso y evidencia que lo sostiene |
+| `05_Ejercicios` | 36 ejercicios con criterio de corrección binaria |
+| `06_Autoevaluacion` | 18 competencias con 4 niveles y semana de cierre |
+| `07_Recursos` | 19 recursos curados por módulo, casi todos gratis |
+| `08_Elegibilidad` | Trámites que bloquean postulaciones (soporte) |
+| `09_Postulaciones` | Estado de lo ya enviado (soporte) |
+| `10_Fuentes` | Fuentes del libro, con fecha |
 
-1. **Récord de la UNMSM en PDF + GPA** → sin esto la práctica de Sezzle (Fraud Operations Intern, remoto) no se puede enviar. El récord de IDAT sirve para el resto de avisos y para el convenio.
-2. **Nombres y dos apellidos** → el Google Form de Pacífico Seguros los exige como obligatorios.
-3. **Carta de presentación IDAT** → ya no falta: está en `job-search/cv/IDAT_4to_CICLO.pdf` (código CA-79758134-2026-IDAT, 25/05/2026). Es el paso previo al convenio de tres partes.
-4. **Horario académico** → no existe: las clases en IDAT son virtuales. Cuando un formulario lo exija, se sube esa constancia como sustituto y se explica al reclutador.
+## Los 10 módulos
 
-## Frente remoto internacional (agregado 2026-11-27)
+M0 Cimientos (sem 1–2) · M1 Python (3–7) · M2 SQL (8–11) · M3 Frontend (12–15) ·
+M4 Backend y APIs (16–19) · M5 Calidad y CI (20–21) · M6 IA con criterio (22–24) ·
+M7 Seguridad y despliegue (25–26) · M8 Datos y BI (27–28) · M9 Salida profesional (29–30).
 
-Hojas nuevas del libro: `09_Remoto_Intl` y `10_Marco_Legal`.
+El orden es de dependencia técnica real, no temático: no se puede verificar código generado
+sin saber escribir tests, y no se puede diseñar un contrato de API sin entender HTTP.
 
-Verificado en el board propio de Sezzle (Greenhouse), puestos abiertos para Perú:
+## Las cuatro reglas
 
-| Puesto | Pago | Requisito que decide |
-|---|---|---|
-| Fraud Operations Analyst (Peru) | USD 1.500–2.000 brutos/mes | CV solo en inglés; 1 año investigando fraude; SQL/Python plus; IA obligatoria |
-| AI Engineering Intern | USD 1.000/mes | SQL y Python; estar cursando estudios |
-| Fraud & Disputes Intern | USD 800/mes | Perfil junior |
+1. **Primero el intento, después la IA.** Mínimo 15 minutos de trabajo propio y una duda
+   escrita antes de consultar.
+2. **Ningún código sin verificación.** Se acepta solo si un test propio demuestra que hace
+   lo que debe, incluidos los casos de error.
+3. **Si no lo podés explicar, no es tuyo.** Antes de cada commit, explicar en voz alta lo nuevo.
+4. **9 horas semanales fijas.** 5 h estudio, 3 h proyecto, 1 h repaso y postulaciones.
 
-- Turno del Analyst: L-V 9:00–17:30 hora Central = 10:00–18:30 en Lima.
-- El idioma es el cuello de botella real: los avisos junior de desarrollo en LatAm (GoFasti USD 2.000–2.500, My VA Support USD 1.200–1.400) piden inglés fluido, no código.
-- Legal: contractor, exportación de servicios sin IGV (inscripción en el Registro de Exportadores de Servicios), renta de fuente extranjera, W-8BEN. El RUC ya existe.
-- Gap inmediato: no hay CV en inglés, y el Analyst exige que el CV esté en inglés.
+## Por qué la IA entra así y no como curso de prompts
+
+Evidencia verificada el 2026-12-01:
+
+- **Anthropic (ene. 2026):** quienes codificaron con asistencia de IA obtuvieron **17% menos
+  dominio** en conceptos usados minutos antes, frente a quienes lo hicieron a mano. Importó
+  más *cómo* se usó que el hecho de usarla.
+  → https://www.anthropic.com/research/AI-assistance-coding-skills
+- **NACE (18 nov. 2026):** cerca de **4 de cada 5 empleadores** valoran que el candidato sepa
+  cuándo usar IA y cuándo no, por encima del conocimiento de herramientas.
+  → https://www.naceweb.org/job-market/trends-and-predictions/employers-want-ai-skills-but-draw-lines-around-ai-use
+- **Reed.ai / Codility (2026):** los procesos junior entregan código generado con defectos y
+  evalúan si el candidato lo revisa, lo explica y **prueba el arreglo con un test**.
+  → https://www.reed.ai/articles/hiring-engineers-verify-ai
+- **arXiv 2604.06342 (abr. 2026):** 56% de los procesos no evalúa habilidades de IA generativa,
+  o lo hace parcialmente. La ventaja está en demostrarla con artefactos propios.
+
+Conclusión de diseño: producir código dejó de ser el diferencial; **verificar** lo es. Por eso
+`04_IA_Era` define ocho competencias evaluables y la semana 23 se dedica a auditar fragmentos
+generados con fallas plantadas.
+
+## Decisiones que se conservan del libro anterior (2026-11-27)
+
+- Se postula también a avisos que piden «últimos ciclos» o egresado.
+- Remoto e híbrido primero; presencial aceptado en Cercado, La Victoria, Miraflores y San Isidro.
+- La subvención **no** es criterio de decisión: el filtro real es horario, modalidad y stack.
+- `AV-CV-R2.pdf` es el CV de prácticas y `AV-CV-EN.pdf` el de boards internacionales.
+- Dos récords distintos: IDAT para el convenio de tres partes; UNMSM (promedio 15.182) para
+  formularios universitarios extranjeros.
+
+## Progreso
+
+El libro no tiene puntaje: la verificación es binaria por semana (`Hecho`) y por ejercicio
+(`Criterio de corrección`). La portada calcula el avance con `COUNTIF` sobre la columna Estado.

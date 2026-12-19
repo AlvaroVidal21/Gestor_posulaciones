@@ -12,7 +12,7 @@ Promedio ponderado: requisitos obligatorios y elegibilidad (30%), experiencia de
 
 ### B — Valor profesional
 
-Promedio ponderado: relación con datos/información (30%), aprendizaje y crecimiento (25%), experiencia aprovechable a futuro (20%), estabilidad/continuidad publicadas (15%), remuneración publicada (10%). No inferir remuneración o estabilidad cuando no aparecen.
+Promedio ponderado: cercanía a la meta de `strategy.md` —fraude, riesgos, cumplimiento o dominio financiero— (30%), aprendizaje y crecimiento hacia esa meta (25%), experiencia aprovechable a futuro (20%), estabilidad/continuidad publicadas (15%), remuneración publicada (10%). No inferir remuneración o estabilidad cuando no aparecen.
 
 ### C — Condiciones
 
@@ -28,6 +28,14 @@ La configuración inicial es A 40%, B 35%, C 15%, D 10%. Para una vacante calcul
 
 `prioridad = (A × 0.40) + (B × 0.35) + (C × 0.15) + (D × 0.10)`
 
+Sobre ese resultado, `rank_jobs.py` aplica la meta (DEC-039), con los valores de `config.json`:
+
+- `excluida` y `ti_practicas` no entran en la lista, ni `escalon2` privado fuera de la zona.
+- `fraude_entry` y `riesgo_mis` suman `meta_adjustments`.
+- Un puesto privado fuera de la zona resta `out_of_zone_penalty`.
+- Van al final, en este orden: lo que lleva más de `stale_after_days` días sin comprobarse (`needs_recheck`)
+  y lo que tiene un obligatorio incumplido.
+
 Redondear al entero más cercano. Si falta un eje completo, renormalizar solo sobre ejes con puntaje y marcar **provisional**; no ocultar el faltante. La configuración debe sumar exactamente 1.0. El usuario puede cambiar pesos; registrar la modificación.
 
 ## Umbrales y etiquetas
@@ -35,7 +43,7 @@ Redondear al entero más cercano. Si falta un eje completo, renormalizar solo so
 - **BAJA** barrera: requisitos mínimos alineados con hechos documentados, formación compatible y ninguna herramienta obligatoria ausente. **MODERADA**: una brecha subsanable o herramienta aprendible. **ALTA**: varias exigencias específicas, seniority o competencia estructural ausente.
 - Considerar postular con aproximadamente 60–70% de coincidencia cuando la brecha se concentra en deseables/no estructurales. Un obligatorio incumplido es **brecha crítica** y bloquea recomendación prioritaria; no borra el anuncio.
 - **REQUISITOS INFLADOS** señala junior/asistente/auxiliar con exigencias incompatibles con el nivel anunciado. No descarta automáticamente.
-- **GOLDEN MATCH** requiere A ≥ 80, B ≥ 75, C ≥ 60, barrera baja/moderada, experiencia documentada aplicable, tareas de datos/información en operaciones/back office/logística, aprendizaje plausible, ningún excluyente incumplido y suficiente evidencia de condiciones para defender C. Mostrar por qué.
+- **GOLDEN MATCH** requiere A ≥ 80, B ≥ 75, C ≥ 60, barrera baja/moderada, experiencia documentada aplicable, tareas de datos/información en operaciones, back office, riesgo o control, aprendizaje plausible, ningún excluyente incumplido y suficiente evidencia de condiciones para defender C. Mostrar por qué.
 - Las condiciones abusivas documentadas, ventas agresivas, comisión como ingreso principal, campo exclusivo o variable exclusivo reducen C y pueden vetar “postular prioritariamente”.
 
 ## Pesos del sector público

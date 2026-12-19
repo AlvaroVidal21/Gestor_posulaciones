@@ -49,3 +49,20 @@ Fuentes revisadas de resultados: [LinkedIn](https://pe.linkedin.com/jobs), [Inde
 | Computrabajo Perú | Sin fichas directas pertinentes; los resultados provinieron de Bumeran. | Cobertura limitada por bloqueo anti-robot, igual que en la revisión de octubre. |
 | Indeed Perú | Sin fichas directas pertinentes en esta pasada. | Los resultados llegaron vía agregadores; verificar siempre la ficha original. |
 | Navegador de la app | No disponible: el navegador embebido requiere X11 y el entorno usa Wayland. | Para leer fichas con JavaScript hay que usar un navegador del sistema o habilitar un proveedor de lectura remoto. |
+
+## Actualización de acceso — 2026-12-10
+
+| Fuente | Resultado de esta búsqueda | Límite práctico |
+|---|---|---|
+| Computrabajo Perú | Listados y fichas leídos por HTTP directo con user-agent de navegador: 200 y contenido completo (título, empresa, sede, sueldo, horario, requisitos y fecha). Se abrieron 17 fichas. | El bloqueo depende del user-agent: `Mozilla/5.0` a secas devuelve 403. Sin sesión no se puede postular ni ver la fecha exacta de publicación, solo el relativo («Hace 2 horas»). |
+| LinkedIn Jobs Perú | `pe.linkedin.com/jobs/search` devolvió muro de autenticación: el HTML no incluye tarjetas de empleo. | Sin sesión no hay resultados legibles. No usar como fuente en esta pasada. |
+| Bumeran Perú | `bumeran.com.pe/empleos-busqueda-cobranzas...` devolvió 63 KB de cáscara JavaScript, sin avisos ni JSON-LD. | Requiere navegador con JavaScript; no se pudo leer. |
+| Navegador de la app (MCP `browse`) | Relay activo pero extensión desconectada (`paired-offline`). | Sin navegador real: no se pueden abrir fichas dinámicas ni verificar flujos de postulación. |
+
+## Facebook — grupos de convocatorias (acceso con Brave logueado, 2026-12-19)
+
+- Se navegó facebook.com con la sesión del usuario (MCP `browse`). Búsqueda de grupos: `facebook.com/search/groups/?q=…` y búsqueda dentro de grupo público: `facebook.com/groups/<id>/search/?q=…`. Las publicaciones se ven; parte del texto de los feeds viene con caracteres invisibles y no siempre coincide con el texto real (revisar el post abierto / "Ver más").
+- Grupos públicos con más señal para la meta: **Ofertas Laborales SANTA ANITA / ATE** (`/groups/872446027162681/`, 21 mil, 80+ pub/día), **Convocatorias CAS** (`/groups/convocatoriascas/`, 83.9 mil), **Convocatorias de Trabajo y Prácticas PERÚ** (`/groups/628850090618402/`, 29 mil), además de los grupos de Ate/Santa Anita y Chosica listados en la conversación.
+- **Calidad:** en estos grupos dominan agregadores genéricos (Empezio, Convoca Directo, ReclutaPro) y anuncios de venta/campo. El 18/12 apareció un post de Empezio sobre COFIDE (genérico y con régimen equivocado CAS; la convocatoria real es 728 y el canal es correo). Un post del 17/12 "TRABAJA EN EL BANCO N1" (grupo Ofertas Laborales SANTA ANITA / ATE) llevaba al formulario ManpowerGroup/BCP `manpowergrouppe.avature.net/bcpmarketing?jobId=95504`, que pregunta por venta de productos financieros en campo y disponibilidad L–S → descartar para el perfil.
+- Los grupos de cumplimiento/PLAFT ("OFICIALES DE CUMPLIMIENTO", "Oficial de Cumplimiento", "Lavado de activos") son regionales (varios Ecuador/México), con bolsas de empleo locales; no son fuentes de convocatorias peruanas. Sirven para redes/cursos, no para postular.
+- No se unió a ningún grupo, no se comentó ni publicó. Los grupos privados requieren solicitud de membresía.

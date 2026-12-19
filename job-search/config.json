@@ -18,6 +18,12 @@
     "conditions_c": 0.2,
     "application_ease_d": 0.15
   },
+  "meta_adjustments": {
+    "fraude_entry": 10,
+    "riesgo_mis": 10
+  },
+  "out_of_zone_penalty": 10,
+  "stale_after_days": 14,
   "result_limit": 10,
   "golden_match_thresholds": {
     "a_min": 80,
@@ -25,7 +31,7 @@
     "c_min": 60,
     "barriers_allowed": ["low", "moderate"]
   },
-  "public_sector_search_by_default": false,
+  "public_sector_search_by_default": true,
   "remote_latam_requires_peru_confirmation": true,
   "salary_floor_pen": null,
   "schedule_preferences": null,

@@ -60,7 +60,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "CONSIDERAR: confirmar el nivel de Excel y las condiciones contractuales antes de priorizar la postulación."
+    "recommendation": "CONSIDERAR: confirmar el nivel de Excel y las condiciones contractuales antes de priorizar la postulación.",
+    "ruta": "excluida"
   },
   {
     "id": "linkedin-4477176762",
@@ -123,71 +124,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": true
     },
-    "recommendation": "POSTULAR PRIORITARIAMENTE si encajan traslado y horario; confirmar Excel antes de afirmar dominio."
-  },
-  {
-    "id": "linkedin-4465580603",
-    "title": "Analista datos Junior",
-    "company": "Inetum",
-    "url": "https://pe.linkedin.com/jobs/view/analista-datos-junior-at-inetum-4465580603",
-    "source": "LinkedIn Jobs",
-    "other_source_urls": [],
-    "status": "verified_open",
-    "employer_sector": "private",
-    "checked_on": "2026-10-15",
-    "modality": "No publicada",
-    "location": "Área metropolitana de Lima",
-    "salary_text": "No publicado",
-    "level": "B",
-    "scores": {
-      "a": 76,
-      "b": 91,
-      "c": 64,
-      "d": 58
-    },
-    "score_confidence": "provisional",
-    "score_notes": {
-      "a": "Solicita 6–12 meses de análisis, Power BI y Excel intermedio; CV documenta análisis/reportes y nombra herramientas, sin acreditar nivel de Excel.",
-      "b": "Coincide con análisis, dashboards y reportes; anuncia capacitación y línea de carrera.",
-      "c": "Planilla y beneficios confirmados; faltan salario, jornada y modalidad.",
-      "d": "Hace una semana, botón Solicitar; LinkedIn indicaba 69 solicitudes."
-    },
-    "mandatory_gap": null,
-    "barrier": "moderate",
-    "requirements": {
-      "mandatory": [
-        "6 meses a 1 año de análisis de datos",
-        "Power BI para dashboards y visualización",
-        "Excel intermedio"
-      ],
-      "desirable": [
-        "SQL"
-      ],
-      "unclear": [
-        "No se detalla seniority contractual ni herramientas adicionales del proyecto"
-      ]
-    },
-    "evidence": [
-      "Ficha directa LinkedIn mostraba Solicitar y 69 solicitudes; hace una semana al 2026-10-15.",
-      "Planilla con beneficios, tarjeta de alimentos, capacitación y línea de carrera.",
-      "CV documenta análisis/validación de datos y reportes Excel/Power BI en varios periodos."
-    ],
-    "gaps": [
-      "Excel intermedio no demostrado.",
-      "No inferir duración de experiencia sumando periodos superpuestos; revisar cronología ante mínimo exacto.",
-      "Salario, modalidad y horario no publicados."
-    ],
-    "warnings": [
-      "69 solicitudes es señal de competencia, no probabilidad estadística."
-    ],
-    "fit": {
-      "documented_transferable_fit": true,
-      "data_tasks": true,
-      "operations_backoffice_logistics": true,
-      "learning_path": true,
-      "conditions_evidence_sufficient": false
-    },
-    "recommendation": "CONSIDERAR; confirmar Excel intermedio y preguntar salario/modalidad. Alto valor profesional."
+    "recommendation": "POSTULAR PRIORITARIAMENTE si encajan traslado y horario; confirmar Excel antes de afirmar dominio.",
+    "ruta": "escalon2"
   },
   {
     "id": "bumeran-prosegur-1118428568",
@@ -255,7 +193,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "FALTA VERIFICAR carrera y experiencia mínima; alto valor profesional, barrera alta."
+    "recommendation": "FALTA VERIFICAR carrera y experiencia mínima; alto valor profesional, barrera alta.",
+    "ruta": "ti_practicas"
   },
   {
     "id": "linkedin-4463687427",
@@ -320,7 +259,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "CONSIDERAR como inserción rápida si aceptas turno nocturno y dispones de equipo; consulta contrato y metas."
+    "recommendation": "CONSIDERAR como inserción rápida si aceptas turno nocturno y dispones de equipo; consulta contrato y metas.",
+    "ruta": "excluida"
   },
   {
     "id": "indeed-telemarketpro-backoffice-seguimiento",
@@ -386,7 +326,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "CONSIDERAR para inserción rápida; preguntar horario, contrato y llamadas antes de aceptar."
+    "recommendation": "CONSIDERAR para inserción rápida; preguntar horario, contrato y llamadas antes de aceptar.",
+    "ruta": "excluida"
   },
   {
     "id": "linkedin-4465935472",
@@ -450,7 +391,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "PISTA: revalidar ficha, carrera, experiencia de almacén y condiciones antes de postular."
+    "recommendation": "PISTA: revalidar ficha, carrera, experiencia de almacén y condiciones antes de postular.",
+    "ruta": "excluida"
   },
   {
     "id": "jobomas-400003039",
@@ -546,7 +488,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "CONSIDERAR si dispone de equipo y acepta RxH; confirmar cupo remoto."
+    "recommendation": "CONSIDERAR si dispone de equipo y acepta RxH; confirmar cupo remoto.",
+    "ruta": "excluida"
   },
   {
     "id": "linkedin-4479846227",
@@ -640,7 +583,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "FALTA VERIFICAR modalidad; no priorizar como remoto hasta aclararla."
+    "recommendation": "FALTA VERIFICAR modalidad; no priorizar como remoto hasta aclararla.",
+    "ruta": "escalon2"
   },
   {
     "id": "linkedin-4477713253",
@@ -736,7 +680,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "FALTA VERIFICAR admisión vigente, CRM y condiciones."
+    "recommendation": "FALTA VERIFICAR admisión vigente, CRM y condiciones.",
+    "ruta": "escalon2"
   },
   {
     "id": "mipleo-6737067",
@@ -830,7 +775,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "FALTA VERIFICAR vigencia, carrera afín y Excel."
+    "recommendation": "FALTA VERIFICAR vigencia, carrera afín y Excel.",
+    "ruta": "escalon2"
   },
   {
     "id": "bumeran-pentafon-1118459587",
@@ -919,7 +865,8 @@
       "learning_path": false,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "NO PRIORIZAR: cerrada."
+    "recommendation": "NO PRIORIZAR: cerrada.",
+    "ruta": "excluida"
   },
   {
     "id": "hiringroom-khana-6aea21efce7686b0ee7ec5fe",
@@ -988,7 +935,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "NO PRIORIZAR: la ficha sigue abierta, pero hay varios requisitos obligatorios que no están respaldados por el perfil."
+    "recommendation": "NO PRIORIZAR: la ficha sigue abierta, pero hay varios requisitos obligatorios que no están respaldados por el perfil.",
+    "ruta": "excluida"
   },
   {
     "id": "interdiligence-osint-specialist",
@@ -1058,7 +1006,8 @@
       "learning_path": true,
       "conditions_evidence_sufficient": false
     },
-    "recommendation": "FALTA VERIFICAR: confirmar admisión de residentes de Perú, existencia de proyectos activos y requisito de experiencia OSINT antes de considerarla accesible."
+    "recommendation": "FALTA VERIFICAR: confirmar admisión de residentes de Perú, existencia de proyectos activos y requisito de experiencia OSINT antes de considerarla accesible.",
+    "ruta": "excluida"
   },
   {
     "id": "sezzle-8009616003",
@@ -1067,9 +1016,9 @@
     "url": "https://job-boards.greenhouse.io/sezzle/jobs/8009616003",
     "source": "Greenhouse API de Sezzle (job board oficial) — consultada hoy",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-19",
     "found_on": "2026-11-26",
     "modality": "Remoto, tiempo completo L-V 9:00-17:30 hora local (puesto publicado para Perú)",
     "location": "Perú (remoto)",
@@ -1110,7 +1059,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en la API pública de Greenhouse del job board de Sezzle; publicada/actualizada 2026-11-12 y con compensación publicada en la propia ficha.",
-      "2026-11-26: el usuario declaró inglés B1 o intermedio; la ficha excluye ese nivel de forma explícita."
+      "2026-11-26: el usuario declaró inglés B1 o intermedio; la ficha excluye ese nivel de forma explícita.",
+      "Recomprobación 2026-12-19: la URL directa de la ficha redirige a https://job-boards.greenhouse.io/sezzle?error=true (canonical con error=true) y el id ya no aparece entre las ofertas vigentes del tablero de Sezzle; se marca closed. Registrada previamente como abierta el 2026-11-26."
     ],
     "fit": {
       "documented_transferable_fit": true,
@@ -1128,7 +1078,8 @@
       "Inglés B2 excluyente: la ficha dice que con B1 'este rol no es para ti en este momento'. Nivel declarado por el usuario: B1.",
       "Práctica remunerada de tiempo completo: incompatible con otro empleo de jornada completa."
     ],
-    "score_underlying_note": "La ficha excluye explícitamente a B1 o inferior y el usuario declaró B1 el 2026-11-26."
+    "score_underlying_note": "La ficha excluye explícitamente a B1 o inferior y el usuario declaró B1 el 2026-11-26.",
+    "ruta": "fraude_entry"
   },
   {
     "id": "sezzle-8040748003",
@@ -1137,9 +1088,9 @@
     "url": "https://job-boards.greenhouse.io/sezzle/jobs/8040748003",
     "source": "Greenhouse API de Sezzle (job board oficial) — consultada hoy",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-19",
     "found_on": "2026-11-26",
     "modality": "Remoto, tiempo completo L-V 9:00-17:30 hora local (puesto publicado para Perú)",
     "location": "Perú (remoto)",
@@ -1177,7 +1128,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en la API pública de Greenhouse del job board de Sezzle; publicada/actualizada 2026-11-12 y con compensación publicada en la propia ficha.",
-      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés."
+      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés.",
+      "Recomprobación 2026-12-19: la URL directa de la ficha redirige a https://job-boards.greenhouse.io/sezzle?error=true (canonical con error=true) y el id ya no aparece entre las ofertas vigentes del tablero de Sezzle; se marca closed. Registrada previamente como abierta el 2026-11-26."
     ],
     "fit": {
       "documented_transferable_fit": true,
@@ -1196,7 +1148,8 @@
       "Contratista independiente: no hay planilla ni beneficios de ley.",
       "La ficha está redactada solo en inglés.",
       "Ficha y trabajo diario en inglés; el usuario declaró inglés B1 el 2026-11-26 (el aviso no fija un nivel explícito, salvo el de analista, que exige CV en inglés)."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "sezzle-8040733003",
@@ -1205,9 +1158,9 @@
     "url": "https://job-boards.greenhouse.io/sezzle/jobs/8040733003",
     "source": "Greenhouse API de Sezzle (job board oficial) — consultada hoy",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-19",
     "found_on": "2026-11-26",
     "modality": "Remoto, tiempo completo L-V 9:00-17:30 hora local (puesto publicado para Perú)",
     "location": "Perú (remoto)",
@@ -1245,7 +1198,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en la API pública de Greenhouse del job board de Sezzle; publicada/actualizada 2026-11-12 y con compensación publicada en la propia ficha.",
-      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés."
+      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés.",
+      "Recomprobación 2026-12-19: la URL directa de la ficha redirige a https://job-boards.greenhouse.io/sezzle?error=true (canonical con error=true) y el id ya no aparece entre las ofertas vigentes del tablero de Sezzle; se marca closed. Registrada previamente como abierta el 2026-11-26."
     ],
     "fit": {
       "documented_transferable_fit": true,
@@ -1264,7 +1218,8 @@
       "Contratista independiente, sin beneficios de ley.",
       "Foco en disputas más que en detección de fraude.",
       "Ficha y trabajo diario en inglés; el usuario declaró inglés B1 el 2026-11-26 (el aviso no fija un nivel explícito, salvo el de analista, que exige CV en inglés)."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "sezzle-8040739003",
@@ -1273,9 +1228,9 @@
     "url": "https://job-boards.greenhouse.io/sezzle/jobs/8040739003",
     "source": "Greenhouse API de Sezzle (job board oficial) — consultada hoy",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-19",
     "found_on": "2026-11-26",
     "modality": "Remoto, tiempo completo L-V 9:00-17:30 hora local (puesto publicado para Perú)",
     "location": "Perú (remoto)",
@@ -1313,7 +1268,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en la API pública de Greenhouse del job board de Sezzle; publicada/actualizada 2026-11-12 y con compensación publicada en la propia ficha.",
-      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés."
+      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés.",
+      "Recomprobación 2026-12-19: la URL directa de la ficha redirige a https://job-boards.greenhouse.io/sezzle?error=true (canonical con error=true) y el id ya no aparece entre las ofertas vigentes del tablero de Sezzle; se marca closed. Registrada previamente como abierta el 2026-11-26."
     ],
     "fit": {
       "documented_transferable_fit": true,
@@ -1331,7 +1287,8 @@
     "warnings": [
       "Cuatro avisos casi idénticos del mismo empleador: postular a más de uno exige diferenciar el CV y el mensaje.",
       "Ficha y trabajo diario en inglés; el usuario declaró inglés B1 el 2026-11-26 (el aviso no fija un nivel explícito, salvo el de analista, que exige CV en inglés)."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "sezzle-8009618003",
@@ -1340,9 +1297,9 @@
     "url": "https://job-boards.greenhouse.io/sezzle/jobs/8009618003",
     "source": "Greenhouse API de Sezzle (job board oficial) — consultada hoy",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-19",
     "found_on": "2026-11-26",
     "modality": "Remoto, tiempo completo L-V 9:00-17:30 hora local (puesto publicado para Perú)",
     "location": "Perú (remoto)",
@@ -1383,7 +1340,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en la API pública de Greenhouse del job board de Sezzle; publicada/actualizada 2026-11-12 y con compensación publicada en la propia ficha.",
-      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés."
+      "2026-11-26: el usuario declaró inglés B1 o intermedio; el anuncio está redactado solo en inglés.",
+      "Recomprobación 2026-12-19: la URL directa de la ficha redirige a https://job-boards.greenhouse.io/sezzle?error=true (canonical con error=true) y el id ya no aparece entre las ofertas vigentes del tablero de Sezzle; se marca closed. Registrada previamente como abierta el 2026-11-26."
     ],
     "fit": {
       "documented_transferable_fit": true,
@@ -1402,7 +1360,8 @@
       "CV solo en inglés.",
       "Trabajo en festivos y turno fijo en hora central de EE. UU.",
       "Ficha y trabajo diario en inglés; el usuario declaró inglés B1 el 2026-11-26 (el aviso no fija un nivel explícito, salvo el de analista, que exige CV en inglés)."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "bumeran-sip-asistente-monitoreo-transacciones-1118673230",
@@ -1466,7 +1425,8 @@
     "recommendation": "POSTULACIÓN YA REGISTRADA — seguimiento",
     "warnings": [
       "Ya registrada en el gestor como postulación id 17 (2026-11-24); no volver a postular."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "bumeran-super-food-analista-tesoreria-extornos-1118518460",
@@ -1532,7 +1492,8 @@
     "warnings": [
       "El filtro de carrera es explícito: postular sin ese requisito consume esfuerzo con baja probabilidad.",
       "Es tesorería con componente de fraude, no un puesto de prevención de fraude."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "id": "bumeran-prestamype-analista-jr-riesgos-factoring-1118501250",
@@ -1592,7 +1553,8 @@
     "recommendation": "FALTA VERIFICAR",
     "warnings": [
       "Requiere abrir la ficha en un navegador real para leer requisitos y confirmar vigencia."
-    ]
+    ],
+    "ruta": "riesgo_mis"
   },
   {
     "id": "applyre-plata-card-business-analyst-junior-antifraud-disputes",
@@ -1660,7 +1622,8 @@
     "recommendation": "FALTA VERIFICAR",
     "warnings": [
       "Fuente agregadora: confirmar en el portal de la empresa antes de invertir tiempo."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "emploive-interbank-analista-middle-compliance-analytics",
@@ -1726,7 +1689,9 @@
     "recommendation": "NO PRIORIZAR",
     "warnings": [
       "Nivel real senior frente al perfil: la brecha es de años y profundidad técnica, no de deseables."
-    ]
+    ],
+    "ruta": "riesgo_mis",
+    "ruta_secundaria": "ti_practicas"
   },
   {
     "id": "computrabajo-a365-mesa-monitoreo-prevencion-fraude",
@@ -1793,7 +1758,9 @@
     "warnings": [
       "Descartada: turno 12:00-22:00.",
       "El aviso titula S/1.650 pero el sueldo fijo publicado es S/1.230: la diferencia son bono por desempeño (S/300) y asignación familiar (S/123)."
-    ]
+    ],
+    "ruta": "fraude_entry",
+    "ruta_secundaria": "escalon2"
   },
   {
     "id": "computrabajo-verisure-operador-monitoreo-camaras-junior",
@@ -1858,7 +1825,8 @@
     "warnings": [
       "Descartada: turno 13:15-22:00.",
       "El aviso se etiqueta 'Presencial y remoto', pero el texto exige presencialidad en Surco: leer la ficha antes de asumir remoto."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "computrabajo-liderman-analista-monitoreo-fraude",
@@ -1924,7 +1892,8 @@
     "warnings": [
       "El aviso se publica como Chorrillos pero la función pide disponibilidad para San Isidro: confirmar sede antes de postular.",
       "Filtro explícito de experiencia en monitoreo transaccional."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "computrabajo-liderman-analista-investigacion-fraude",
@@ -1987,7 +1956,8 @@
     "recommendation": "NO PRIORIZAR",
     "warnings": [
       "A pesar del título 'Analista de Investigación de Fraude', el perfil pedido es de ciberseguridad defensiva, no de operaciones de fraude."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "computrabajo-bonus-supervisor-junior-prevencion-fraude",
@@ -2051,7 +2021,9 @@
     "recommendation": "NO PRIORIZAR",
     "warnings": [
       "Mismo empleador de la postulación id 13 (Analista Junior de Prevención de Fraude, Bonus): conviene no postular a dos niveles a la vez sin esperar respuesta del primero."
-    ]
+    ],
+    "ruta": "fraude_entry",
+    "ruta_secundaria": "riesgo_mis"
   },
   {
     "id": "computrabajo-bonus-analista-junior-prevencion-fraude",
@@ -2108,7 +2080,8 @@
     "recommendation": "POSTULACIÓN YA REGISTRADA — seguimiento",
     "warnings": [
       "Ya registrada en el gestor como postulación id 13 (2026-11-24). Sirve como seguimiento, no como postulación nueva."
-    ]
+    ],
+    "ruta": "fraude_entry"
   },
   {
     "id": "computrabajo-manpower-asistente-backoffice-santander",
@@ -2172,7 +2145,8 @@
     "warnings": [
       "Media jornada de mañana: conviene confirmar si el sueldo es proporcional.",
       "Sede San Isidro con traslado largo desde Lurigancho-Chosica."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "id": "computrabajo-manpower-asistente-splaft",
@@ -2181,9 +2155,9 @@
     "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo/oferta-de-trabajo-de-asistente-del-splaft-y-cumplimiento-sector-financiero-ref-109760-en-san-isidro-40BC40E2511850AA61373E686DCF3405",
     "source": "Computrabajo Perú (navegador real, ficha abierta hoy)",
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-01",
     "found_on": "2026-11-26",
     "modality": "Presencial, lunes a viernes 08:45-17:30",
     "location": "San Isidro, Lima",
@@ -2231,11 +2205,12 @@
       "SPLAFT es indispensable y no está en el CV: habría que acreditarlo con un curso corto antes de postular.",
       "Formación: Ciencia Política no está en la lista, aunque Derecho sí aparece como afín."
     ],
-    "recommendation": "CONSIDERAR",
+    "recommendation": "CONSIDERAR Cerrada al 2026-12-01: la URL devuelve 404.",
     "warnings": [
       "SPLAFT es indispensable y no está en el CV: habría que acreditarlo con un curso corto antes de postular.",
       "Formación: Ciencia Política no está en la lista, aunque Derecho sí aparece como afín."
-    ]
+    ],
+    "ruta": "riesgo_mis"
   },
   {
     "id": "computrabajo-asistente-procesos-riesgos-2000",
@@ -2301,7 +2276,8 @@
     "warnings": [
       "Formación: no es ingeniería industrial ni administración.",
       "Herramientas de modelado (Visio/Bizagi) y Lean/BPM no documentadas."
-    ]
+    ],
+    "ruta": "riesgo_mis"
   },
   {
     "id": "bumeran-analista-jr-riesgo-banco",
@@ -2366,7 +2342,9 @@
     "warnings": [
       "La formación exigida no coincide con Ciencia Política.",
       "Excel avanzado y Python se declaran, pero no hay evidencia de nivel."
-    ]
+    ],
+    "ruta": "riesgo_mis",
+    "ruta_secundaria": "ti_practicas"
   },
   {
     "id": "bumeran-analista-operaciones-transferencia",
@@ -2430,7 +2408,8 @@
     "warnings": [
       "Exige 2 años en banca: es la brecha principal.",
       "Empleador confidencial: no se puede investigar antes."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "id": "bumeran-trust-backoffice-bbva",
@@ -2496,7 +2475,8 @@
     "warnings": [
       "Sistemas bancarios específicos (Spectrum, 3270) no documentados.",
       "Formación no coincide con Ingeniería Industrial ni Administración."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "id": "computrabajo-caja-arequipa-representante-servicios",
@@ -2560,7 +2540,8 @@
     "warnings": [
       "Es atención al público en agencia: menos análisis del que ya hace.",
       "Sueldo y horario no publicados."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "id": "computrabajo-practicante-sistemas-desarrollo-software",
@@ -2626,7 +2607,8 @@
     "warnings": [
       "Es convenio de prácticas: remuneración menor a un puesto junior formal.",
       "Horario 07:55-18:00 con sábado no mencionado."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "computrabajo-sonda-practicante-fresh-graduate",
@@ -2691,7 +2673,8 @@
     "warnings": [
       "Pide educación universitaria mínima; IDAT es técnico, habría que argumentar equivalencia.",
       "Remuneración no publicada."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "computrabajo-upch-practicante-data-bi",
@@ -2755,7 +2738,8 @@
     "warnings": [
       "Formación exigida fuera del perfil.",
       "Pide bachiller/egresado, no estudiante en curso."
-    ]
+    ],
+    "ruta": "ti_practicas"
   },
   {
     "id": "computrabajo-upch-analista-junior-ciberseguridad",
@@ -2819,7 +2803,8 @@
     "warnings": [
       "Redes y administración de sistemas no están documentadas como experiencia.",
       "Pide formación en ingeniería."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "computrabajo-analista-ciberseguridad-hibrido-san-borja",
@@ -2882,7 +2867,8 @@
     "warnings": [
       "Exige experiencia operativa en pentesting que no está documentada.",
       "Formación en ingeniería requerida."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "other_source_urls": [],
@@ -2945,7 +2931,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo con navegador real; condiciones leídas en la ficha."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
@@ -3008,13 +2995,14 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo con navegador real; condiciones leídas en la ficha."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
-    "status": "verified_open",
+    "status": "closed",
     "employer_sector": "private",
-    "checked_on": "2026-11-26",
+    "checked_on": "2026-12-01",
     "found_on": "2026-11-26",
     "score_confidence": "estimated",
     "level": "A",
@@ -3042,7 +3030,7 @@
       "Trabaja sábado por la mañana.",
       "Base mínima con bonos variables."
     ],
-    "recommendation": "CONSIDERAR",
+    "recommendation": "CONSIDERAR Cerrada al 2026-12-01: Computrabajo redirige a un listado, la oferta ya no existe.",
     "warnings": [
       "Sábado 09:00-12:00.",
       "Fijo S/1.230 con bonos."
@@ -3068,7 +3056,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo con navegador real; condiciones leídas en la ficha."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
@@ -3132,7 +3121,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo con navegador real; condiciones leídas en la ficha."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
@@ -3196,7 +3186,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo; condiciones leídas."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
@@ -3256,7 +3247,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo; condiciones leídas."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "other_source_urls": [],
@@ -3319,7 +3311,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo; condiciones leídas."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "other_source_urls": [],
@@ -3384,7 +3377,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo; condiciones leídas."
-    ]
+    ],
+    "ruta": "escalon2"
   },
   {
     "other_source_urls": [],
@@ -3443,7 +3437,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo; condiciones leídas."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "other_source_urls": [],
@@ -3504,7 +3499,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "other_source_urls": [],
@@ -3564,7 +3560,8 @@
     },
     "evidence": [
       "2026-11-26: ficha abierta en Computrabajo."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "indecopi-cas-180-2026",
@@ -3616,7 +3613,8 @@
     ],
     "warnings": [
       "Puesto legal: el perfil documentado no acredita estudios de Derecho concluidos."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "indecopi-cas-175-2026",
@@ -3668,7 +3666,8 @@
     ],
     "warnings": [
       "Puesto legal: el perfil documentado no acredita estudios de Derecho concluidos."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "indecopi-cas-167-2026",
@@ -3720,7 +3719,8 @@
     ],
     "warnings": [
       "La fecha de postulación es la de hoy: si no se postuló durante el día, la etapa ya cerró."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "migraciones-cas-173-2026",
@@ -3828,7 +3828,8 @@
     "warnings": [
       "El contrato termina el 31/12/2026 según el anuncio: es un ingreso de semanas, renovable sin garantía.",
       "La postulación es un solo día, el 2026-12-14, por módulo virtual."
-    ]
+    ],
+    "ruta": "excluida"
   },
   {
     "id": "migraciones-cas-167-2026",
@@ -3937,6 +3938,1594 @@
     "warnings": [
       "Es el que mejor cubre la experiencia específica, pero el rol es de atención al cliente, que él no quiere como identidad.",
       "Sede en Callao: válida solo porque en el sector público la cercanía no aplica."
-    ]
+    ],
+    "ruta": "excluida"
+  },
+  {
+    "id": "linkedin-4495559030",
+    "title": "Asesor de Cobranzas",
+    "company": "BKC Business Solutions",
+    "url": "https://pe.linkedin.com/jobs/view/asesor-de-cobranzas-at-bkc-business-solutions-4495559030",
+    "source": "LinkedIn Jobs Perú (ficha directa)",
+    "other_source_urls": [],
+    "status": "closed",
+    "employer_sector": "private",
+    "checked_on": "2026-12-01",
+    "found_on": "2026-11-28",
+    "modality": "100% remoto; media jornada",
+    "location": "Perú (remoto)",
+    "salary_text": "No publicado",
+    "level": "A",
+    "scores": {
+      "a": 82,
+      "b": 67,
+      "c": 72,
+      "d": 85
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Exige 6 meses en cobranzas telefónicas/call center y secundaria; la experiencia del perfil en cobranzas y negociación supera ese umbral.",
+      "b": "Aprovecha la experiencia documentada de cobranzas; ofrece capacitación y línea de carrera, aunque la labor no es de datos.",
+      "c": "Remoto y planilla MYPE; el turno de mañana 08:00-13:00 encaja, pero hay sábados ocasionales y comisiones ligadas a meta; no publica sueldo.",
+      "d": "Ficha abierta con Solicitar, requisitos y turnos claros; se desconoce si el equipo e internet del usuario cumplen los mínimos técnicos."
+    },
+    "mandatory_gap": null,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "Secundaria completa",
+        "Mínimo 6 meses de experiencia en cobranzas telefónicas o call center",
+        "PC/laptop Intel Core i5 8.ª generación o AMD Ryzen 5, RAM 8 GB, SSD 256 GB y Windows 11",
+        "Internet fijo 50 Mbps por Ethernet y headset USB",
+        "Disponibilidad para uno de los turnos"
+      ],
+      "desirable": [
+        "Experiencia con carteras financieras vencidas o castigadas"
+      ],
+      "unclear": [
+        "Sueldo fijo y cuantía de comisiones",
+        "Si habrá disponibilidad del usuario para sábados de inicio/cierre de mes",
+        "Si el equipo del usuario pasa la validación técnica"
+      ]
+    },
+    "evidence": [
+      "2026-11-28: ficha directa de LinkedIn abierta; botón Solicitar visible y anuncio con condiciones completas.",
+      "La ficha ofrece turno mañana 08:00-13:00, remoto 100%, planilla MYPE y trabajo de lunes a viernes con sábados ocasionales."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "gaps": [
+      "Requisitos de hardware, internet por Ethernet y espacio de trabajo en casa no confirmados.",
+      "Sueldo no publicado; el componente variable depende de cumplir una meta."
+    ],
+    "recommendation": "CONSIDERAR Cerrada al 2026-12-01: LinkedIn muestra «No se aceptan solicitudes en estos momentos».",
+    "warnings": [
+      "Solo el turno mañana termina antes de las 19:00; el turno tarde de 15:00-20:00 excede el horario preferido.",
+      "Sábados ocasionales a inicio/cierre de mes.",
+      "No presentar la atención al cliente como su línea; el encaje es gestión de cobranzas y negociación."
+    ],
+    "ruta": "escalon2"
+  },
+  {
+    "id": "linkedin-4490961828",
+    "title": "Ejecutivo Back Office para Claro Reclamos (Remoto desde el 3er mes)",
+    "company": "IBR Latam Oficial",
+    "url": "https://pe.linkedin.com/jobs/view/ejecutivo-back-office-para-claro-reclamos-remoto-desde-el-3er-mes-at-ibr-latam-4490961828",
+    "source": "LinkedIn Jobs Perú (ficha directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-11-28",
+    "found_on": "2026-11-28",
+    "modality": "Presencial en Santa Anita 2 meses; remoto desde el 3.er mes sujeto a indicadores",
+    "location": "Santa Anita, Lima; remoto después de 2 meses",
+    "salary_text": "S/ 1.230 básico + variable hasta S/ 500 + bonos de continuidad y movilidad aproximados de S/ 200 al mes",
+    "level": "A",
+    "scores": {
+      "a": 66,
+      "b": 71,
+      "c": 76,
+      "d": 85
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Exige 6 meses como back office en call center; el CV documenta 3 meses en analítica/back office y más experiencia en cobranza/calidad en call center, pero no confirma 6 meses de back office.",
+      "b": "Trabajo de reclamos y operaciones back office con transición posible a remoto; encaja de forma transferible con manejo documental y seguimiento.",
+      "c": "Planilla completa, Santa Anita durante 2 meses, sueldo base y variable publicados, horarios dentro de 07:00-18:00; requiere trabajar de lunes a sábado con descanso fijo domingo.",
+      "d": "Ficha directa abierta con requisitos, horario, pago y transición de modalidad publicados."
+    },
+    "mandatory_gap": null,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "Disponibilidad para trabajo presencial en Santa Anita por 2 meses; remoto desde el 3.er mes sujeto a indicadores",
+        "Mínimo 6 meses de experiencia como back office en call center",
+        "Disponibilidad full time de lunes a sábado en turnos rotativos 07:00-16:00, 08:00-17:00 o 09:00-18:00; descanso fijo domingo"
+      ],
+      "desirable": [
+        "Experiencia en telecomunicaciones"
+      ],
+      "unclear": [
+        "Si la experiencia documentada de cobranzas/calidad de call center califica como experiencia back office para el requisito de 6 meses"
+      ]
+    },
+    "evidence": [
+      "2026-11-28: ficha directa LinkedIn abierta, botón Solicitar visible; publicada hace unas 12 horas al comprobar.",
+      "La ficha informa planilla completa, sede Santa Anita los primeros dos meses, modalidad remota desde el tercer mes sujeta a indicadores y turnos hasta las 18:00."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "gaps": [
+      "No está demostrado que la experiencia explícita de back office en call center llegue a 6 meses.",
+      "La jornada incluye sábados y turnos rotativos entre horarios de día."
+    ],
+    "recommendation": "CONSIDERAR",
+    "warnings": [
+      "Confirmar si sus funciones anteriores satisfacen el requisito específico de 6 meses en back office de call center.",
+      "El trabajo de lunes a sábado puede no ajustarse a la preferencia declarada de evitar rotación que incluya fines de semana.",
+      "El remoto del tercer mes depende de indicadores; no es una condición garantizada desde el inicio."
+    ],
+    "ruta": "excluida"
+  },
+  {
+    "id": "linkedin-4492060231",
+    "title": "Analista datos Junior",
+    "company": "Inetum",
+    "url": "https://pe.linkedin.com/jobs/view/analista-datos-junior-at-inetum-4492060231",
+    "source": "LinkedIn Jobs Perú (ficha directa)",
+    "other_source_urls": [
+      "https://pe.linkedin.com/jobs/view/analista-datos-junior-at-inetum-4465580603"
+    ],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-11-28",
+    "found_on": "2026-11-28",
+    "modality": "Tiempo completo; modalidad no publicada",
+    "location": "Área metropolitana de Lima (sede específica no publicada)",
+    "salary_text": "No publicado",
+    "level": "B",
+    "scores": {
+      "a": 76,
+      "b": 87,
+      "c": 59,
+      "d": 84
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide 6-12 meses de análisis de datos, Power BI y Excel intermedio; la experiencia en datos/reportes está documentada, pero los niveles de herramientas no están acreditados.",
+      "b": "Funciones de análisis, dashboards y decisiones; planilla, tarjeta de alimentos, capacitación y línea de carrera.",
+      "c": "Planilla y beneficios publicados, pero faltan salario, sede exacta, modalidad y horario.",
+      "d": "Anuncio directo abierto con botón Solicitar y requisitos/beneficios visibles; proceso de postulación sin fecha límite publicada."
+    },
+    "mandatory_gap": null,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "6 meses a 1 año de experiencia en análisis de datos",
+        "Manejo de Power BI para dashboards y visualización",
+        "Excel intermedio",
+        "Capacidad de análisis, comunicación y trabajo en equipo"
+      ],
+      "desirable": [
+        "Conocimiento de SQL"
+      ],
+      "unclear": [
+        "Nivel real del usuario en Power BI y Excel intermedio",
+        "Sede exacta, modalidad y horario",
+        "Remuneración"
+      ]
+    },
+    "evidence": [
+      "2026-11-28: ficha directa de LinkedIn abierta; botón Solicitar visible; publicada hace aproximadamente una semana.",
+      "La ficha pide 6 meses a 1 año de análisis de datos, Power BI y Excel intermedio; publica planilla y beneficios.",
+      "Ficha directa LinkedIn mostraba Solicitar y 69 solicitudes; hace una semana al 2026-10-15.",
+      "Planilla con beneficios, tarjeta de alimentos, capacitación y línea de carrera.",
+      "CV documenta análisis/validación de datos y reportes Excel/Power BI en varios periodos."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": true,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": false
+    },
+    "gaps": [
+      "El perfil declara Power BI y Excel, pero no especifica nivel de dominio.",
+      "La ubicación se limita al área metropolitana de Lima y no confirma una sede dentro del radio aceptado.",
+      "Salario, horario y modalidad no publicados.",
+      "Excel intermedio no demostrado.",
+      "No inferir duración de experiencia sumando periodos superpuestos; revisar cronología ante mínimo exacto."
+    ],
+    "recommendation": "CONSIDERAR; confirmar Excel intermedio y preguntar salario/modalidad. Alto valor profesional.",
+    "warnings": [
+      "Confirmar modalidad/sede y el nivel requerido de Power BI y Excel antes de priorizar; no asumir que el nivel intermedio está cubierto.",
+      "69 solicitudes es señal de competencia, no probabilidad estadística."
+    ],
+    "ruta": "ti_practicas"
+  },
+  {
+    "id": "linkedin-4487977499",
+    "title": "Asistente Jr de Analisis de Datos",
+    "company": "EY",
+    "url": "https://pe.linkedin.com/jobs/view/asistente-jr-de-analisis-de-datos-at-ey-4487977499",
+    "source": "LinkedIn Jobs Perú (ficha directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-11-28",
+    "found_on": "2026-11-28",
+    "modality": "Tiempo completo; modalidad no publicada",
+    "location": "Área metropolitana de Lima (sede específica no publicada)",
+    "salary_text": "No publicado",
+    "level": "B",
+    "scores": {
+      "a": 32,
+      "b": 84,
+      "c": 52,
+      "d": 78
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Exige SQL avanzado e inglés avanzado; el usuario declara inglés B1 y no acredita SQL avanzado.",
+      "b": "Trabajo de datos, analítica y herramientas cloud con valor profesional, pero requisitos técnicos/idioma no alineados.",
+      "c": "Modalidad, sede, sueldo y horario no publicados.",
+      "d": "Ficha de LinkedIn abierta con botón Solicitar y requisitos visibles; más de 200 solicitudes en una semana."
+    },
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": {
+      "mandatory": [
+        "Estudiante desde 7.º ciclo o egresado de carreras listadas o afines",
+        "Tercio superior o más",
+        "SQL avanzado",
+        "Inglés avanzado",
+        "Conocimiento teórico y práctico de Data Analytics"
+      ],
+      "desirable": [
+        "Python, Databricks o Power Automate"
+      ],
+      "unclear": [
+        "Sede, modalidad, horario y salario"
+      ]
+    },
+    "evidence": [
+      "2026-11-28: ficha directa de LinkedIn abierta con botón Solicitar; publicada hace alrededor de una semana y con más de 200 solicitudes.",
+      "Requisitos del anuncio leídos en la ficha: SQL avanzado e inglés avanzado."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": true,
+      "operations_backoffice_logistics": false,
+      "learning_path": true,
+      "conditions_evidence_sufficient": false
+    },
+    "gaps": [
+      "Inglés avanzado requerido; el usuario declaró B1.",
+      "SQL avanzado no consta en el perfil.",
+      "El requisito de tercio superior y la equivalencia de la carrera no están confirmados."
+    ],
+    "recommendation": "NO PRIORIZAR",
+    "warnings": [
+      "La ficha está abierta, pero inglés avanzado es incompatible con el nivel declarado B1; no presentarlo como elegible.",
+      "El título junior/asistente se acompaña de requisitos técnicos altos para un perfil de entrada."
+    ],
+    "ruta": "ti_practicas"
+  },
+  {
+    "id": "linkedin-4462038505",
+    "title": "Data Analyst Logística",
+    "company": "Tottus",
+    "url": "https://pe.linkedin.com/jobs/view/data-analyst-log%C3%ADstica-at-tottus-4462038505",
+    "source": "LinkedIn Jobs Perú (ficha directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-11-28",
+    "found_on": "2026-11-28",
+    "modality": "Tiempo completo; modalidad no publicada",
+    "location": "Lima, Perú (sede específica no publicada)",
+    "salary_text": "No publicado",
+    "level": "B",
+    "scores": {
+      "a": 48,
+      "b": 84,
+      "c": 49,
+      "d": 82
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide 2 años como analista de datos o similar y SQL, Excel y Looker/BI; el perfil acredita experiencia afín, pero no confirma dos años ni niveles de herramientas.",
+      "b": "Reportería integral, limpieza y transformación de datos para planificación y logística: alto valor para avanzar hacia análisis de datos.",
+      "c": "Sueldo, sede, modalidad y horario no publicados; sólo consta jornada completa.",
+      "d": "Ficha directa abierta con botón Solicitar y pasos iniciales de selección visibles; proceso por Aira."
+    },
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": {
+      "mandatory": [
+        "SQL, Excel y Looker o BI",
+        "Título en Economía, Administración, Estadística o carrera afín",
+        "Desde 2 años de experiencia como analista de datos o rol similar"
+      ],
+      "desirable": [
+        "GCP BigQuery"
+      ],
+      "unclear": [
+        "Sede, modalidad, horario y remuneración",
+        "Si Ciencia Política se consideraría carrera afín"
+      ]
+    },
+    "evidence": [
+      "2026-11-28: ficha directa de LinkedIn abierta; botón Solicitar visible; publicación reciente indicada en la ficha.",
+      "Requisitos leídos: SQL, Excel, Looker/BI y dos años de experiencia; el flujo inicial remite a Aira."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": true,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": false
+    },
+    "gaps": [
+      "No se confirman dos años acumulados en análisis de datos/rol similar usando periodos no superpuestos.",
+      "El nivel de SQL, Excel y BI no está documentado.",
+      "La sede específica en Lima no está publicada, así que compatibilidad geográfica sin confirmar."
+    ],
+    "recommendation": "NO PRIORIZAR",
+    "warnings": [
+      "La ficha está abierta, pero los requisitos de dos años y herramientas son barreras no acreditadas.",
+      "No asumir que una vacante marcada Lima corresponde a una sede geográficamente aceptable."
+    ],
+    "ruta": "ti_practicas"
+  },
+  {
+    "id": "computrabajo-asesor-cobranza-1400-lunes-viernes-santa-anita",
+    "title": "Asesor de Cobranza / Planilla Completa / Lunes a Viernes / Comisiones Ilimitadas",
+    "company": "Importante empresa del sector (contact center; empleador no publicado)",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-de-cobranza-planilla-completa-lunes-a-viernes-comisiones-ilimitadas-ingreso-inmediato-en-santa-anita-8197F1FD78EEA82861373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, tiempo completo, lunes a viernes 08:00-18:30",
+    "location": "Santa Anita, Lima",
+    "salary_text": "S/ 1.400 fijo + comisiones ilimitadas; planilla completa desde el primer día de capacitación",
+    "level": "A",
+    "scores": {
+      "a": 93,
+      "b": 59,
+      "c": 87,
+      "d": 87
+    },
+    "score_components": {
+      "a": [
+        95,
+        92,
+        90,
+        85,
+        100
+      ],
+      "b": [
+        35,
+        65,
+        65,
+        80,
+        70
+      ],
+      "c": [
+        95,
+        85,
+        85,
+        75
+      ],
+      "d": [
+        85,
+        90,
+        90,
+        80
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide 1 año de cobranzas por call center y secundaria completa: el perfil acredita asesor de cobranzas y calidad en Grupo V&V 2019-2021, sin requisito educativo excluyente.",
+      "b": "Cobranza telefónica de mora preventiva: operación pura, sin análisis de datos ni reporting.",
+      "c": "Santa Anita, lunes a viernes 08:00-18:30, descanso fijo sábados, domingos y feriados, contrato a plazo indeterminado y planilla completa desde el primer día.",
+      "d": "Ficha completa y postulación en un clic; no publica el nombre del empleador."
+    },
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": {
+      "mandatory": [
+        "1 año de experiencia en cobranzas por call center (indispensable)",
+        "Secundaria completa o estudios superiores en curso, culminados o inconclusos",
+        "Disponibilidad para trabajar presencialmente en Santa Anita",
+        "Negociación y recuperación de cartera"
+      ],
+      "desirable": [
+        "Experiencia en mora preventiva"
+      ],
+      "unclear": [
+        "Nombre del empleador, que no se publica",
+        "Comisión promedio real"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta en Computrabajo; horario L-V 08:00-18:30, descanso fijo sábados, domingos y feriados.",
+      "Funciones textuales: gestiones telefónicas de cobranza a clientes con obligaciones próximas a vencer, negociación y registro de compromisos de pago."
+    ],
+    "gaps": [
+      "El empleador no se identifica en la ficha; confirmarlo antes de postular.",
+      "El fijo de S/1.400 queda por debajo de la expectativa de S/1.500, pero por encima del mínimo vital."
+    ],
+    "warnings": [
+      "Parte del ingreso son comisiones; el fijo sí va en planilla.",
+      "Empresa no identificada: verificar razón social y rubro del cliente antes de aceptar."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "POSTULAR PRIORITARIAMENTE: cumple zona, horario de lunes a viernes que termina 18:30, sueldo sobre el mínimo y dominio de cobranzas financieras.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-atento-bbva-cobranzas-ate",
+    "title": "Asesor de Cobranzas BBVA (mora impaga y preventiva) — Av. La Molina 190, Ate",
+    "company": "Atento Perú",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-bbva-cobranzas-busca-asesores-descansa-sabado-y-domingo-fijo-ultimas-vacantes-atencion-al-cliente-sede-santa-anita-o-aledanos-en-ate-493DF1523FA4FA9661373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-bbva-cobranzas-asesor-full-time-lunes-a-viernes-de-730-am-a-630-pm-en-ate-2F50B74BD4726F2D61373E686DCF3405",
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-bbva-cobranzas-asesor-full-time-lunes-a-viernes-de-730-am-a-630-pm-ate-santa-anita-el-agustino-en-santa-anita-F2AC5E4E91C8C92A61373E686DCF3405"
+    ],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial 100%, 48 horas semanales, lunes a viernes 07:30-18:30",
+    "location": "Av. La Molina 190, Ate (a dos cuadras del Óvalo Santa Anita)",
+    "salary_text": "S/ 1.230 + comisiones de S/350-500 aprox. (S/246 en tarjeta de alimentos); planilla desde la firma de contrato",
+    "level": "A",
+    "scores": {
+      "a": 92,
+      "b": 56,
+      "c": 79,
+      "d": 80
+    },
+    "score_components": {
+      "a": [
+        95,
+        90,
+        92,
+        80,
+        100
+      ],
+      "b": [
+        35,
+        60,
+        65,
+        75,
+        65
+      ],
+      "c": [
+        88,
+        75,
+        80,
+        65
+      ],
+      "d": [
+        80,
+        88,
+        75,
+        70
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide experiencia en cobranzas o atención al cliente y secundaria completa; el CV acredita ambas y la ficha no exige formación superior.",
+      "b": "Cobranza telefónica de tramos impaga y preventiva para BBVA: operación, sin análisis.",
+      "c": "Sede en Ate a dos cuadras del Óvalo Santa Anita, lunes a viernes 07:30-18:30 con descanso fijo sábado y domingo; contra: 48 horas y contrato inicial de 6 meses.",
+      "d": "Ficha completa y postulación en un clic; el cronograma publicado quedó desactualizado."
+    },
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": {
+      "mandatory": [
+        "Experiencia en cobranzas o atención al cliente",
+        "Educación secundaria completa",
+        "Disponibilidad presencial en Ate",
+        "Edad desde 19 años, según la ficha"
+      ],
+      "desirable": [
+        "Cartera impaga o preventiva"
+      ],
+      "unclear": [
+        "Cohorte vigente: la ficha publica capacitación del 27/11/2026 y firma del 04/12/2026, fechas ya pasadas",
+        "Comisión promedio real"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta y marcada 'Hace 22 horas (actualizada)'; horario y sede leídos en la ficha.",
+      "Funciones textuales: cobranza telefónica en tramos IMPAGA (deuda de un mes a un año) y PREVENTIVA (deuda de un día a una semana)."
+    ],
+    "gaps": [
+      "El cronograma de la ficha está vencido: confirmar la fecha de la nueva cohorte antes de contar con ingreso inmediato.",
+      "48 horas semanales presenciales."
+    ],
+    "warnings": [
+      "Sueldo base mínimo y comisiones que se pagan desde el segundo mes.",
+      "La ficha fija edad mínima de 19 años."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "POSTULAR PRIORITARIAMENTE: campaña bancaria real, sede a dos cuadras de Santa Anita y horario de lunes a viernes que termina 18:30; confirmar la cohorte vigente.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-ibr-cobranzas-maf-santa-anita",
+    "title": "Asesor de Cobranzas MAF / Cartera Castigada — Santa Anita",
+    "company": "IBR Perú S.A. (IBR Latam)",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-cobranzas-maf-exp-en-cartera-castigada-gana-s1300-planilla-completa-cts-vacacione-buen-clima-laboral-crecimiento-profesional-pagos-puntuales-en-santa-anita-BB09A0564F13589061373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-cobranzas-maf-exp-en-cartera-castigada-gana-s1300-planilla-completa-cts-vacacione-buen-clima-laboral-crecimiento-profesional-pagos-puntuales-en-santa-anita-3D44937FBE0AAA9861373E686DCF3405",
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-de-cobranzas-m-a-f-cartera-castigo-turno-manana-planilla-completa-firma-desde-1er-dia-de-capa-en-santa-anita-A25FB2616E1A2A1161373E686DCF3405"
+    ],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, 48 horas semanales, lunes a viernes 08:00-18:00 y sábado 09:00-12:00",
+    "location": "Santa Anita, Lima",
+    "salary_text": "S/ 1.230 a S/ 1.300 según experiencia + comisiones; planilla completa desde el primer día de capacitación",
+    "level": "A",
+    "scores": {
+      "a": 92,
+      "b": 58,
+      "c": 80,
+      "d": 85
+    },
+    "score_components": {
+      "a": [
+        95,
+        92,
+        90,
+        80,
+        100
+      ],
+      "b": [
+        35,
+        65,
+        65,
+        80,
+        65
+      ],
+      "c": [
+        90,
+        85,
+        65,
+        70
+      ],
+      "d": [
+        85,
+        90,
+        85,
+        80
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide entre 6 meses y 1 año en call center de cobranzas y secundaria completa: el perfil supera el mínimo documentado.",
+      "b": "Cobranza de cartera castigada: operación con metas, sin componente analítico.",
+      "c": "Santa Anita, planilla completa con CTS, gratificaciones y utilidades desde el primer día; contra: sábado fijo de 09:00 a 12:00 y 48 horas.",
+      "d": "Postulación en un clic y requisitos explícitos."
+    },
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": {
+      "mandatory": [
+        "Entre 6 meses y 1 año en call center de cobranzas",
+        "Secundaria completa",
+        "Presencial en la sede de Santa Anita",
+        "Fluidez verbal y compromiso con metas"
+      ],
+      "desirable": [
+        "Experiencia en cartera castigada"
+      ],
+      "unclear": [
+        "Qué significa la sigla MAF en la ficha (no se define)",
+        "Comisión promedio real"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; horario, sueldo y beneficios leídos directamente.",
+      "Texto: 'Lunes a Viernes de 8:00am a 6:00pm | Sabado de 9:00am a 12:00pm (48 horas semanales)'."
+    ],
+    "gaps": [
+      "El sábado fijo de 09:00 a 12:00 consume fin de semana, aunque no sea rotativo.",
+      "El sueldo base queda en el mínimo del rango aceptado."
+    ],
+    "warnings": [
+      "Sábado fijo parcial: la regla del usuario pide evitar fines de semana.",
+      "Comisiones como variable adicional al fijo."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "CONSIDERAR: encaje limpio en zona, sueldo y dominio, con la advertencia del sábado fijo.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-ejecutivo-cobranza-entidades-bancarias-santa-anita",
+    "title": "Ejecutivo de Cobranza Entidades Bancarias (cartera castigada) — Santa Anita",
+    "company": "Importante empresa del sector (empleador no publicado)",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-ejecutivo-de-cobranza-entidades-bancarias-lunes-a-viernes-sueldo-fijo-s1300-comisiones-planilla-mype-santa-anita-sueldo-fijo-comisiones-en-santa-anita-41964007BDDFBE7661373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, lunes a viernes 08:00-18:30",
+    "location": "Santa Anita, Lima",
+    "salary_text": "S/1.300 en el título y S/1.400 en el cuerpo + comisiones; planilla REMYPE desde el primer día",
+    "level": "A",
+    "scores": {
+      "a": 86,
+      "b": 58,
+      "c": 84,
+      "d": 85
+    },
+    "score_components": {
+      "a": [
+        85,
+        85,
+        85,
+        80,
+        100
+      ],
+      "b": [
+        35,
+        65,
+        65,
+        80,
+        65
+      ],
+      "c": [
+        92,
+        80,
+        85,
+        75
+      ],
+      "d": [
+        85,
+        90,
+        85,
+        80
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide mínimo 1 año en cobranzas del rubro bancario: la cobranza está documentada 2019-2021, la banca no; brecha subsanable con cartera castigada.",
+      "b": "Cobranza de cartera castigada de entidades bancarias: operación con metas.",
+      "c": "Santa Anita, lunes a viernes 08:00-18:30, descanso fijo sábado, domingo y feriados, ingreso a planilla REMYPE desde el primer día.",
+      "d": "Ficha clara y postulación en un clic."
+    },
+    "mandatory_gap": false,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "Mínimo 1 año en cobranzas del rubro bancario",
+        "Secundaria completa",
+        "Presencial en Santa Anita"
+      ],
+      "desirable": [
+        "Experiencia en cartera castigada"
+      ],
+      "unclear": [
+        "Monto exacto del fijo: el título dice S/1.300 y el cuerpo S/1.400",
+        "Nombre del empleador"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; texto con horario, planilla REMYPE y 15 días de vacaciones.",
+      "Funciones: administrar la cobranza de clientes de entidades bancarias en cartera castigada."
+    ],
+    "gaps": [
+      "La experiencia bancaria directa no está documentada; sí la cobranza y la cartera castigada.",
+      "El sueldo fijo aparece con dos cifras distintas en la misma ficha."
+    ],
+    "warnings": [
+      "Empresa no identificada.",
+      "Comisiones como parte del ingreso."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "CONSIDERAR: buen horario y zona, con brecha menor en experiencia bancaria directa.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-asistente-cobranzas-industrial-santa-anita",
+    "title": "Asistente de Cobranzas (rubro industrial) — Santa Anita, 08:00-18:35",
+    "company": "Importante empresa del sector industrial (empleador no publicado)",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asistente-de-cobranzas-santa-anita1400planilla-completalunes-a-viernes-rubro-industriallinea-de-carrera8am-a-635pm-en-santa-anita-3B7704E2D959A98661373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, lunes a viernes 08:00-18:35",
+    "location": "Santa Anita, Lima",
+    "salary_text": "S/ 1.350; contrato por inicio o incremento de actividad",
+    "level": "A",
+    "scores": {
+      "a": 74,
+      "b": 65,
+      "c": 81,
+      "d": 83
+    },
+    "score_components": {
+      "a": [
+        70,
+        75,
+        80,
+        85,
+        60
+      ],
+      "b": [
+        55,
+        70,
+        70,
+        65,
+        70
+      ],
+      "c": [
+        92,
+        75,
+        80,
+        70
+      ],
+      "d": [
+        80,
+        85,
+        85,
+        80
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide 1 año en cobranzas y estudios en Administración, Contabilidad o Finanzas: la experiencia calza, la formación declarada es Ciencia Política.",
+      "b": "Cobranza administrativa con reportes, conciliación de pagos y apoyo a mejora continua: roza back office financiero.",
+      "c": "Santa Anita, lunes a viernes 08:00-18:35, sin sábado; contra: contrato temporal y sueldo medio.",
+      "d": "Postulación en un clic; el filtro real es la formación."
+    },
+    "mandatory_gap": false,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "1 año de experiencia en cobranzas, preferentemente en empresas industriales o comerciales",
+        "Estudios técnicos o universitarios en Administración, Contabilidad, Finanzas o afines",
+        "Cobranza telefónica, conciliación de pagos y reportes"
+      ],
+      "desirable": [
+        "Experiencia en facturación y cuentas por cobrar"
+      ],
+      "unclear": [
+        "Nombre del empleador",
+        "Si aceptan carreras no administrativas"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; funciones de seguimiento de facturas, conciliación bancaria y reportes de morosidad.",
+      "Horario publicado: 08:00 a 18:35, lunes a viernes, en Santa Anita."
+    ],
+    "gaps": [
+      "Formación en administración, contabilidad o finanzas no acreditada.",
+      "El contrato es temporal, no planilla indeterminada."
+    ],
+    "warnings": [
+      "El título anuncia S/1.400 y el cuerpo S/1.350.",
+      "No publica el nombre de la empresa."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": true,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "CONSIDERAR: buen horario y zona, con brecha de formación y contrato temporal.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-partner-service-cobranza-castigo-santa-anita",
+    "title": "Asesor de Cobranza Castigo / Bancario — Santa Anita (presencial)",
+    "company": "Partner Service S.A.C.",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-de-cobranza-bancario-castigo-santa-anita-presencial-santa-anita-en-santa-anita-C4A6AEF8A099164C61373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-postula-ya-asesor-de-cobranza-bancario-castigo-santa-anita-presencial-santa-anita-en-santa-anita-74F15BA14B20090661373E686DCF3405",
+      "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-asesor-de-cobranza-bancario-castigo-santa-anitaingreso-directo-presencial-santa-anita-en-ate-E056B24510CA0C1B61373E686DCF3405"
+    ],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, lunes a viernes 08:00-18:00 y sábado 09:00-12:00",
+    "location": "Santa Anita, Lima (variante en Ate)",
+    "salary_text": "S/ 1.230 fijo + comisiones ilimitadas; contrato por inicio o incremento de actividad",
+    "level": "A",
+    "scores": {
+      "a": 88,
+      "b": 52,
+      "c": 74,
+      "d": 85
+    },
+    "score_components": {
+      "a": [
+        90,
+        85,
+        88,
+        80,
+        100
+      ],
+      "b": [
+        30,
+        60,
+        65,
+        60,
+        55
+      ],
+      "c": [
+        90,
+        70,
+        60,
+        65
+      ],
+      "d": [
+        80,
+        90,
+        85,
+        85
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Solo pide secundaria completa y habilidades de negociación; la cobranza está documentada.",
+      "b": "Cobranza de castigo telefónica: operación pura y repetitiva.",
+      "c": "Santa Anita o Ate, pero con sábado fijo de 09:00 a 12:00 y contrato por inicio de actividad.",
+      "d": "Ficha completa y postulación en un clic."
+    },
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": {
+      "mandatory": [
+        "Educación secundaria completa",
+        "Negociación, comunicación clara y escucha activa",
+        "Disponibilidad presencial en Santa Anita o Ate"
+      ],
+      "desirable": [
+        "Experiencia previa en cobranzas"
+      ],
+      "unclear": [
+        "A qué banco pertenece la cartera",
+        "Comisión promedio real"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; texto: 'Lunes a viernes, de 8:00 a.m. a 6:00 p.m. y sábado de 9:00 a.m. a 12:00 p.m. presencial'.",
+      "La empresa se presenta como BPO del sector telecomunicaciones; la campaña publicada es de cobranza bancaria castigo."
+    ],
+    "gaps": [
+      "Sábado fijo de tres horas.",
+      "Contrato por inicio de actividad, no indeterminado."
+    ],
+    "warnings": [
+      "Sábado fijo: incumple el criterio de no trabajar fines de semana.",
+      "BPO de telecomunicaciones: el dominio financiero depende de la cartera asignada."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "CONSIDERAR solo si se acepta el sábado fijo; por lo demás encaja en zona, sueldo y dominio.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-phoeninca-cobranza-temprana-remoto",
+    "title": "Asesor(a) de Cobranza Temprana — 100% remoto (planes de salud y seguros)",
+    "company": "Phoeninca",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-ingreso-inmediato-asesor-de-cobranzas-temprana-remoto-full-time-comisiones-en-san-isidro-ABA0E47D7CC95DD061373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "100% remoto, tiempo completo, lunes a viernes 08:00-18:00 y sábado 09:00-12:00",
+    "location": "Remoto (empresa con sede en San Isidro)",
+    "salary_text": "S/ 1.300 + comisiones; ingreso directo desde el primer día",
+    "level": "A",
+    "scores": {
+      "a": 82,
+      "b": 52,
+      "c": 72,
+      "d": 83
+    },
+    "score_components": {
+      "a": [
+        80,
+        75,
+        85,
+        80,
+        100
+      ],
+      "b": [
+        30,
+        60,
+        65,
+        60,
+        55
+      ],
+      "c": [
+        85,
+        65,
+        65,
+        65
+      ],
+      "d": [
+        80,
+        85,
+        85,
+        80
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide 6 meses en cobranza temprana y secundaria completa: el perfil cumple; el producto de seguros es experiencia nueva.",
+      "b": "Cobranza telefónica remota: poco valor curricular, costo de traslado cero.",
+      "c": "Remoto y sin traslado, pero con sábado fijo, contrato por inicio de actividad y sueldo cerca del mínimo.",
+      "d": "Ficha completa; postulación en un clic."
+    },
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": {
+      "mandatory": [
+        "6 meses de experiencia en cobranza temprana",
+        "Secundaria completa",
+        "Edad entre 20 y 50 años, según la ficha"
+      ],
+      "desirable": [
+        "Experiencia en productos de salud o seguros"
+      ],
+      "unclear": [
+        "Si la gestión incluye venta además de cobranza",
+        "Comisión promedio real"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; modalidad REMOTA declarada y horario L-V 08:00-18:00 más sábado 09:00-12:00.",
+      "Producto declarado: planes de salud y seguros."
+    ],
+    "gaps": [
+      "El dominio es seguros/salud, no cartera bancaria; encaje financiero parcial.",
+      "Sábado fijo de tres horas."
+    ],
+    "warnings": [
+      "Cobranza de primas de seguros: confirmar que no se exija venta.",
+      "Sábado fijo."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": false,
+      "operations_backoffice_logistics": true,
+      "learning_path": false,
+      "conditions_evidence_sufficient": true
+    },
+    "recommendation": "CONSIDERAR: es la opción remota disponible, pero el producto es seguros y hay sábado fijo.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "computrabajo-conte-group-analista-creditos-cobranzas-ate",
+    "title": "Analista de Créditos y Cobranzas — Ate",
+    "company": "Conte Group S.A.C.",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-analista-de-creditos-y-cobranzas-en-ate-5BA1172BFEDD4AF861373E686DCF3405",
+    "source": "Computrabajo Perú (ficha abierta, lectura directa)",
+    "other_source_urls": [],
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-10",
+    "found_on": "2026-12-10",
+    "modality": "Presencial, tiempo completo (horario no publicado)",
+    "location": "Ate, Lima",
+    "salary_text": "S/ 1.890",
+    "level": "A",
+    "scores": {
+      "a": 67,
+      "b": 73,
+      "c": 75,
+      "d": 74
+    },
+    "score_components": {
+      "a": [
+        60,
+        70,
+        70,
+        80,
+        55
+      ],
+      "b": [
+        75,
+        70,
+        75,
+        70,
+        75
+      ],
+      "c": [
+        90,
+        75,
+        50,
+        75
+      ],
+      "d": [
+        70,
+        75,
+        80,
+        70
+      ]
+    },
+    "score_confidence": "estimated",
+    "score_notes": {
+      "a": "Pide bachiller en Administración o Contabilidad y 2 años en créditos y cobranzas: la cobranza está documentada, la evaluación de crédito y la carrera no.",
+      "b": "Mezcla evaluación de crédito, control de morosidad y reportes: el rol más cercano a back office financiero de esta pasada.",
+      "c": "Ate y sueldo sobre el promedio del segmento; el horario no se publica.",
+      "d": "Ficha clara y postulación en un clic; el filtro es la formación."
+    },
+    "mandatory_gap": false,
+    "barrier": "moderate",
+    "requirements": {
+      "mandatory": [
+        "Bachiller en Administración, Contabilidad o carreras afines",
+        "2 años de experiencia en créditos y cobranzas",
+        "Excel intermedio y gestión de cartera"
+      ],
+      "desirable": [
+        "ERP SIDIGE",
+        "Gestión de riesgos",
+        "Actualización tributaria"
+      ],
+      "unclear": [
+        "Horario exacto",
+        "Si aceptan bachilleres de otras carreras"
+      ]
+    },
+    "evidence": [
+      "2026-12-10: ficha abierta; salario S/1.890 y funciones de evaluación de expedientes, líneas de crédito y control de morosidad.",
+      "Sector financiero/no bancario; sede Ate."
+    ],
+    "gaps": [
+      "Formación en administración o contabilidad no acreditada.",
+      "Evaluación de crédito no está en el CV; sí cobranzas y control documentario."
+    ],
+    "warnings": [
+      "El horario no se publica: puede terminar después de las 19:00."
+    ],
+    "fit": {
+      "documented_transferable_fit": true,
+      "data_tasks": true,
+      "operations_backoffice_logistics": true,
+      "learning_path": true,
+      "conditions_evidence_sufficient": false
+    },
+    "recommendation": "CONSIDERAR: mejor sueldo del grupo y tareas de back office financiero, con brechas de formación y horario sin publicar.",
+    "ruta": "escalon2"
+  },
+  {
+    "id": "cofide-asistente-splaft-cumplimiento-833755",
+    "title": "Asistente del SPLAFT y Cumplimiento",
+    "company": "COFIDE (Corporación Financiera de Desarrollo S.A.)",
+    "url": "https://convocatoriasperu.net.pe/servir/asistente-del-splaft-y-cumplimiento-servir-833755-asistentedel",
+    "source": "Convocatorias Perú (ficha Talento Perú / SERVIR 833755)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "riesgo_mis",
+    "location": "Lima, Lima (distrito no publicado en la ficha)",
+    "modality": "No publicada (régimen D.Leg. 728)",
+    "salary_text": "S/ 3,367 mensuales",
+    "call": "Talento Perú / SERVIR 833755 - Asistente del SPLAFT y Cumplimiento",
+    "closing_date": "2027-01-04",
+    "scores": {
+      "a": 55,
+      "b": 82,
+      "c": 66,
+      "d": 55
+    },
+    "score_notes": "A: cumple experiencia general (5a9m) y experiencia de asistente; bachiller en carrera no listada pero podria encajar en 'afines'; falta acreditar especializacion/cursos en SPLAFT, prevencion del delito o compliance. B: maxima cercania a la meta (SPLAFT en COFIDE, entidad objetivo), aprendizaje alto y sueldo publicado. C: Lima, regimen 728 y sueldo publicado; modalidad y beneficios no publicados. D: postulacion por portal publico con expediente y cierre 04/01/2027.",
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": [
+      "Bachiller en Derecho, Contabilidad, Administracion, Economia, Ingenieria Industrial u otras carreras afines",
+      "2 anos minimo de experiencia laboral general contada desde egresado",
+      "1 ano en puestos de asistente o trainee o de similares caracteristicas y responsabilidades",
+      "Cursos en temas relacionados a SPLAFT, prevencion del delito, compliance y/o afines",
+      "Conocimientos en SPLAFT, prevencion del delito, compliance y/o afines",
+      "Regimen D.Leg. 728, 1 plaza, sede Lima"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19: Convocatorias Peru (Talento Peru/SERVIR 833755) muestra COFIDE, Asistente del SPLAFT y Cumplimiento, S/ 3,367 mensuales, 1 plaza, Lima, D.Leg. 728, con requisitos de bachiller, 2 anos generales, 1 ano de asistente/trainee y cursos/conocimientos en SPLAFT, prevencion del delito o compliance. Cierre 2027-01-04 segun la pista de Talento Peru 833755.",
+    "gaps": [
+      "Sin curso/especializacion acreditada en SPLAFT, prevencion del delito o compliance (el diplomado de 220 h es en Estados Financieros)",
+      "Ciencia Politica no figura en la lista de carreras; confirmar si entra en 'afines'",
+      "Sin experiencia especifica previa en SPLAFT"
+    ],
+    "warnings": [
+      "El obligatorio de especializacion en SPLAFT/compliance es brecha crítica y bloquea postulacion prioritaria",
+      "La ficha agregadora no muestra cronograma ni bases oficiales; verificar fechas y anexos en Talento Peru"
+    ],
+    "recommendation": "Guardar como objetivo principal de la ruta SPLAFT: encaje alto con la meta y entidad prioritaria, pero cerrar primero la brecha de cursos en SPLAFT/compliance y confirmar que Ciencia Politica es carrera afín."
+  },
+  {
+    "id": "cofide-asistente-fideicomisos-832728",
+    "title": "Asistente de Fideicomisos",
+    "company": "COFIDE (Corporación Financiera de Desarrollo S.A.)",
+    "url": "https://convocatoriasperu.net.pe/servir/asistente-de-fideicomisos-servir-832728-asistentedef",
+    "source": "Convocatorias Perú (ficha Talento Perú / SERVIR 832728)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "San Isidro, Lima",
+    "modality": "No publicada (regimen D.Leg. 728)",
+    "salary_text": "S/ 3,354 mensuales",
+    "call": "Talento Perú / SERVIR 832728 - Asistente de Fideicomisos",
+    "closing_date": "2026-12-21",
+    "scores": {
+      "a": 58,
+      "b": 64,
+      "c": 68,
+      "d": 60
+    },
+    "score_notes": "A: cumple 2 anos de experiencia general y 1 ano en puesto de asistente/auxiliar; formacion en Administracion, Finanzas, Contabilidad, Derecho, Ingenieria Industrial o afines, con Ciencia Politica no listada. B: puesto de back office financiero en COFIDE con aprendizaje en fideicomisos y Ley 26702, cercania media a la meta. C: San Isidro, D.Leg. 728 y sueldo publicado; modalidad y beneficios no publicados. D: plazo corto (21/12/2026) y portal publico con expediente.",
+    "mandatory_gap": null,
+    "barrier": "moderate",
+    "requirements": [
+      "Bachiller en Administracion, Finanzas, Contabilidad, Derecho, Ingenieria Industrial o afines (indispensable)",
+      "2 anos minimo de experiencia laboral general desde egresado, o 1 ano y haber aprobado Talento COFIDE de las dos ultimas ediciones (indispensable)",
+      "1 ano en puesto de asistente, trainee, auxiliar o similares (indispensable)",
+      "Titulo profesional y/o especializacion (deseable)",
+      "Cursos en administracion de fideicomisos y/o afines (deseable)",
+      "Conocimientos en administracion de fideicomisos y Ley N° 26702 (deseable)"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19: Convocatorias Peru (SERVIR 832728) indica COFIDE, Asistente de Fideicomisos, S/ 3,354 mensuales, 1 plaza, Lima, D.Leg. 728. El Chasquito (fuente SERVIR, actualizado 05/12/2026) precisa San Isidro, S/ 3,354, cierre 21/12/2026. La ficha de YaEmpleo con el mismo puesto mostraba una convocatoria antigua cerrada el 07/12/2026; no corresponde a esta edicion 832728.",
+    "gaps": [
+      "Ciencia Politica no figura en la lista de carreras; confirmar 'afines'",
+      "Sin experiencia en fideicomisos ni conocimiento acreditado de la Ley 26702 (deseables)"
+    ],
+    "warnings": [
+      "Hay dos ediciones con el mismo titulo: la vigente es 832728 (cierra 21/12/2026), no la cerrada del 07/12/2026",
+      "Plazo de postulacion muy corto"
+    ],
+    "recommendation": "Postular si se confirma que Ciencia Politica entra en 'afines'; es una entrada razonable al sector financiero publico, aunque no es ruta directa de riesgo/SPLAFT."
+  },
+  {
+    "id": "cofide-analista-fideicomisos-832725",
+    "title": "Analista de Fideicomisos",
+    "company": "COFIDE (Corporación Financiera de Desarrollo S.A.)",
+    "url": "https://convocatoriasperu.net.pe/servir/analista-de-fideicomisos-servir-832725-analistadefi",
+    "source": "Convocatorias Perú (ficha Talento Perú / SERVIR 832725)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "San Isidro, Lima",
+    "modality": "No publicada (régimen D.Leg. 728)",
+    "salary_text": "S/ 5,331 mensuales",
+    "call": "Talento Perú / SERVIR 832725 - Analista de Fideicomisos",
+    "closing_date": "2026-12-21",
+    "scores": {
+      "a": 48,
+      "b": 66,
+      "c": 68,
+      "d": 60
+    },
+    "score_notes": "A: 4 anos de experiencia general se cumplen (5a9m), pero piden 2 anos en puestos de analista/asistente o similares y formacion en Administracion, Finanzas, Contabilidad, Derecho, Ingenieria Industrial, Economia o afines; Ciencia Politica no esta listada y no hay experiencia fiduciaria. B: analisis financiero y operaciones de fideicomisos en COFIDE, valor profesional medio-alto. C: San Isidro, 728, sueldo publicado; modalidad y beneficios no publicados. D: cierre 21/12/2026 y expediente publico.",
+    "mandatory_gap": null,
+    "barrier": "high",
+    "requirements": [
+      "Bachiller en Administracion, Finanzas, Contabilidad, Derecho, Ingenieria Industrial, Economia o afines (indispensable)",
+      "4 anos minimo de experiencia laboral general desde egresado (indispensable)",
+      "2 anos en puestos de analista, asistente o similares (indispensable)",
+      "Titulo profesional y/o especializacion (deseable)",
+      "Cursos en administracion de fideicomisos y/o afines (deseable)",
+      "Conocimientos en fideicomisos, Ley N° 26702 y matematicas financieras (deseable)"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19: Convocatorias Peru (SERVIR 832725) muestra COFIDE, Analista de Fideicomisos, S/ 5,331 mensuales, 1 plaza, Lima, D.Leg. 728, bachiller en Administracion, Finanzas, Contabilidad, Derecho, Ingenieria Industrial, Economia o afines, 4 anos de experiencia general y 2 anos en puestos de analista/asistente. El Chasquito (fuente SERVIR) indica San Isidro y cierre 21/12/2026.",
+    "gaps": [
+      "Ciencia Politica no figura entre las carreras; confirmar 'afines'",
+      "No se acredita experiencia especifica de 2 anos en fideicomisos o banca de inversion",
+      "Conocimientos de Ley 26702 y matematicas financieras no documentados"
+    ],
+    "warnings": [
+      "Exigencia de 2 anos en puesto similar puede ser brecha obligatoria si no se sustentan tareas equivalentes",
+      "Cierre 21/12/2026"
+    ],
+    "recommendation": "Opcion secundaria: el sueldo y la entidad son atractivos, pero la formacion no listada y la experiencia especifica en fideicomisos hacen la barrera alta."
+  },
+  {
+    "id": "sbs-analista-calidad-de-datos",
+    "title": "Analista de Calidad de Datos",
+    "company": "Superintendencia de Banca, Seguros y AFP (SBS)",
+    "url": "https://yaempleo.net/puestos/analista-de-calidad-de-datos-sbs-dic-2026",
+    "source": "YaEmpleo (ficha SBS / convocatoria diciembre 2026)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "riesgo_mis",
+    "location": "Lima, Perú",
+    "modality": "No publicada (concurso público SBS)",
+    "salary_text": "No publicado (según escala remunerativa de la entidad)",
+    "call": "Concurso Público SBS diciembre 2026 - Analista de Calidad de Datos",
+    "closing_date": "2026-12-31",
+    "scores": {
+      "a": 30,
+      "b": 68,
+      "c": 64,
+      "d": 60
+    },
+    "score_notes": "A: formacion exigida en ingenierias, economia o contabilidad; Ciencia Politica no figura y no se acreditan 3 anos en puestos similares de calidad de datos. B: rol de control y calidad de datos en la SBS, regulador financiero, buena cercania a riesgo/control y aprendizaje. C: Lima, concurso publico, sueldo no publicado (solo escala). D: postulacion virtual con plazo al 31/12/2026 y requisitos documentados.",
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": [
+      "Bachiller o titulo en Ingenieria de Sistemas, Ingenieria Industrial, Ingenieria Informatica, Ingenieria de Software, Ciencias de la Computacion, Economia o Contabilidad",
+      "3 anos de experiencia profesional minima en puestos similares",
+      "1 plaza, Lima"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19: YaEmpleo muestra la convocatoria SBS vigente, Analista de Calidad de Datos, 1 plaza, Lima, cierre de postulacion 31/12/2026, formacion en Ingenieria de Sistemas, Ingenieria Industrial, Ingenieria Informatica, Ingenieria de Software, Ciencias de la Computacion, Economia o Contabilidad, y 3 anos de experiencia profesional minima en puestos similares. Remuneracion: segun escala remunerativa de la entidad.",
+    "gaps": [
+      "Ciencia Politica no esta en la lista de formaciones admitidas",
+      "No se acreditan 3 anos en puestos similares de calidad de datos",
+      "Sueldo no publicado"
+    ],
+    "warnings": [
+      "Brecha critica de formacion y experiencia especifica",
+      "Rol de datos en regulador: encaja como control/calidad en riesgo, no como puesto de TI puro; confirmar funciones en las bases oficiales de la SBS"
+    ],
+    "recommendation": "Guardar como referencia de la SBS; no es postulacion prioritaria hoy por formacion y experiencia especifica incumplidas. Sirve para orientar una ruta futura de gobierno/calidad de datos en el sector financiero."
+  },
+  {
+    "id": "mac-orientador-lima-este-cas-015-2026",
+    "title": "Orientador del Centro MAC Lima Este (CAS N° 015-2026)",
+    "company": "Programa de Mejor Atención al Ciudadano (MAC)",
+    "url": "https://convocatorias.mac.gob.pe:9443/concursos/015-2026-PMAC-UA",
+    "source": "Legalidad.pe (ficha oficial enlazada del Programa MAC)",
+    "status": "verified_open",
+    "employer_sector": "public",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "Santa Anita, Lima (Centro MAC Lima Este, Mall Aventura Santa Anita, Nivel 2)",
+    "modality": "Presencial (CAS, plaza determinada por necesidad transitoria)",
+    "salary_text": "S/ 2,500 mensuales",
+    "call": "CAS N° 015-2026-PMAC-UA - Orientador del Centro MAC Lima Este",
+    "closing_date": "2026-12-21",
+    "scores": {
+      "a": 78,
+      "b": 54,
+      "c": 72,
+      "d": 66
+    },
+    "score_notes": "A: acepta egresados universitarios en Ciencias Politicas; cumple 1 ano de experiencia general y la experiencia especifica de 1 ano en atencion al publico presencial o tecnico administrativo o atencion de servicios es sustentable con cobranzas/back office. B: atencion ciudadana en el Estado, poca cercania a la meta financiera; aprendizaje y estabilidad moderados. C: Santa Anita (zona ideal), CAS, sueldo publicado S/ 2,500, jornada presencial. D: registro en plataforma MAC, plazo corto 21/12/2026 y expediente sencillo.",
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": [
+      "Egresado profesional tecnico (3 o 4 anos) en Administracion, Ciencias de la Comunicacion o Marketing, o egresado universitario en Administracion, Ciencias de la Comunicacion, Ciencias Politicas, Derecho, Economia, Marketing o Psicologia",
+      "1 ano de experiencia general",
+      "1 ano de experiencia especifica en la funcion o materia, que incluya 1 ano en atencion al publico presencial o tecnico administrativo o atencion de servicios",
+      "No requiere cursos o programas de especializacion",
+      "1 plaza, CAS, sede Santa Anita"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19: Legalidad.pe detalla CAS N° 015-2026-PMAC-UA, Orientador del Centro MAC Lima Este, S/ 2,500, 1 vacante, contrato CAS, cierre de postulacion 21/12/2026 de 08:00 a 18:00, sede en Mall Aventura Santa Anita, nivel 2, distrito de Santa Anita. Formacion: egresado universitario en Ciencias Politicas, Derecho, Economia, Administracion, Marketing, Psicologia o Ciencias de la Comunicacion, o tecnico en Administracion/Comunicacion/Marketing; 1 ano general y 1 ano especifico. Enlace oficial: https://convocatorias.mac.gob.pe:9443/concursos/015-2026-PMAC-UA",
+    "gaps": [
+      "La experiencia especifica exige 1 ano en atencion al publico presencial o tecnico administrativo; el CV debe demostrar ese componente"
+    ],
+    "warnings": [
+      "La programacion oficial esta alojada en la plataforma MAC y no se pudo leer por HTTP directo; datos tomados de la ficha espejo de Legalidad.pe",
+      "Cierre en 2 dias (21/12/2026)"
+    ],
+    "recommendation": "Buena opcion escalon2 en el Estado por ubicacion (Santa Anita), carrera admitida y sueldo publicado; postular antes del 21/12 si se acredita el ano de atencion presencial o soporte administrativo."
+  },
+  {
+    "id": "manpower-atencion-chat-yape-bcp-ate-santa-anita",
+    "title": "Atención al Cliente por Canales Escritos (Chat) para YAPE / Planilla BCP / Ate y Santa Anita",
+    "company": "ManpowerGroup (planilla BCP)",
+    "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-atencion-al-cliente-por-canales-escritos-chat-para-yape-planilla-bcp-ate-y-santa-anita-en-santa-anita-074345F08511396961373E686DCF3405",
+    "source": "Computrabajo",
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "Santa Anita, Lima (disponibilidad para laborar en Ate)",
+    "modality": "Presencial, tiempo completo",
+    "salary_text": "S/ 1,799 mensuales; contrato a plazo indeterminado; ingreso a planilla BCP desde el primer día; incentivos, utilidades y beneficios corporativos",
+    "scores": {
+      "a": 88,
+      "b": 70,
+      "c": 83,
+      "d": 82
+    },
+    "score_notes": "A: cumple estudios (bachiller universitario), experiencia minima de 6 meses en atencion al cliente y disponibilidad en Ate/Santa Anita; sobrecalificado en lo academico. B: entrada al dominio financiero via canal escrito de YAPE/BCP, aprendizaje de productos y atencion; no es riesgo/fraude directo. C: zona permitida, planilla BCP indeterminada, sueldo publicado y beneficios; presencial. D: requisitos claros y postulacion por Computrabajo.",
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": [
+      "Estudios tecnicos desde 4to ciclo o universitarios desde 3er ciclo en adelante (truncos, en curso o culminados)",
+      "Experiencia minima de 6 meses en atencion al cliente por telefono, presencial o chat",
+      "Disponibilidad para laborar en Ate",
+      "Atencion escrita por WhatsApp/chat a usuarios de YAPE, con redaccion clara y empatia",
+      "Tiempo completo, presencial, contrato a plazo indeterminado"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19 en Computrabajo: ManpowerGroup, Atencion al Cliente por Canales Escritos (Chat) para YAPE / Planilla BCP / Ate y Santa Anita, Santa Anita, Lima, S/ 1,799 mensuales, contrato a plazo indeterminado, tiempo completo, actualizada hace 22 horas. Funciones: absolver consultas y reclamos por chats de usuarios de YAPE. Requisitos: estudios tecnicos desde 4to ciclo o universitarios desde 3er ciclo, 6 meses minimo en atencion al cliente y disponibilidad para Ate. Ingreso a planilla BCP desde el primer dia.",
+    "gaps": [
+      "Puesto de atencion, no de riesgo/fraude; es puerta de entrada al sector financiero"
+    ],
+    "warnings": [
+      "Campaña YAPE/BCP: canal escrito, pero incluye atencion por WhatsApp y posible atencion telefonica ocasional segun el aviso",
+      "Verificar turno especifico al postular (no publicado en la ficha)"
+    ],
+    "recommendation": "Postulacion prioritaria como puerta de entrada financiera: cumple todos los requisitos, esta en zona y ofrece planilla BCP estable con sueldo publicado."
+  },
+  {
+    "id": "righthand-analista-riesgos-administracion-fondos-remoto",
+    "title": "Analista de Riesgos y Administración de Fondos (remoto)",
+    "company": "RightHand (cliente: gestora de fondos de inversión)",
+    "url": "https://cazvid.com/es/empleo/analista-de-riesgos-y-administracion-de-fondos-98c42036",
+    "source": "CazVid (aviso externo de RightHand); contraste con TrabajosDiarios",
+    "status": "lead",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "riesgo_mis",
+    "location": "Perú (100% remoto)",
+    "modality": "100% remoto, tiempo completo",
+    "salary_text": "No publicado",
+    "scores": {
+      "a": 42,
+      "b": 74,
+      "c": 68,
+      "d": 35
+    },
+    "score_notes": "A: piden bachiller o titulado en Economia, Finanzas, Administracion, Ingenieria Industrial o afines y 1 a 3 anos en analisis financiero, riesgos, banca o fondos; Ciencia Politica no esta listada y esa experiencia especifica no esta documentada. B: alta cercania a riesgo (monitoreo de indicadores, covenants, matriz de riesgos, comites de inversion) y buen aprendizaje. C: 100% remoto y tiempo completo; sueldo y tipo de contrato no publicados. D: estado contradictorio entre fuentes y postulacion por correo segun la ficha, lo que baja facilidad y certeza.",
+    "mandatory_gap": null,
+    "barrier": "high",
+    "requirements": [
+      "Bachiller o titulado en Economia, Finanzas, Administracion, Ingenieria Industrial o carreras afines",
+      "1 a 3 anos de experiencia en analisis financiero, riesgos, banca o fondos de inversion (deseable en deuda privada)",
+      "Analisis de estados financieros e indicadores, evaluacion de riesgos crediticios y covenants financieros",
+      "Excel avanzado y PowerPoint; deseable Power BI e IA",
+      "Preparacion de comites de inversion, actas, monitoreo de riesgos y seguimiento contractual",
+      "Tiempo completo, 100% remoto"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19 en CazVid: RightHand busca Analista de Riesgos y Administracion de Fondos para cliente gestora de fondos de inversion; 100% remoto, tiempo completo, publicada 15/10/2026, 'vigente hasta 18 ene 2027', fuente externa sin verificar. Funciones: soporte a comites de inversion, monitoreo de riesgos y covenants, reportes. La ficha de TrabajosDiarios (abierta el 2026-12-19) describe el mismo puesto y funciones, pero muestra 'Esta oferta de empleo ha expirado' y 'publicado hace mas de 30 dias'.",
+    "gaps": [
+      "Formacion en Economia/Finanzas/Administracion/Ingenieria Industrial o afines; Ciencia Politica requiere confirmacion",
+      "Experiencia especifica de 1 a 3 anos en analisis financiero/riesgos/fondos no documentada directamente",
+      "Experiencia en deuda privada y covenants (deseable)"
+    ],
+    "warnings": [
+      "Estado contradictorio: CazVid lo lista vigente hasta 18/01/2027, pero TrabajosDiarios lo marca expirado",
+      "No se pudo verificar en canal oficial de RightHand; pospostulacion por correo segun la ficha externa",
+      "No publicado el sueldo"
+    ],
+    "recommendation": "Guardar como lead de alto valor formativo en riesgo; verificar vigencia con RightHand antes de invertir tiempo. Si sigue abierto, es muy afin a riesgo pero con brechas de formacion y experiencia especifica."
+  },
+  {
+    "id": "kashio-payments-operations-specialist-remoto",
+    "title": "Payments Operations Specialist",
+    "company": "Kashio",
+    "url": "https://kashio.factorialhr.com/job_posting/payments-operations-specialist-320577",
+    "source": "Kashio Factorial (portal oficial de empleo)",
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "Perú (100% remoto)",
+    "modality": "100% remoto, teletrabajo, jornada completa (temporal), 48 horas semanales rotativas",
+    "salary_text": "No publicado; beneficio: participación en el programa de Stocks de la empresa",
+    "scores": {
+      "a": 44,
+      "b": 66,
+      "c": 72,
+      "d": 74
+    },
+    "score_notes": "A: piden 2 anos en operaciones financieras, pagos, recaudos o conciliaciones, estudios en Administracion, Contabilidad, Ingenieria o afines, Excel intermedio-avanzado e ingles intermedio-avanzado obligatorio; el perfil tiene Excel y experiencia administrativa/financiera parcial, pero Ciencia Politica no esta listada y el ingles B1 puede quedar corto. B: operaciones de pagos y conciliacion en fintech, con exposicion a PLAFT y control de cierres; buena experiencia transferible. C: remoto, jornada completa y stocks, pero contrato temporal y horario rotativo de 48 h; sueldo no publicado. D: postulacion directa via Factorial con requisitos claros.",
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": [
+      "Al menos 2 anos en operaciones financieras, procesos de pagos, recaudos o conciliaciones",
+      "Estudios tecnicos o universitarios en Administracion, Contabilidad, Ingenieria o carreras afines",
+      "Excel intermedio-avanzado (tablas dinamicas, cruces y validacion de grandes volumenes de datos)",
+      "Conocimientos en procesos bancarios de pagos, cortes operativos y plataformas de procesamiento de pagos",
+      "Ingles intermedio-avanzado (lectura tecnica obligatoria)",
+      "Deseables: batch, homebanking/host to host, SQL basico, automatizacion/IA",
+      "100% remoto, tiempo completo, 48 h semanales rotativas, contrato temporal"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19 en kashio.factorialhr.com: Payments Operations Specialist, Kashio, temporal, jornada completa, teletrabajo. Funciones: ejecutar payins, payouts y reconciliaciones, control de cierres, gestion de datos, trazabilidad documental, soporte y cumplimiento (SI, PDP, PLAFT). Requisitos indispensables: al menos 2 anos en operaciones financieras/pagos/recaudos/conciliaciones, estudios tecnicos o universitarios en Administracion, Contabilidad, Ingenieria o afines, Excel intermedio-avanzado, conocimientos de procesos bancarios de pagos e ingles intermedio-avanzado. Condiciones: 100% remoto, 48 h semanales rotativas, programa de stocks. No publica sueldo.",
+    "gaps": [
+      "Formacion en Administracion, Contabilidad, Ingenieria o afines; Ciencia Politica no esta listada",
+      "Ingles intermedio-avanzado obligatorio frente a B1 del perfil",
+      "2 anos especificos en operaciones financieras/pagos/recaudos/conciliaciones no documentados con claridad"
+    ],
+    "warnings": [
+      "Obligatorio de ingles intermedio-avanzado y formacion afín pueden ser brecha critica",
+      "Contrato temporal y horario rotativo de 48 h; sueldo no publicado"
+    ],
+    "recommendation": "Guardar por su valor como operaciones financieras remotas con exposicion a PLAFT; no prioritaria mientras no se acrediten ingles intermedio-avanzado y experiencia especifica en pagos/conciliaciones."
+  },
+  {
+    "id": "trust-consulting-cajero-bancario-bbva-lima-este",
+    "title": "Cajero bancario BBVA - Lima Este",
+    "company": "Trust Consulting (cliente BBVA)",
+    "url": "https://tiochamba.com/empleo/cajero-bancario-bbva-lima-este-ate-2503",
+    "source": "Tío Chamba (ficha que redirige a Computrabajo)",
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "Ate, Lima (agencias BBVA en Ate, Santa Anita, San Luis, Chosica y Huaycán)",
+    "modality": "Presencial, tiempo completo",
+    "salary_text": "No publicado; ingreso a la planilla del banco BBVA",
+    "scores": {
+      "a": 62,
+      "b": 66,
+      "c": 76,
+      "d": 68
+    },
+    "score_notes": "A: la ficha abierta no detalla formacion ni experiencia; el perfil tiene bachiller y atencion al cliente/back office, pero no experiencia en caja ni venta. B: entrada bancaria con aprendizaje comercial y operativo; cercania media a la meta financiera. C: ubicaciones en zona (Ate, Santa Anita, San Luis, Chosica, Huaycán), tiempo completo y planilla BBVA; sueldo no publicado e incluye oferta de productos. D: cierre lejano (01/02/2027) y postulacion via Computrabajo, aunque faltan requisitos detallados en la ficha.",
+    "mandatory_gap": null,
+    "barrier": "moderate",
+    "requirements": [
+      "Requisitos especificos no detallados en la ficha abierta",
+      "Realizar todo tipo de transacciones en ventanilla y atender a clientes",
+      "Ofrecer productos y servicios financieros",
+      "Ingreso a planilla del banco BBVA",
+      "Tiempo completo, presencial en agencias BBVA de Lima Este"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19 en Tío Chamba: Cajero bancario BBVA - Lima Este, Trust Consulting, Ate, Lima, tiempo completo, publicado 03/12/2026, cierra 01/02/2027, fuente Computrabajo. Resumen: consultora busca cajeros para agencias BBVA de Ate, Santa Anita, San Luis, Chosica y Huaycan, con ingreso a la planilla del banco; haran transacciones en ventanilla, atendran clientes y ofreceran productos y servicios financieros. No publica sueldo ni requisitos detallados en la ficha.",
+    "gaps": [
+      "Sin experiencia en manejo de caja/ventanilla",
+      "Requisitos y sueldo no publicados en la ficha abierta"
+    ],
+    "warnings": [
+      "Incluye oferta comercial de productos financieros; confirmar si hay metas y como se remuneran",
+      "Exigencia de trabajo en agencia presencial"
+    ],
+    "recommendation": "Buena opcion de entrada bancaria presencial en la zona; abrir la ficha original de Computrabajo para confirmar requisitos, sueldo y esquema comercial antes de postular."
+  },
+  {
+    "id": "covisian-atencion-banca-diners-club-remoto",
+    "title": "Atención al Cliente Banco Diners Club desde casa (turno AM) - remoto",
+    "company": "Covisian Perú",
+    "url": "https://bebee.com/pe/jobs/gana-1420-fijo-r-e-m-o-t-o-atencion-al-cliente-banco-diners-club-desde-casa-turno-am-covisian-peru-l--t7xk-982888403",
+    "source": "beBee (ficha espejo de Computrabajo; contraste con búsqueda en Computrabajo)",
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "escalon2",
+    "location": "Lima, Perú (100% remoto, convocatoria Lima y Callao)",
+    "modality": "100% remoto, tiempo completo, lunes a domingo de 9:00 a 18:00 con descanso sábado o domingo",
+    "salary_text": "Fijo S/ 1,420 + bono de luz + asignación familiar S/ 113 + bono de asistencia perfecta S/ 100 + bono de bienvenida S/ 100 + maqueta de atención al cliente S/ 405; beBee indica rango S/ 1,800 a S/ 2,000 mensuales; planilla completa con CTS, gratificación, EsSalud y beneficios",
+    "scores": {
+      "a": 86,
+      "b": 68,
+      "c": 58,
+      "d": 78
+    },
+    "score_notes": "A: piden secundaria completa, 18 anos a mas, 3 meses de experiencia en call center y disponibilidad 100% remota; el perfil supera ampliamente los estudios y tiene experiencia en cobranzas/call center. B: atencion bancaria inbound para Diners Club; entrada financiera con aprendizaje de productos y venta cruzada; estabilidad de planilla completa. C: remoto y con planilla completa, pero horario de lunes a domingo con un solo dia de descanso en fin de semana y componente de cross-selling; sueldo fijo bajo con bonos. D: requisitos claros y postulacion sencilla; ficha espejo de hace un mes, aunque Computrabajo la mostraba actualizada ayer.",
+    "mandatory_gap": false,
+    "barrier": "low",
+    "requirements": [
+      "Secundaria completa, desde 18 anos",
+      "Experiencia de 3 meses en call center (la ficha tambien marca 'sin experiencia' como valorado)",
+      "Disponibilidad para trabajar 100% remoto (Lima y Callao)",
+      "Atencion al cliente de banca telefonica inbound para tarjetas Diners Club; venta cruzada de productos adicionales",
+      "Horario lunes a domingo de 9:00 a 18:00, descanso sabado o domingo",
+      "Asistir a sede para capacitacion y entrega de equipos"
+    ],
+    "evidence": "Ficha abierta el 2026-12-19 en beBee: Covisian Peru, Atencion al Cliente Banco Diners Club desde casa turno AM, 100% remoto, tiempo completo, S/ 1,800 a S/ 2,000 al mes segun beBee, publicada hace 1 mes. Descripcion: Asesores de Banca Telefonica inbound para Diners Club, horario lunes a domingo 9:00-18:00, descanso sabado o domingo, modalidad remota Lima y Callao. Ofrece fijo S/ 1,420 + bonos (luz, asignacion familiar, asistencia perfecta, bienvenida, maqueta) y planilla completa. Requisitos: secundaria completa, desde 18 anos, 3 meses de experiencia en call center, disponibilidad remota. La busqueda en Computrabajo el 2026-12-19 muestra el mismo titulo listado como actualizado 'Ayer' y remoto, aunque el detalle original de Computrabajo no se pudo abrir directamente.",
+    "gaps": [
+      "No es canal escrito ni back office: es banca telefonica inbound con venta cruzada",
+      "Trabajo en fin de semana con descanso de solo un dia (sabado o domingo)"
+    ],
+    "warnings": [
+      "El horario incluye fines de semana y cross-selling; valorar frente a la preferencia de no tener fines de semana rotativos",
+      "La ficha espejo tiene un mes de antiguedad; confirmar vigencia y condiciones en Computrabajo antes de postular",
+      "Acudir a sede para capacitacion/entrega de equipos aunque el trabajo sea remoto"
+    ],
+    "recommendation": "Opcion de entrada financiera remota con requisitos cumplidos y planilla completa; no es canal escrito y el horario de fin de semana con venta cruzada reduce su atractivo. Confirmar vigencia y turno exacto."
+  },
+  {
+    "id": "scotiabank-analista-prevencion-fraudes-609068817",
+    "title": "Analista Prevención de Fraudes",
+    "company": "Scotiabank Perú",
+    "url": "https://jobs.scotiabank.com/job/Lima-Analista-Prevencion-De-Fraudes-LIM/609068817",
+    "source": "Scotiabank Careers (portal oficial)",
+    "status": "verified_open",
+    "employer_sector": "private",
+    "checked_on": "2026-12-19",
+    "found_on": "2026-12-19",
+    "ruta": "fraude_entry",
+    "location": "San Isidro, Lima",
+    "modality": "Presencial, tiempo completo",
+    "salary_text": "No publicado",
+    "scores": {
+      "a": 35,
+      "b": 85,
+      "c": 68,
+      "d": 65
+    },
+    "score_notes": "A: piden bachiller en Administracion, Ingenieria Industrial, Ingenieria de Sistemas o carreras afines, 2 anos como analista de control o en el sector financiero, productos y operaciones bancarias avanzados, Bantotal avanzado y normativa avanzada; el perfil no acredita experiencia en banca ni Bantotal y Ciencia Politica no esta listada. B: rol directo de prevencion de fraudes en un banco top, con analisis de alertas, e-commerce, repatriacion de fondos y aprendizaje de riesgo; maxima cercania a la ruta fraude_entry. C: presencial en San Isidro (fuera de la zona del usuario), tiempo completo y beneficios; sueldo no publicado. D: postulacion directa en portal oficial, publicada 17/12/2026 y vigente hasta 18/01/2027 segun Simplify.",
+    "mandatory_gap": true,
+    "barrier": "high",
+    "requirements": [
+      "Bachiller en Administracion, Ingenieria Industrial, Ingenieria de Sistemas o carreras afines",
+      "2 anos de experiencia como analista de control o analista en el sector financiero",
+      "Conocimientos avanzados de productos y operaciones bancarias",
+      "Conocimientos avanzados de normativas vigentes y procedimientos de seguridad",
+      "Bantotal, Outlook y MS Office a nivel avanzado",
+      "Ingles intermedio",
+      "Deseable conocimiento de herramientas de monitoreo y certificacion en Plataforma Monitor o similar"
+    ],
+    "evidence": "Ficha oficial abierta el 2026-12-19 en jobs.scotiabank.com (solicitud 282373, fecha 17 dic 2026): Analista Prevencion de Fraudes, Scotiabank Peru, Lima-San Isidro, con boton 'Enviar candidatura ahora'. Funciones: brindar prevencion de fraude para Scotiabank Peru, AFP Profuturo, Scotia Bolsa y Scotia Fondos; analizar alertas de deteccion de fraude, soluciones al cliente, Scotia Contacto y usuarios internos; proponer planes de accion para fraude por e-commerce; coordinar repatriacion de fondos y recuperacion con adquirientes. Requisitos: bachiller en Administracion, Ing. Industrial, Ing. Sistemas o afines; 2 anos como analista de control o del sector financiero; productos/operaciones bancarias y normativa avanzados; Bantotal, Outlook y MS Office avanzados; ingles intermedio. Ficha espejo de Simplify (JSON-LD) indica validThrough 2027-01-18 y modalidad presencial.",
+    "gaps": [
+      "Ciencia Politica no figura en las carreras listadas; confirmar 'afines'",
+      "No se acreditan 2 anos como analista de control o en el sector financiero",
+      "Sin conocimiento acreditado de Bantotal ni de productos/operaciones bancarias a nivel avanzado",
+      "Certificación en Plataforma Monitor deseable, no documentada"
+    ],
+    "warnings": [
+      "Puesto fuera de tu zona (San Isidro): se guarda con la advertencia de zona y queda más abajo en el ordenamiento",
+      "Obligatorio de experiencia financiera y conocimientos bancarios avanzados es brecha crítica"
+    ],
+    "recommendation": "Guardar como objetivo de carrera en fraude_entry: el rol es ideal para la meta, pero hoy las brechas obligatorias (experiencia en banca, Bantotal y formación afín) impiden postulación prioritaria. Útil para orientar certificaciones y búsqueda futura."
   }
 ]

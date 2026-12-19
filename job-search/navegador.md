@@ -12,9 +12,10 @@ una fuente inaccesible sin haber llegado al último escalón que corresponda.
 | 3 | MCP `browse` (navegador real del usuario: Brave + Playwright) | Cuando el contenido se renderiza con JavaScript, hay verificación anti-robot o el portal exige sesión. | La página real, con la ficha completa y el estado del anuncio. |
 | 4 | Lectura local del PDF | Cuando el dato vive en las bases. | Texto con página y cita, vía `leer_pdf.py`. |
 
-El navegador embebido de la aplicación **no** se usa: requiere X11 y este entorno usa
-Wayland (registrado en `sources.md`, 2026-11-26). Por eso el escalón 3 es el MCP `browse`
-sobre el navegador del usuario.
+Desde el 2026-12-19 el MCP `browse` también está conectado a Claude Code. El navegador integrado de
+la app de Claude ya funciona y lee Bumeran sin sesión (comprobado ese día); la limitación de X11
+registrada en noviembre quedó atrás. El buscador automático (`scripts/buscar_vacantes.py`) corre
+sin navegador a propósito: no se le dan las cuentas abiertas del usuario.
 
 ## Escalón 3 en la práctica
 

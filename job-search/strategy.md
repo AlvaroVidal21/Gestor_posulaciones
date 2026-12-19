@@ -1,50 +1,105 @@
-# Prioridad real de la búsqueda laboral
+# Criterios de búsqueda laboral
 
-Estas instrucciones reemplazan cualquier prioridad anterior que favorezca empleo público. El objetivo principal es conseguir empleo en el **sector privado** en Perú. La experiencia en entidades públicas debe servir como experiencia transferible, no como motivo para encasillar la búsqueda en CAS, locaciones públicas, concursos o puestos estatales especializados.
+> Único archivo de criterios para quien busque vacantes, sea persona o agente. Aplica la meta de
+> `AGENTS.md` § «Meta laboral vigente»; si se contradicen, manda `AGENTS.md`. La versión anterior
+> está en `archivo/strategy-historico-2026-12-19.md` y **no se usa para buscar**.
+> Este archivo lo lee una IA externa: no poner aquí datos personales ni de contacto.
 
-## Objetivo de búsqueda
+## Meta
 
-Optimizar conjuntamente la probabilidad comparativa de contratación, baja barrera de entrada, compatibilidad demostrable, rapidez de incorporación, condiciones razonables, modalidad remota o híbrida cuando esté disponible y evolución posterior hacia análisis de datos. Encontrar empleo razonablemente bueno con opciones reales de contratación tiene tanto valor como buscar el puesto profesional ideal.
+Entrar al mundo financiero **desde abajo** y crecer hacia **Fraude, Riesgos y Cumplimiento (SPLAFT)**.
 
-## Dos niveles
+| `ruta` | Qué es | Ejemplos |
+| --- | --- | --- |
+| `fraude_entry` | Fraude, nivel de entrada | monitoreo transaccional, disputas, contracargos, investigación de fraude |
+| `riesgo_mis` | Riesgos, cumplimiento y control | SPLAFT/PLAFT, KYC, debida diligencia, riesgo operacional o de crédito, control interno, auditoría interna, integridad, MIS de riesgos |
+| `escalon2` | Puerta de entrada | cobranzas financieras, back office financiero, atención por canal escrito de banca; en el Estado: integridad, planeamiento, presupuesto, reclamos, cobranza, datos y apoyo administrativo |
+| `excluida` | Fuera de la meta o vetada | todo lo de «Descartes» |
 
-En una búsqueda general, orientar aproximadamente **60% del esfuerzo a A** y **40% a B**. No es una cuota de resultados. Una petición específica puede concentrarse en una familia.
+La puerta de entrada también es ruta, no un castigo. SQL, Python, Power BI, Excel e IA son un **bonus**:
+no se buscan puestos ni prácticas de TI, desarrollo, datos puros o BI.
 
-### Nivel A — inserción rápida
+## Perfil laboral
 
-Buscar Back Office administrativo u operativo, digitación, operación de datos, validación de información, asistencia administrativa, auxiliaría administrativa y de operaciones, soporte operativo, control documentario, gestión documental, Data Entry, Call Center, atención, Customer Service/Support, soporte remoto por chat o correo, moderación, cobranzas, calidad de llamadas, QA de call center, Workforce/Reporting junior, monitoreo de operaciones, centro de control, logística auxiliar, compras junior, inventarios, pedidos, órdenes, tracking, dispatch y operaciones.
+- Bachiller en Ciencia Política (2021). **Sin título profesional ni colegiatura.** Inglés B1.
+- Unos 5 años y 9 meses de experiencia general: cobranzas y calidad de llamadas (2019–2021), análisis de
+  datos y reportes, back office, seguimiento presupuestal, contratos, pagos y SIAF en entidades públicas.
+- Sin experiencia directa en banca, fraude, riesgos ni cumplimiento: es una brecha, no se disimula.
+- Diplomado de 220 h en Estados Financieros. Excel avanzado, SQL, Power BI, Python. Disponibilidad inmediata.
 
-Favorecer requisitos bajos o moderados, procesos accesibles, experiencia transferible, empleo formal y remoto/híbrido. Penalizar ventas agresivas, comisiones como ingreso principal, trabajo exclusivamente de campo, horarios abusivos, pago exclusivamente variable y requisitos artificialmente altos o funciones incompatibles.
+## Sector privado
 
-### Nivel B — empleo objetivo
+- **Zona:** Lurigancho-Chosica, Chaclacayo, Huaycán, Ate, máximo **Santa Anita**, o 100 % remoto desde Perú.
+- `escalon2` fuera de esa zona: se descarta.
+- `fraude_entry` o `riesgo_mis` fuera de esa zona: se guarda con la advertencia «fuera de tu zona» y queda
+  más abajo. Lo decide el usuario.
+- **Nivel:** auxiliar, asistente, analista junior o analista con hasta 2 años pedidos. Una práctica entra
+  solo si es de `fraude_entry` o `riesgo_mis` y acepta egresados o bachilleres.
+- Un BPO, estudio de cobranza o consultora **sí entra** si la campaña es financiera. Si el título no aclara
+  el cliente, se abre la ficha antes de decidir.
 
-**Prioridad 1: datos e información.** Analista de Datos/Data Analyst junior, información, BI, reporting, reportes, indicadores, calidad de datos, operaciones de datos, master data, base de datos funcional, operaciones, MIS, workforce, performance, planeamiento o control. Buscar también por tareas y herramientas mencionadas en la oferta: Excel, Power BI, SQL, reportes, tableros, indicadores, consolidación, validación, limpieza, bases de datos y automatización; no depender solo del título.
+## Sector público
 
-**Prioridad 2: Back Office + datos.** Back Office Analyst, analista de operaciones, administrativo, información, procesos, control, calidad, reporting, seguimiento, gestión, servicio o soporte operativo.
+- **Cualquier lugar del Perú**, incluida provincia, y **sin tope de sueldo**. Cualquier régimen: CAS, 728 o 276.
+- Se filtra por requisitos que se cumplen hoy: bachiller, experiencia general y experiencia específica
+  razonable. Si exige título, colegiatura o más años específicos de los que hay, es `mandatory_gap: true`.
+- Que la carrera no figure en la lista **no descarta**: se anota como brecha y se informa.
+- Anotar siempre la fecha de cierre. No guardar convocatorias ya cerradas.
+- Entidades a mirar: COFIDE, Banco de la Nación, SBS/UIF, SUNAT, SAT, INDECOPI, ONP, SMV, ministerios,
+  gobiernos regionales y municipalidades.
 
-**Prioridad 3: logística privada.** Logística, supply chain junior, abastecimiento, compras, procurement, almacenes, inventarios, distribución, pedidos, órdenes, proveedores y operaciones. Considerar analista logístico junior, asistente/auxiliar logístico, asistente/compras junior, Procurement/Supply Chain Assistant, inventarios y Operations Assistant. No priorizar funciones centradas en normativa pública de contratación.
+## Sueldo y horario
 
-**Restricción explícita de Alvaro:** está vetado de trabajar en logística pública. Excluir vacantes de logística, abastecimiento, almacén, compras y funciones equivalentes ofrecidas directamente por entidades públicas, incluso si la experiencia del CV coincide. Esta restricción no aplica a empleadores privados.
+- No hay piso salarial si el puesto va con la meta. El sueldo se registra; no descarta.
+- Se aceptan turnos extendidos y rotativos. Se descartan nocturnos fijos y fines de semana rotativos.
 
-**Prioridad 4: Ciencia Política aplicable a empresas.** Investigación, research, inteligencia de mercado, información y entorno, estudios, encuestas e investigación social, public affairs, asuntos corporativos, relaciones institucionales/gubernamentales, ESG, sostenibilidad, compliance junior, riesgo, riesgo político, due diligence, OSINT junior, monitoreo de medios, inteligencia competitiva y consultoría. Valorar la probabilidad real de entrada; no sugerir seniority incompatible por afinidad académica.
+## Descartes
 
-## Fuentes y remoto
+- Abastecimiento, logística, almacén, compras, adquisiciones, licitaciones o contrataciones públicas, en el
+  sector público y en el privado. También todo lo que exija la certificación OECE.
+- Salud: ministerio, hospitales, clínicas y redes de salud.
+- Campo, venta en calle, colocación de créditos, promotoría, comisión como ingreso principal.
+- Telefonía y cualquier campaña que no sea financiera. Ventas.
+- Puestos y prácticas de TI. Inglés avanzado obligatorio. Prácticas solo para estudiantes matriculados.
 
-La primera capa es LinkedIn Jobs, Computrabajo Perú, Empleos Perú/MTPE, Bumeran e Indeed Perú si accesible. La segunda considera Get on Board, Hiring Room, Magneto, portales Careers, consultoras y empleadores BPO que se comprueben activos y contratando en Perú. Investigar y mantener el estado de acceso en `sources.md`.
+## Palabras de búsqueda
 
-Empleos Perú es intermediación laboral, no una oferta estatal por sí misma. Puede mostrar puestos de empresas privadas. Usar gob.pe/MTPE también para ferias, maratones y campañas con empresas. Clasificar cada vacante por quién emplea y qué contrato ofrece. Excluir por defecto CAS, SERVIR/Talento Perú, concursos, plazas y locaciones estatales; incluirlos solamente si Alvaro lo pide expresamente.
+- **Fraude:** analista/asistente de fraude, monitoreo transaccional, prevención de fraude, disputas, contracargos.
+- **Riesgo y cumplimiento:** SPLAFT, PLAFT, prevención de lavado de activos, oficial de cumplimiento (asistente),
+  KYC, debida diligencia, riesgo operacional, riesgo de crédito, control interno, auditoría interna, integridad.
+- **Entrada:** asesor/gestor de cobranzas, mora temprana, recuperaciones, back office bancario, operaciones
+  bancarias, atención por chat banca.
 
-Buscar explícitamente “remoto Perú”, “remote Peru”, “work from home”, “home office”, “teletrabajo”, “trabajo desde casa” y “remote LATAM”, particularmente para BPO/soporte, Back Office, Data Entry, operaciones, reporting, datos e investigación. Registrar si una vacante internacional acepta residentes en Perú como confirmado, no confirmado o desconocido.
+## Puesto ancla (2026-12-19): Analista PLAFT — Banco de la Nación (OPLAFT)
 
-## Perfil, requisitos y postulaciones
+El usuario marcó este puesto como clave para orientar la búsqueda. Referencia: Concurso
+Externo N° 03-2026-BN a plazo determinado, Gerencia Oficialía de Prevención de Lavado de
+Activos y Financiamiento del Terrorismo (OPLAFT), Oficina Principal. 8 plazas de Analista
+de PLAFT + 1 de Analista de Sistemas PLAFT; **S/ 5,500 mensuales**; postulación 31/03–06/04/2026
+(cerrada; se espera una nueva hacia el mismo trimestre de 2027). Bases: portal de
+Oportunidades Laborales del BN. Acción estratégica #21 en `acciones_estrategicas`.
 
-El CV de `profile.md` es la evidencia primaria. Indicar por separado qué es HECHO DOCUMENTADO y qué es INFERENCIA TRANSFERIBLE. El seguimiento de órdenes puede relacionarse con operaciones/logística; procesar información con Back Office/Data Operations; cobranza y calidad con BPO/QA/reporting; Ciencia Política con research, riesgo e información. Excel, Power BI, SQL y Python se mencionan en el CV, pero no hay niveles de dominio especificados.
+- **Qué pide:** Bachiller universitario (indispensable; título deseable) en Administración,
+  Economía, Contabilidad, Derecho, Ing. Industrial, Ing. de Sistemas, Estadística o afines;
+  estudios de especialización (indispensable) de ≥60 h en PLAFT, Cumplimiento, Gestión de
+  Riesgos LA/FT, Auditoría, Contabilidad y Finanzas, Gestión de Riesgos, Proyectos o
+  Procesos; 5 años de experiencia general; 3 años en cargos similares.
+- **Por qué es ancla:** es la ruta SPLAFT en una entidad objetivo (banca pública), con
+  remuneración conocida (S/ 5,500) y una línea de carrera concreta. Fija el estándar del
+  mercado para roles de cumplimiento/riesgo.
+- **Cómo orienta la búsqueda:** palabras clave `Analista PLAFT`, `SPLAFT`, `prevención de
+  lavado de activos`, `riesgo LA/FT`, `debida diligencia`, `KYC`, `cumplimiento normativo`,
+  `monitoreo de operaciones`, `riesgo de cumplimiento`; priorizar banca/financieras/SBS/UIF
+  y entidades públicas; usar `AV-CV-RIESGO`.
+- **Brechas a cerrar (estado 19/12/2026):** certificación ≥60 h en PLAFT/riesgo/cumplimiento
+  (acción #1 Certificado PLAFT del SBS) y 3 años de experiencia en puesto similar (hoy lo
+  más cercano son datos/presupuesto/cobranzas). El resto se cumple: Bachiller (UNMSM),
+  5 años y 9 meses de experiencia general y diplomado de 220 h en Estados Financieros
+  (cuenta como Contabilidad y Finanzas). Confirmar encaje de Ciencia Política en «afines».
 
-No descartar por no cumplir todos los deseables. Si se cubre aproximadamente 60–70% de los requisitos y las brechas no son estructurales, considerar POSTULAR. Un requisito obligatorio explícito que falta sí es una brecha crítica. Marcar **⚠️ REQUISITOS INFLADOS** cuando el título junior/asistente/auxiliar exija un perfil desproporcionado; evaluar postulación caso por caso.
+## Reglas de registro
 
-No inventar experiencia, herramientas, títulos, fechas, resultados, años acumulados, salario, modalidad ni elegibilidad. No sumar simultáneamente periodos superpuestos. Las decisiones de postulación se basan en los hechos y preferencias disponibles.
-
-## Interpretación de pedidos
-
-Interpretar “Busca trabajo para mí”, “trabajos fáciles de conseguir”, “remotos”, “call center remoto”, “back office”, “con Excel”, “datos donde realmente tenga posibilidad”, “logística privada”, “Ciencia Política en empresas”, “golden matches”, “que pueda conseguir rápido”, “empleos del MTPE”, “empresas privadas en Empleos Perú”, “oportunidades que no habría pensado buscar”, “ordena por probabilidad”, “por valor profesional” y “a cuáles postular hoy”. En búsquedas con datos guardados, revalidar publicación y estado antes de recomendar postular hoy. Una búsqueda por MTPE mantiene el filtro privado salvo que el usuario solicite sector público. Cuando lo solicite, el flujo es el de `sector-publico.md`, con los pesos de `public_sector_priority_weights`.
-
+- Abrir la ficha antes de guardar. `verified_open` solo si se leyó hoy y acepta postulaciones; si solo se vio
+  en un buscador, `lead`.
+- No inventar sueldo, sede, requisitos ni fechas: lo que no aparece se anota como no publicado.
+- No postular, no registrarse y no contactar a nadie.

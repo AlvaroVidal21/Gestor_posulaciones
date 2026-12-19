@@ -1,10 +1,10 @@
 # Modelo de Negocio (Conceptos)
 
 ## Postulación
-Es una solicitud para obtener un puesto laboral como practicante o junior en el área de TI (Análisis de datos o desarollo de sistemas).
+Es una solicitud para obtener un puesto laboral. La meta vigente está en `AGENTS.md`: finanzas desde abajo y, de ahí, Fraude, Riesgos y Cumplimiento. Ya no se buscan prácticas ni puestos de TI.
 
 ## Empresa
-Es una entidad pública o privada que ofrece puestos laborales en el área TI como practicante o juniors en los sectores de análisis de datos y desarrollo de sistemas.
+Es una entidad pública o privada que ofrece puestos laborales. Es un atributo de la postulación, no una entidad propia (DEC-002).
 
 ## Estado de Postulación
 Representa la situación actual de una postulación.
@@ -14,4 +14,4 @@ Estados posibles:
 - Vencido
 - Rechazado
 
-Una postulación se considera vencida cuando ha transcurrido un tiempo determinado sin recibir respuesta por parte de la empresa.
+Una postulación se considera vencida cuando pasa el plazo sin ningún movimiento (Regla 1 de `02_reglas_negocio.md`).
